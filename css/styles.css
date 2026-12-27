@@ -201,14 +201,14 @@ button {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
   list-style: none;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .nav-link {
-  padding: 8px 12px;
-  font-size: 0.85rem;
+  padding: 8px 10px;
+  font-size: 0.82rem;
   font-weight: 500;
   color: var(--ink-secondary);
   border-radius: var(--radius-sm);
@@ -1733,9 +1733,14 @@ button {
   }
 }
 
-@media (max-width: 780px) {
+@media (max-width: 1120px) {
   .mobile-menu-btn {
     display: flex;
+    order: 3;
+  }
+  .header-search-btn {
+    margin-left: auto;
+    order: 2;
   }
   .nav-links {
     display: none;
@@ -1753,6 +1758,9 @@ button {
   .nav-links.open {
     display: flex;
   }
+}
+
+@media (max-width: 780px) {
   .cards-grid-2,
   .cards-grid-3,
   .explore-grid,
@@ -1984,10 +1992,9 @@ button {
   transform: translateY(0);
 }
 
-/* Copy quote button inside quote-item */
 .quote-item {
   position: relative;
-  padding-right: 52px;
+  padding: 18px 22px;
 }
 .copy-quote-btn {
   position: absolute;
