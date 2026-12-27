@@ -1020,6 +1020,36 @@
     else if (hash === 'ban-do-diem-cham') renderMapPage();
     else if (hash === 'ket-noi') renderConnectPage();
     else renderHome();
+
+    initScrollReveal();
+  }
+
+  function initScrollReveal() {
+    const targets = appMain.querySelectorAll(
+      '.explore-card, .intro-scroll-box, .paper-card, .art-card, .media-card, .channel-card, .timeline-step, .quote-item, .poem-box'
+    );
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -24px 0px' }
+    );
+
+    targets.forEach((el, idx) => {
+      el.classList.add('reveal');
+      el.style.transitionDelay = `${(idx % 4) * 55}ms`;
+      observer.observe(el);
+    });
   }
 
   mobileMenuBtn.addEventListener('click', () => {

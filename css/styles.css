@@ -1426,3 +1426,93 @@ button {
     height: 320px;
   }
 }
+
+/* ==========================================================================
+   SUBTLE EDITORIAL ANIMATIONS
+   ========================================================================== */
+@keyframes editorialFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* View transition when changing routes */
+#app-main > section:first-child {
+  animation: editorialFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Gentle hero stagger */
+.hero-kicker {
+  animation: editorialFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+.hero-title {
+  animation: editorialFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+.hero-subtitle {
+  animation: editorialFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+}
+.hero-slogan-line {
+  animation: editorialFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
+}
+.hero-poem {
+  animation: editorialFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.3s both;
+}
+.hero-actions {
+  animation: editorialFadeUp 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.36s both;
+}
+.hero-emblem-frame {
+  animation: editorialFadeUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Subtle modal entrance */
+.modal-backdrop.open .modal-dialog {
+  animation: modalFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .hero-kicker,
+  .hero-title,
+  .hero-subtitle,
+  .hero-slogan-line,
+  .hero-poem,
+  .hero-actions,
+  .hero-emblem-frame,
+  #app-main > section:first-child {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
