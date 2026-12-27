@@ -360,7 +360,7 @@
                 <h2 style="font-family:var(--font-serif);font-size:1.8rem;color:var(--crimson);margin-bottom:14px;">
                   ${homeIntro.title}
                 </h2>
-                ${homeIntro.paragraphs.map((p) => `<p style="margin-bottom:12px;color:var(--ink-secondary);">${p}</p>`).join('')}
+                ${homeIntro.paragraphs.map((p, i) => `<p class="${i === 0 ? 'editorial-dropcap' : ''}" style="margin-bottom:14px;color:var(--ink-secondary);max-width:66ch;">${p}</p>`).join('')}
                 <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
                   <a href="#hoc-tho-van" class="btn btn-bronze">Kho học liệu Ngữ văn 12</a>
                   <a href="#ket-noi" class="btn btn-outline-bronze">Kết nối &amp; Gửi bài</a>
@@ -1013,6 +1013,10 @@
 
     window.scrollTo({ top: 0, behavior: 'instant' });
 
+    appMain.classList.remove('page-enter');
+    void appMain.offsetWidth;
+    appMain.classList.add('page-enter');
+
     if (hash === 'loi-bac') renderUnifiedBandPage('loiBac', 'lb');
     else if (hash === 'hoc-tho-van') renderUnifiedBandPage('hocThoVan', 'hv');
     else if (hash === 'tu-hao-tphcm') renderUnifiedBandPage('tuHaoTphcm', 'th');
@@ -1022,7 +1026,279 @@
     else renderHome();
 
     initScrollReveal();
+    initCopyQuoteButtons();
+    initBandScrollSpy();
   }
+
+  /* ========================================================================
+     8. EXTENSIONS: TOAST, COPY QUOTE, SCROLL PROGRESS, BAND SPY,
+        FONT SCALER, NIGHT READING MODE & QUICK SEARCH (Ctrl+K)
+     ======================================================================== */
+  let toastTimer = null;
+  function showToast(message) {
+    const el = document.getElementById('toast-msg');
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function initCopyQuoteButtons() {
+    appMain.querySelectorAll('.quote-item').forEach((item) => {
+      const bq = item.querySelector('blockquote');
+      if (!bq || item.querySelector('.copy-quote-btn')) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-quote-btn';
+      btn.title = 'Sao chép trích dẫn';
+      btn.setAttribute('aria-label', 'Sao chép trích dẫn');
+      btn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+      btn.addEventListener('click', () => {
+        const cite = item.querySelector('cite');
+        const text = `${bq.textContent.trim()}${cite ? `\n${cite.textContent.trim()}` : ''}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast('Đã sao chép trích dẫn'),
+            () => showToast('Không thể sao chép tự động')
+          );
+        } else {
+          showToast('Trình duyệt không hỗ trợ sao chép nhanh');
+        }
+      });
+      item.appendChild(btn);
+    });
+  }
+
+  let bandSpyObserver = null;
+  function initBandScrollSpy() {
+    if (bandSpyObserver) {
+      bandSpyObserver.disconnect();
+      bandSpyObserver = null;
+    }
+    const chips = appMain.querySelectorAll('.band-chip[data-scroll-to]');
+    const sections = appMain.querySelectorAll('.band-section[id]');
+    if (!chips.length || !sections.length || !('IntersectionObserver' in window)) return;
+
+    bandSpyObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.id;
+            chips.forEach((c) => {
+              const active = c.getAttribute('data-scroll-to') === id;
+              c.classList.toggle('active', active);
+              if (active) c.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+            });
+          }
+        });
+      },
+      { rootMargin: '-120px 0px -55% 0px', threshold: 0 }
+    );
+    sections.forEach((sec) => bandSpyObserver.observe(sec));
+  }
+
+  // Scroll progress bar + Header shadow + Back-to-top visibility
+  const progressBar = document.getElementById('reading-progress');
+  const siteHeader = document.querySelector('.site-header');
+  const backToTopBtn = document.getElementById('back-to-top-btn');
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+      if (progressBar) progressBar.style.width = `${pct}%`;
+      if (siteHeader) siteHeader.classList.toggle('scrolled', scrollTop > 16);
+      if (backToTopBtn) backToTopBtn.classList.toggle('show', scrollTop > 280);
+    },
+    { passive: true }
+  );
+
+  if (backToTopBtn) {
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  // Font size controls & Night reading mode
+  let fontScale = parseFloat(localStorage.getItem('cham_font_scale') || '1');
+  if (Number.isNaN(fontScale)) fontScale = 1;
+  document.documentElement.style.setProperty('--font-scale', String(fontScale));
+
+  const applyFontScale = (next) => {
+    fontScale = Math.round(Math.min(1.2, Math.max(0.88, next)) * 100) / 100;
+    document.documentElement.style.setProperty('--font-scale', String(fontScale));
+    localStorage.setItem('cham_font_scale', String(fontScale));
+    showToast(`Cỡ chữ: ${Math.round(fontScale * 100)}%`);
+  };
+
+  const fontDecBtn = document.getElementById('font-dec-btn');
+  const fontIncBtn = document.getElementById('font-inc-btn');
+  if (fontDecBtn) fontDecBtn.addEventListener('click', () => applyFontScale(fontScale - 0.06));
+  if (fontIncBtn) fontIncBtn.addEventListener('click', () => applyFontScale(fontScale + 0.06));
+
+  const themeToggleBtn = document.getElementById('theme-toggle-btn');
+  if (localStorage.getItem('cham_night_mode') === '1') {
+    document.body.classList.add('night-mode');
+  }
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', () => {
+      const isNight = document.body.classList.toggle('night-mode');
+      localStorage.setItem('cham_night_mode', isNight ? '1' : '0');
+      showToast(isNight ? 'Đã bật chế độ đọc đêm' : 'Đã về nền giấy gió');
+    });
+  }
+
+  // Quick Search Index & Overlay (Ctrl+K)
+  function buildSearchIndex() {
+    const items = [];
+    const data = window.CHAM_DATA || {};
+    const sectionMap = [
+      { key: 'loiBac', hash: 'loi-bac', label: 'Lời Bác sáng đời ta' },
+      { key: 'hocThoVan', hash: 'hoc-tho-van', label: 'Học thơ văn Bác Hồ' },
+      { key: 'tuHaoTphcm', hash: 'tu-hao-tphcm', label: 'Tự hào TP mang tên Bác' },
+      { key: 'khongGianTruongEm', hash: 'khong-gian-truong-em', label: 'Không gian trường em' }
+    ];
+
+    sectionMap.forEach(({ key, hash, label }) => {
+      const sec = data[key];
+      if (!sec || !sec.bands) return;
+      sec.bands.forEach((b) => {
+        items.push({
+          hash,
+          bandId: b.id,
+          meta: `${label} • ${b.num}`,
+          title: b.title,
+          snippet: b.subtitle || ''
+        });
+        if (b.quotes) {
+          b.quotes.forEach((q) =>
+            items.push({ hash, bandId: b.id, meta: `${label} • Trích dẫn`, title: q.source, snippet: q.text })
+          );
+        }
+        if (b.books) {
+          b.books.forEach((bk) =>
+            items.push({ hash, bandId: b.id, meta: `${label} • ${bk.tag}`, title: bk.title, snippet: bk.desc })
+          );
+        }
+        if (b.poem) {
+          items.push({ hash, bandId: b.id, meta: `${label} • Thi phẩm`, title: b.poem.title, snippet: b.poem.analysis });
+        }
+        if (b.items) {
+          b.items.forEach((it) =>
+            items.push({ hash, bandId: b.id, meta: `${label} • ${it.tag || it.kind || ''}`, title: it.title, snippet: it.desc || it.body || '' })
+          );
+        }
+      });
+    });
+
+    (data.touchpoints || []).forEach((tp) => {
+      items.push({
+        hash: 'ban-do-diem-cham',
+        bandId: null,
+        meta: 'Bản đồ điểm chạm',
+        title: `${tp.name} – ${tp.district}`,
+        snippet: tp.summary
+      });
+    });
+
+    items.push({
+      hash: 'ket-noi',
+      bandId: null,
+      meta: 'Tương tác',
+      title: 'Kết nối, Trò chơi trí tuệ & Gửi bài',
+      snippet: 'Thư cảm nhận, 5 câu hỏi trắc nghiệm và gửi tác phẩm cho CHẠM.'
+    });
+
+    return items;
+  }
+
+  const searchOverlay = document.getElementById('search-overlay');
+  const searchInput = document.getElementById('quick-search-input');
+  const searchResults = document.getElementById('quick-search-results');
+  const openSearchBtn = document.getElementById('open-search-btn');
+  const closeSearchBtn = document.getElementById('close-search-btn');
+  let searchIndex = null;
+
+  function renderSearchResults(query) {
+    if (!searchResults) return;
+    if (!searchIndex) searchIndex = buildSearchIndex();
+    const q = query.trim().toLowerCase();
+    const matches = q
+      ? searchIndex.filter(
+          (it) =>
+            it.title.toLowerCase().includes(q) ||
+            it.snippet.toLowerCase().includes(q) ||
+            it.meta.toLowerCase().includes(q)
+        )
+      : searchIndex.slice(0, 8);
+
+    if (!matches.length) {
+      searchResults.innerHTML = `<div class="search-empty">Không tìm thấy nội dung phù hợp với “${query}”.</div>`;
+      return;
+    }
+
+    searchResults.innerHTML = matches
+      .slice(0, 12)
+      .map(
+        (m, i) => `
+      <button type="button" class="search-result-item" data-s-idx="${i}">
+        <span class="search-result-meta">${m.meta}</span>
+        <span class="search-result-title">${m.title}</span>
+        <span class="search-result-snippet">${(m.snippet || '').slice(0, 110)}${(m.snippet || '').length > 110 ? '…' : ''}</span>
+      </button>`
+      )
+      .join('');
+
+    searchResults.querySelectorAll('.search-result-item').forEach((btn, i) => {
+      btn.addEventListener('click', () => {
+        const picked = matches[i];
+        closeSearch();
+        window.location.hash = `#${picked.hash}`;
+        if (picked.bandId) {
+          setTimeout(() => {
+            const target = document.getElementById(picked.bandId);
+            if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 120);
+        }
+      });
+    });
+  }
+
+  function openSearch() {
+    if (!searchOverlay) return;
+    searchOverlay.classList.add('open');
+    renderSearchResults(searchInput ? searchInput.value : '');
+    setTimeout(() => searchInput && searchInput.focus(), 40);
+  }
+
+  function closeSearch() {
+    if (!searchOverlay) return;
+    searchOverlay.classList.remove('open');
+  }
+
+  if (openSearchBtn) openSearchBtn.addEventListener('click', openSearch);
+  if (closeSearchBtn) closeSearchBtn.addEventListener('click', closeSearch);
+  if (searchOverlay) {
+    searchOverlay.addEventListener('click', (e) => {
+      if (e.target === searchOverlay) closeSearch();
+    });
+  }
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => renderSearchResults(e.target.value));
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      openSearch();
+    } else if (e.key === 'Escape') {
+      closeSearch();
+      closeModal();
+    }
+  });
 
   function initScrollReveal() {
     const targets = appMain.querySelectorAll(
