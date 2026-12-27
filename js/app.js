@@ -1016,6 +1016,7 @@
     if (hash === 'loi-bac') renderUnifiedBandPage('loiBac', 'lb');
     else if (hash === 'hoc-tho-van') renderUnifiedBandPage('hocThoVan', 'hv');
     else if (hash === 'tu-hao-tphcm') renderUnifiedBandPage('tuHaoTphcm', 'th');
+    else if (hash === 'khong-gian-truong-em') renderUnifiedBandPage('khongGianTruongEm', 'te');
     else if (hash === 'ban-do-diem-cham') renderMapPage();
     else if (hash === 'ket-noi') renderConnectPage();
     else renderHome();

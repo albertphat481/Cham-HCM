@@ -546,6 +546,161 @@ window.CHAM_DATA = {
   },
 
   /* ========================================================================
+     D2. PHÂN KHU KHÔNG GIAN VĂN HÓA TRƯỜNG EM (THPT NGUYỄN CHÍ THANH)
+         & CÂU LẠC BỘ VĂN NGHỆ XUNG KÍCH (7 DẢI)
+     ======================================================================== */
+  khongGianTruongEm: {
+    title: 'Không gian trường em – THPT Nguyễn Chí Thanh',
+    subtitle: 'Không gian văn hóa Hồ Chí Minh học đường & Câu lạc bộ Văn nghệ Xung kích (Số 1A Nguyễn Hiến Lê, Tân Bình, TP.HCM)',
+    bands: [
+      {
+        num: 'Dải 1',
+        id: 'te-d1',
+        title: 'Lời giới thiệu Không gian văn hóa trường em',
+        subtitle: 'Nơi khởi nguồn dự án CHẠM tại Trường THPT Nguyễn Chí Thanh',
+        type: 'intro',
+        content: {
+          lead: 'Tọa lạc tại số 1A Nguyễn Hiến Lê, quận Tân Bình, TP. Hồ Chí Minh, Trường THPT Nguyễn Chí Thanh tự hào xây dựng Không gian văn hóa Hồ Chí Minh học đường kết hợp giữa trưng bày truyền thống (sách quý, bảng tin, tư liệu lịch sử) và chuyển đổi số (mã QR, kho học liệu số). Cùng với đó, Câu lạc bộ Văn nghệ Xung kích và hệ thống các CLB học sinh là nhịp cầu đưa tư tưởng, đạo đức và phong cách của Bác lan tỏa đầy sức trẻ qua âm nhạc, sân khấu và nghệ thuật.',
+          points: [
+            'Địa chỉ: Số 1A Nguyễn Hiến Lê, Phường 13 (Tân Bình), TP.HCM • Cổng thông tin: thptnguyenchithanh.hcm.edu.vn',
+            'Lồng ghép học tập và làm theo lời Bác vào giờ sinh hoạt dưới cờ, Hội trại truyền thống, Lễ tri ân – trưởng thành và hoạt động CLB.'
+          ]
+        }
+      },
+      {
+        num: 'Dải 2',
+        id: 'te-d2',
+        title: 'CLB Văn nghệ Xung kích & Các CLB đồng hành',
+        subtitle: 'Hệ sinh thái phong trào Đoàn trường – Sáng tạo nghệ thuật và truyền thông số',
+        type: 'study-quotes',
+        quotes: [
+          {
+            text: '“Văn hóa nghệ thuật cũng là một mặt trận. Anh chị em là chiến sĩ trên mặt trận ấy.”',
+            source: 'Chủ tịch Hồ Chí Minh – Thư gửi các họa sĩ nhân dịp triển lãm hội họa (1951)'
+          }
+        ],
+        books: [
+          {
+            tag: 'Nòng cốt nghệ thuật',
+            title: 'CLB Văn nghệ Xung kích THPT Nguyễn Chí Thanh',
+            desc: 'Tập hợp các giọng hát, nhóm múa, nhạc cụ học đường; dàn dựng các tiết mục ca ngợi Đảng, Bác Hồ, quê hương đất nước trong các ngày lễ lớn và hội diễn cấp Thành phố.'
+          },
+          {
+            tag: 'Đồng hành truyền thông',
+            title: 'CLB Truyền thông NCC & CLB Nhiếp ảnh',
+            desc: 'Ghi hình hậu trường, thiết kế ấn phẩm tuyên truyền Không gian văn hóa Hồ Chí Minh và vận hành các kênh số của dự án CHẠM.'
+          },
+          {
+            tag: 'Học thuật & Sáng tạo',
+            title: 'CLB Văn học – Nghệ thuật LAC & CLB STEM',
+            desc: 'Biên soạn chuyên đề văn học Ngữ văn 12, tổ chức tọa đàm sách về Bác và ứng dụng công nghệ 3D, mã QR vào không gian truyền thống.'
+          }
+        ]
+      },
+      {
+        num: 'Dải 3',
+        id: 'te-d3',
+        title: 'Hình ảnh Không gian văn hóa & Hoạt động học đường',
+        subtitle: 'Dấu ấn sinh hoạt chính trị, thư viện số và sân khấu tuổi trẻ Nguyễn Chí Thanh',
+        type: 'gallery',
+        items: [
+          {
+            tag: 'Tư liệu học đường',
+            title: 'Góc trưng bày Không gian văn hóa Hồ Chí Minh & Mã QR',
+            desc: 'Học sinh tra cứu nhanh tiểu sử, lời dạy của Bác và tủ sách điện tử ngay tại khuôn viên trường qua hệ thống mã QR.',
+            imgSrc: 'assets/images/chan-dung-bac-1946.jpg'
+          },
+          {
+            tag: 'Chủ đề truyền thống',
+            title: 'Hội diễn Văn nghệ Xung kích – Mừng Đảng, mừng Xuân',
+            desc: 'Những tiết mục hát múa sử thi, hoạt cảnh lịch sử tái hiện hành trình từ Bến Nhà Rồng đến ngày Độc lập 2/9/1945.',
+            imgSrc: 'assets/images/tuyen-ngon-1945.jpg'
+          },
+          {
+            tag: 'Hành trình về nguồn',
+            title: 'Hoạt động ngoại khóa tại các di tích Thành phố Bác',
+            desc: 'Đoàn viên thanh niên trường tham quan, tìm hiểu lịch sử tại Bến Nhà Rồng, Dinh Độc Lập và Đền Bến Dược – Củ Chi.',
+            imgSrc: 'assets/images/ben-nha-rong.jpg'
+          }
+        ]
+      },
+      {
+        num: 'Dải 4',
+        id: 'te-d4',
+        title: 'Mô hình 3D do học sinh Nguyễn Chí Thanh thiết kế',
+        subtitle: 'Sản phẩm kết hợp giữa CLB STEM và Không gian văn hóa trường em',
+        type: '3d-viewer',
+        defaultModel: 'nharong',
+        models: ['nharong', 'langbac', 'benthanh']
+      },
+      {
+        num: 'Dải 5',
+        id: 'te-d5',
+        title: 'Tiết mục Văn nghệ Xung kích & Podcast học đường',
+        subtitle: 'Âm vang sân khấu tuổi trẻ THPT Nguyễn Chí Thanh',
+        type: 'media',
+        items: [
+          {
+            kind: 'Văn nghệ xung kích',
+            title: 'Liên khúc: “Tuổi trẻ thế hệ Bác Hồ – Khát vọng Nguyễn Chí Thanh”',
+            desc: 'Tiết mục hợp ca kết hợp múa phụ họa do Đội Văn nghệ Xung kích biểu diễn tại Lễ kỷ niệm ngày thành lập Đoàn 26/3.',
+            duration: '06:15',
+            sourceLabel: 'Kênh YouTube @chamtphcm',
+            transcript: 'Giai điệu rộn ràng, hào hùng thể hiện nhiệt huyết xung kích của đoàn viên thanh niên Trường THPT Nguyễn Chí Thanh.'
+          },
+          {
+            kind: 'Hoạt cảnh sân khấu',
+            title: 'Hoạt cảnh: “Từ Bến Nhà Rồng đến mùa thu độc lập”',
+            desc: 'Tác phẩm sân khấu hóa kết hợp lời bình và âm nhạc dân tộc do học sinh khối 11, 12 dàn dựng.',
+            duration: '08:40',
+            sourceLabel: 'Kênh YouTube @chamtphcm',
+            transcript: 'Tái hiện khát vọng cứu nước của người thanh niên Nguyễn Tất Thành và khí thế ngày 2/9/1945.'
+          },
+          {
+            kind: 'Podcast trường em',
+            title: 'Radio Thanh Niên: Chuyện kể từ Không gian văn hóa trường em',
+            desc: 'Phát thanh học đường giờ ra chơi chia sẻ những câu chuyện đẹp về tấm gương đạo đức Hồ Chí Minh.',
+            duration: '05:50',
+            sourceLabel: 'Spotify CHẠM',
+            transcript: 'Chương trình phát thanh định kỳ hàng tuần kết nối thầy cô và học sinh toàn trường.'
+          }
+        ]
+      },
+      {
+        num: 'Dải 6',
+        id: 'te-d6',
+        title: 'Góc sáng tác: Kịch bản, Thơ ca & Ca khúc học đường',
+        subtitle: 'Tiếng lòng của học sinh Nguyễn Chí Thanh gửi vào nghệ thuật',
+        type: 'creative',
+        items: [
+          {
+            tag: 'Thơ học đường',
+            title: 'Dưới mái trường mang tên Người chiến sĩ',
+            body: `Một sớm thu về trên phố Nguyễn Hiến Lê,\nNắng rọi hàng cây, rộn rã tiếng ve.\nTrang sách mở ra ngời sáng lời Bác dạy,\nVăn nghệ ngân vang khát vọng tuổi trẻ về.`
+          },
+          {
+            tag: 'Kịch bản xung kích',
+            title: 'Thông điệp sân khấu: “Sống đẹp mỗi ngày”',
+            body: `Không gian văn hóa Hồ Chí Minh tại trường học không chỉ là những bức ảnh trên tường, mà là nụ cười lễ phép nơi cổng trường, là bàn tay nhặt rác giữ sân trường xanh, là những buổi tập văn nghệ say mê để lan tỏa điều tử tế.`
+          }
+        ]
+      },
+      {
+        num: 'Dải 7',
+        id: 'te-d7',
+        title: 'Góc sưu tầm & Kết nối CLB trường em',
+        subtitle: 'Tư liệu truyền thống và thông tin tham gia sinh hoạt CLB',
+        type: 'collection',
+        items: [
+          { tag: 'Cổng thông tin', title: 'Website Trường THPT Nguyễn Chí Thanh', desc: 'Truy cập thptnguyenchithanh.hcm.edu.vn để theo dõi chuyên mục Không gian văn hóa Hồ Chí Minh và tin tức Đoàn trường.' },
+          { tag: 'Tuyển thành viên', title: 'Đăng ký CLB Văn nghệ Xung kích', desc: 'Mở đơn đầu mỗi năm học dành cho học sinh yêu thích ca hát, múa, dẫn chương trình, chơi nhạc cụ và biên đạo.' },
+          { tag: 'Lưu trữ số', title: 'Kỷ yếu văn nghệ & Hội trại truyền thống', desc: 'Sưu tầm hình ảnh, kịch bản và bản thu âm các mùa hội diễn văn nghệ của học sinh qua các thế hệ.' }
+        ]
+      }
+    ]
+  },
+
+  /* ========================================================================
      G. PHÂN KHU ĐIỂM CHẠM THÀNH PHỐ BÁC (BẢN ĐỒ 5 PHƯỜNG/ĐỊA BÀN)
      ======================================================================== */
   touchpoints: [
