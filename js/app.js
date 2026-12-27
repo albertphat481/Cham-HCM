@@ -501,19 +501,44 @@
       </section>
     `;
 
-    appMain.querySelectorAll('.mosaic-tile').forEach((tile) => {
-      tile.addEventListener('click', () => {
-        const title = tile.getAttribute('data-mosaic-title');
-        const desc = tile.getAttribute('data-mosaic-desc');
-        const img = tile.getAttribute('data-mosaic-img');
-        openModal(`
-          <span class="card-tag">Khoảnh khắc Di sản TP.HCM</span>
-          <h2 style="font-family:var(--font-display);font-size:1.85rem;color:var(--crimson);margin-bottom:14px;">${title}</h2>
-          <div style="border-radius:4px;overflow:hidden;margin-bottom:16px;background:var(--paper-alt);border:1px solid var(--paper-border-strong);">
-            <img src="${img}" alt="${title}" style="width:100%;max-height:480px;object-fit:contain;display:block;margin:0 auto;" />
-          </div>
-          <p style="color:var(--ink-secondary);">${desc}</p>
-        `);
+    const galleryItems = window.CHAM_DATA.homeGallery || [];
+    function openMosaicLightbox(startIdx) {
+      let idx = (startIdx + galleryItems.length) % galleryItems.length;
+      const g = galleryItems[idx];
+      if (!g) return;
+      openModal(`
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;padding-right:38px;">
+          <span class="card-tag" style="margin:0;">${escapeHtml(g.tag)}</span>
+          <span style="font-size:0.8rem;font-weight:600;color:var(--ink-muted);">${idx + 1} / ${galleryItems.length}</span>
+        </div>
+        <h2 style="font-family:var(--font-display);font-size:1.85rem;color:var(--crimson);margin-bottom:14px;">${escapeHtml(g.title)}</h2>
+        <div style="border-radius:4px;overflow:hidden;margin-bottom:14px;background:var(--paper-alt);border:1px solid var(--paper-border-strong);">
+          <img src="${g.imgSrc}" alt="${escapeHtml(g.title)}" style="width:100%;max-height:460px;object-fit:contain;display:block;margin:0 auto;" />
+        </div>
+        <p style="color:var(--ink-secondary);margin-bottom:18px;">${escapeHtml(g.desc)}</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline-bronze" id="lb-prev">‹ Ảnh trước</button>
+          <button type="button" class="mini-action-btn" id="lb-copy-link">Sao chép liên kết trang</button>
+          <button type="button" class="btn btn-bronze" id="lb-next">Ảnh tiếp ›</button>
+        </div>
+      `);
+      const prevEl = modalContent.querySelector('#lb-prev');
+      const nextEl = modalContent.querySelector('#lb-next');
+      const copyEl = modalContent.querySelector('#lb-copy-link');
+      if (prevEl) prevEl.addEventListener('click', () => openMosaicLightbox(idx - 1));
+      if (nextEl) nextEl.addEventListener('click', () => openMosaicLightbox(idx + 1));
+      if (copyEl) copyEl.addEventListener('click', () => copyText(window.location.href, 'Đã sao chép liên kết'));
+    }
+
+    appMain.querySelectorAll('.mosaic-tile').forEach((tile, i) => {
+      tile.setAttribute('role', 'button');
+      tile.setAttribute('tabindex', '0');
+      tile.addEventListener('click', () => openMosaicLightbox(i));
+      tile.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openMosaicLightbox(i);
+        }
       });
     });
 
