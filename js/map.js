@@ -93,6 +93,11 @@ window.CHAM_MAP = (function () {
             <p style="font-size:0.86rem;color:var(--bronze-dark);font-weight:600;margin-bottom:14px;">
               ${active.district}
             </p>
+            ${active.imgSrc ? `
+              <div class="tp-photo-banner">
+                <img src="${active.imgSrc}" alt="${active.name}" loading="lazy" />
+              </div>
+            ` : ''}
             <p style="margin-bottom:18px;color:var(--ink-secondary);">${active.summary}</p>
 
             <div class="quote-list" style="margin-bottom:20px;">

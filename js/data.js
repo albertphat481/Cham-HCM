@@ -62,28 +62,28 @@ window.CHAM_DATA = {
   exploreCards: [
     {
       id: 'loi-bac',
-      icon: '🪷',
+      imgSrc: 'assets/images/chan-dung-bac-1946.jpg',
       title: 'LỜI BÁC SÁNG ĐỜI TA',
-      desc: 'Học tập & làm theo lời Bác qua học liệu, tranh vẽ, mô hình 3D Lăng Bác – Bến Nhà Rồng và podcast.',
+      desc: 'Học tập & làm theo lời Bác qua học liệu, tư liệu ảnh lịch sử, mô hình 3D Lăng Bác – Bến Nhà Rồng và podcast.',
       cta: 'Khám phá phân khu →'
     },
     {
       id: 'hoc-tho-van',
-      icon: '📖',
+      imgSrc: 'assets/images/tuyen-ngon-1945.jpg',
       title: 'HỌC THƠ VĂN BÁC HỒ',
       desc: 'Kho học liệu số Ngữ văn 12: Tuyên ngôn độc lập, Mộ, Cảnh khuya, Ngắm trăng, Varen và Phan Bội Châu.',
       cta: 'Mở kho học liệu →'
     },
     {
       id: 'tu-hao-tphcm',
-      icon: '🏙️',
+      imgSrc: 'assets/images/tuong-dai-bac-hcm.jpg',
       title: 'TỰ HÀO THÀNH PHỐ MANG TÊN BÁC',
-      desc: 'Không gian văn hóa Hồ Chí Minh tại TP.HCM qua poster, infographic, mô hình 3D và sáng tác học sinh.',
+      desc: 'Không gian văn hóa Hồ Chí Minh tại TP.HCM qua tư liệu, poster, mô hình 3D và sáng tác học sinh.',
       cta: 'Xem triển lãm số →'
     },
     {
       id: 'ban-do-diem-cham',
-      icon: '📍',
+      imgSrc: 'assets/images/ben-thanh.jpg',
       title: 'BẢN ĐỒ ĐIỂM CHẠM (3D)',
       desc: 'Khám phá tri thức văn hóa – lịch sử tại Xóm Chiếu, Tân Bình, Sài Gòn, Bến Thành và Củ Chi.',
       cta: 'Mở bản đồ tương tác →'
@@ -152,28 +152,34 @@ window.CHAM_DATA = {
       {
         num: 'Dải 3',
         id: 'lb-d3',
-        title: 'Hình ảnh / Tranh vẽ / Infographic',
-        subtitle: 'Tranh vẽ Bác Hồ của học sinh NCT & Infographic hành trình cứu nước',
+        title: 'Hình ảnh tư liệu / Tranh vẽ / Hành trình cứu nước',
+        subtitle: 'Tư liệu lịch sử chân thực & Dấu mốc hành trình tìm đường cứu nước',
         type: 'gallery',
         items: [
           {
-            tag: 'Tranh học sinh NCT',
-            title: 'Bác Hồ với học sinh Thành phố mang tên Bác',
-            desc: 'Tranh màu nước trên giấy gió của học sinh Trường THPT Nguyễn Chí Thanh, khắc họa nụ cười hiền từ của Bác bên hoa sen vàng.',
-            artType: 'portrait'
+            tag: 'Ảnh tư liệu (1946)',
+            title: 'Chân dung Chủ tịch Hồ Chí Minh',
+            desc: 'Bức ảnh chân dung lịch sử năm 1946 lưu giữ thần thái giản dị, nhân từ và kiên định của Chủ tịch Hồ Chí Minh.',
+            imgSrc: 'assets/images/chan-dung-bac-1946.jpg'
           },
           {
-            tag: 'Tranh học sinh NCT',
-            title: 'Bến Nhà Rồng buổi sớm 5/6/1911',
-            desc: 'Tác phẩm ký họa kết hợp màu đồng cổ điển tái hiện con tàu Amiral Latouche-Tréville rời bến cảng Sài Gòn.',
-            artType: 'harbor'
+            tag: 'Di tích Bến Nhà Rồng',
+            title: 'Bến Nhà Rồng – Nơi Người ra đi (5/6/1911)',
+            desc: 'Hình ảnh thực tế Bảo tàng Hồ Chí Minh – Chi nhánh TP.HCM bên bờ sông Sài Gòn, nơi người thanh niên Nguyễn Tất Thành lên tàu Amiral Latouche-Tréville.',
+            imgSrc: 'assets/images/ben-nha-rong.jpg'
           },
           {
-            tag: 'Infographic lịch sử',
-            title: 'Hành trình 30 năm tìm đường cứu nước (1911 – 1941)',
-            desc: 'Từ Bến Nhà Rồng (1911) → Pháp, Anh, Mỹ → Sơ thảo Luận cương Lênin (1920) → Thành lập Đảng (1930) → Pác Bó (1941).',
-            artType: 'infographic-journey'
+            tag: 'Di tích Ba Đình',
+            title: 'Lăng Chủ tịch Hồ Chí Minh tại Quảng trường Ba Đình',
+            desc: 'Công trình tưởng niệm trang nghiêm tại Thủ đô Hà Nội, nơi hội tụ tấm lòng kính yêu của nhân dân cả nước.',
+            imgSrc: 'assets/images/lang-bac.jpg'
           }
+        ],
+        timeline: [
+          { year: '1911', title: 'Bến Nhà Rồng', desc: 'Ngày 5/6/1911, Nguyễn Tất Thành rời cảng Sài Gòn ra đi tìm đường cứu nước.' },
+          { year: '1920', title: 'Luận cương Lênin', desc: 'Đọc Sơ thảo Luận cương của Lênin, tìm thấy con đường giải phóng dân tộc.' },
+          { year: '1930', title: 'Thành lập Đảng', desc: 'Chủ trì Hội nghị hợp nhất, thành lập Đảng Cộng sản Việt Nam.' },
+          { year: '1941', title: 'Trở về Pác Bó', desc: 'Sau 30 năm bôn ba, Người trở về Tổ quốc trực tiếp lãnh đạo cách mạng.' }
         ]
       },
       {
@@ -287,6 +293,8 @@ window.CHAM_DATA = {
         type: 'literature-card',
         work: {
           genre: 'Văn chính luận • Sáng tác ngày 2/9/1945 tại Quảng trường Ba Đình',
+          imgSrc: 'assets/images/tuyen-ngon-1945.jpg',
+          imgCaption: 'Quảng trường Ba Đình ngày 2/9/1945 – Ảnh tư liệu lịch sử',
           summary: 'Tác phẩm tuyên bố trước quốc dân đồng bào và toàn thế giới về nền độc lập, tự do của dân tộc Việt Nam.',
           highlights: [
             'Mở đầu: Trích dẫn Tuyên ngôn Độc lập Mỹ (1776) và Tuyên ngôn Nhân quyền và Dân quyền Pháp (1791) – dùng “gậy ông đập lưng ông”, nâng quyền dân tộc lên ngang hàng quyền con người.',
@@ -304,9 +312,11 @@ window.CHAM_DATA = {
         type: 'poem-study',
         poem: {
           title: 'Mộ (Chiều tối)',
+          phienAm: `Quyện điểu quy lâm tầm túc thụ,\nCô vân mạn mạn độ thiên không.\nSơn thôn thiếu nữ ma bao túc,\nBao túc ma hoàn, lô dĩ hồng.`,
           text: `Chim mỏi về rừng tìm chốn ngủ,\nChòm mây trôi nhẹ giữa tầng không.\nCô em xóm núi xay ngô tối,\nXay hết, lò than đã rực hồng.`,
           analysis: 'Bài thơ vận động từ bóng tối sang ánh sáng, từ cái lạnh lẽo nơi đất khách đến hơi ấm của sự sống lao động. Chữ “hồng” ở cuối bài là nhãn tự tỏa sáng tinh thần lạc quan cách mạng của Bác.',
-          aiArtLabel: 'Minh họa AI: Cánh chim chiều bên chòm mây và ánh lửa lò than rực hồng nơi xóm núi'
+          imgSrc: 'assets/images/chan-dung-bac-1946.jpg',
+          aiArtLabel: 'Tư liệu: Chủ tịch Hồ Chí Minh – Tác giả tập thơ “Nhật ký trong tù”'
         }
       },
       {
@@ -319,7 +329,8 @@ window.CHAM_DATA = {
           title: 'Cảnh khuya',
           text: `Tiếng suối trong như tiếng hát xa,\nTrăng lồng cổ thụ bóng lồng hoa.\nCảnh khuya như vẽ người chưa ngủ,\nChưa ngủ vì lo nỗi nước nhà.`,
           analysis: 'Bức tranh thiên nhiên Việt Bắc lung linh đa tầng ánh sáng (“trăng lồng cổ thụ bóng lồng hoa”). Điệp ngữ liên hoàn “chưa ngủ” kết nối tâm hồn thi sĩ yêu thiên nhiên với trái tim người lãnh tụ ngày đêm lo cho vận mệnh dân tộc.',
-          aiArtLabel: 'Minh họa AI: Đêm trăng Việt Bắc, tiếng suối ngân vang bên bóng cổ thụ'
+          imgSrc: 'assets/images/den-ben-duoc.jpg',
+          aiArtLabel: 'Không gian thiên nhiên – Di tích Đền Bến Dược giữa rừng xanh'
         }
       },
       {
@@ -347,35 +358,37 @@ window.CHAM_DATA = {
         type: 'poem-study',
         poem: {
           title: 'Ngắm trăng (Vọng nguyệt)',
+          phienAm: `Ngục trung vô tửu diệc vô hoa,\nĐối thử lương tiêu nại nhược hà?\nNhân hướng song tiền khán minh nguyệt,\nNguyệt tòng song khích khán thi gia.`,
           text: `Trong tù không rượu cũng không hoa,\nCảnh đẹp đêm nay, khó hững hờ.\nNgười ngắm trăng soi ngoài cửa sổ,\nTrăng nhòm khe cửa ngắm nhà thơ.`,
           analysis: 'Cuộc vượt ngục tinh thần kỳ diệu của người tù cách mạng: vượt qua song sắt nhà tù để giao hòa trọn vẹn với ánh trăng tri kỷ. Cấu trúc đối xứng “Người ngắm trăng – Trăng ngắm nhà thơ” khẳng định tầm vóc tự do nội tại của Bác.',
-          aiArtLabel: 'Minh họa AI: Ánh trăng bạc xuyên qua song sắt nhà tù giao hòa cùng thi nhân'
+          imgSrc: 'assets/images/lang-bac.jpg',
+          aiArtLabel: 'Tư liệu: Lăng Chủ tịch Hồ Chí Minh – Nơi tưởng niệm vị lãnh tụ, nhà thơ lớn'
         }
       },
       {
         num: 'Dải 7',
         id: 'hv-d7',
-        title: 'Sưu tầm & Minh họa thơ văn Bác Hồ bằng hình vẽ AI',
-        subtitle: 'Bộ sưu tập tranh AI chuyển thể từ thi ảnh Hồ Chí Minh',
+        title: 'Sưu tầm tư liệu & Hình ảnh gắn với thơ văn Bác Hồ',
+        subtitle: 'Tư liệu lịch sử và không gian di tích gắn liền với sáng tác của Người',
         type: 'gallery',
         items: [
           {
-            tag: 'Tranh AI • Mộ',
-            title: 'Lò than rực hồng giữa đêm núi',
-            desc: 'Tái hiện ánh sáng ấm áp của sự sống và niềm tin vượt lên nghịch cảnh trong bài thơ “Mộ”.',
-            artType: 'ai-fire'
+            tag: 'Tư liệu 1945',
+            title: 'Quảng trường Ba Đình – Ngày Độc lập 2/9/1945',
+            desc: 'Khoảnh khắc lịch sử khi Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hòa.',
+            imgSrc: 'assets/images/tuyen-ngon-1945.jpg'
           },
           {
-            tag: 'Tranh AI • Cảnh khuya',
-            title: 'Trăng lồng cổ thụ chiến khu Việt Bắc',
-            desc: 'Phác họa không gian rừng khuya thanh tĩnh, nơi Bác thức trắng lo việc nước.',
-            artType: 'ai-moon'
+            tag: 'Tư liệu 1946',
+            title: 'Chân dung Bác Hồ thời kỳ đầu kháng chiến',
+            desc: 'Bức ảnh tư liệu quý ghi lại phong thái ung dung, giản dị của Người giữa bộn bề việc nước.',
+            imgSrc: 'assets/images/chan-dung-bac-1946.jpg'
           },
           {
-            tag: 'Tranh AI • Ngắm trăng',
-            title: 'Song sắt và vầng trăng tri kỷ',
-            desc: 'Sự tương phản giữa bóng tối ngục tù và ánh sáng tự do của tâm hồn thi sĩ.',
-            artType: 'ai-window'
+            tag: 'Di tích lịch sử',
+            title: 'Bến Nhà Rồng – Nơi khởi nguồn khát vọng tự do',
+            desc: 'Địa danh lịch sử gắn liền với hành trình ra đi tìm đường cứu nước của người thanh niên Nguyễn Tất Thành.',
+            imgSrc: 'assets/images/ben-nha-rong.jpg'
           }
         ]
       }
@@ -429,22 +442,22 @@ window.CHAM_DATA = {
         type: 'gallery',
         items: [
           {
-            tag: 'Tuyển tập tranh AI',
-            title: 'Sài Gòn – TP.HCM giao hòa di sản và tương lai',
-            desc: 'Tranh AI khắc họa Bến Nhà Rồng, Chợ Bến Thành bên cạnh tuyến Metro và tòa nhà Landmark 81 trong ánh vàng bình minh.',
-            artType: 'harbor'
+            tag: 'Hình ảnh thực tế',
+            title: 'Tượng đài Chủ tịch Hồ Chí Minh trước Trụ sở UBND TP.HCM',
+            desc: 'Biểu tượng trang trọng tại trung tâm Phố đi bộ Nguyễn Huệ – nơi gắn kết di sản lịch sử với nhịp sống đô thị hiện đại.',
+            imgSrc: 'assets/images/tuong-dai-bac-hcm.jpg'
           },
           {
-            tag: 'Poster dự án',
-            title: 'Poster “Bốn điểm nghẽn đô thị” – Tuổi trẻ HCM làm theo lời Bác',
-            desc: 'Thông điệp hành động của học sinh trước 4 thách thức đô thị: Giao thông • Ngập nước • Ô nhiễm môi trường • An toàn không gian số.',
-            artType: 'poster-urban'
+            tag: 'Di sản kiến trúc',
+            title: 'Chợ Bến Thành – Dấu ấn hơn một thế kỷ của Sài Gòn',
+            desc: 'Tháp đồng hồ cửa Nam biểu tượng, nay kết nối trực tiếp với nhà ga trung tâm tuyến Metro số 1.',
+            imgSrc: 'assets/images/ben-thanh.jpg'
           },
           {
-            tag: 'Infographic',
-            title: 'Công dân số văn minh theo lời Bác dạy',
-            desc: '5 nguyên tắc vàng: Trung thực thông tin – Tôn trọng cộng đồng – Bảo vệ dữ liệu – Lan tỏa điều hay – Học tập suốt đời.',
-            artType: 'infographic-citizen'
+            tag: 'Poster & Chủ đề',
+            title: 'Tuổi trẻ TP.HCM chung tay giải quyết “Bốn điểm nghẽn đô thị”',
+            desc: 'Học sinh hành động theo lời Bác: Giao thông văn minh • Phòng chống ngập nước • Bảo vệ môi trường • An toàn không gian số.',
+            imgSrc: 'assets/images/ben-nha-rong.jpg'
           }
         ]
       },
@@ -540,6 +553,7 @@ window.CHAM_DATA = {
       id: 'xom-chieu',
       name: 'Xóm Chiếu',
       district: 'Quận 4 • Cảng Sài Gòn – Bến Nhà Rồng',
+      imgSrc: 'assets/images/ben-nha-rong.jpg',
       coords: { x: 350, y: 318 },
       badge: 'Điểm chạm Khởi nguồn (1911)',
       summary: 'Vùng đất ven sông Sài Gòn gắn liền với lịch sử cảng biển và dấu mốc ngày 5/6/1911, khi người thanh niên Nguyễn Tất Thành rời Bến Nhà Rồng ra đi tìm đường cứu nước.',
@@ -554,6 +568,7 @@ window.CHAM_DATA = {
       id: 'tan-binh',
       name: 'Tân Bình',
       district: 'Quận Tân Bình • Trường THPT Nguyễn Chí Thanh',
+      imgSrc: 'assets/images/chan-dung-bac-1946.jpg',
       coords: { x: 255, y: 215 },
       badge: 'Điểm chạm Sáng tạo Học đường',
       summary: 'Nơi khởi xướng dự án website CHẠM từ thầy và trò Trường THPT Nguyễn Chí Thanh, kết nối truyền thống hiếu học với công nghệ số và không gian văn hóa Hồ Chí Minh.',
@@ -568,6 +583,7 @@ window.CHAM_DATA = {
       id: 'sai-gon',
       name: 'Sài Gòn',
       district: 'Trung tâm Thành phố • Phố đi bộ Nguyễn Huệ',
+      imgSrc: 'assets/images/tuong-dai-bac-hcm.jpg',
       coords: { x: 335, y: 255 },
       badge: 'Điểm chạm Trái tim Đô thị',
       summary: 'Khu vực trung tâm hành chính – văn hóa lâu đời với Tượng đài Chủ tịch Hồ Chí Minh trước trụ sở UBND Thành phố, Dinh Độc Lập, Nhà hát Thành phố và Bưu điện Trung tâm.',
@@ -582,6 +598,7 @@ window.CHAM_DATA = {
       id: 'ben-thanh',
       name: 'Bến Thành',
       district: 'Quận 1 • Biểu tượng giao thương & Metro số 1',
+      imgSrc: 'assets/images/ben-thanh.jpg',
       coords: { x: 300, y: 272 },
       badge: 'Điểm chạm Di sản & Kết nối',
       summary: 'Chợ Bến Thành với tháp đồng hồ cửa Nam mang tính biểu tượng suốt hơn một thế kỷ, nay kết nối trực tiếp với nhà ga trung tâm tuyến Metro số 1 hiện đại.',
@@ -596,6 +613,7 @@ window.CHAM_DATA = {
       id: 'cu-chi',
       name: 'Củ Chi',
       district: 'Huyện Củ Chi • Đất thép thành đồng',
+      imgSrc: 'assets/images/den-ben-duoc.jpg',
       coords: { x: 145, y: 110 },
       badge: 'Điểm chạm Anh hùng',
       summary: 'Vùng đất anh hùng với hệ thống Địa đạo Củ Chi kỳ vĩ và Đền Tưởng niệm Liệt sĩ Bến Dược – nơi khắc ghi ý chí quật cường và lòng yêu nước bất khuất.',

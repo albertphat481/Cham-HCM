@@ -289,6 +289,7 @@
     appMain.innerHTML = `
       <!-- HERO COVER -->
       <section class="hero-banner">
+        <img class="hero-bg-photo" src="assets/images/ben-nha-rong.jpg" alt="Bến Nhà Rồng – Sài Gòn" />
         <svg class="hero-bg-art" viewBox="0 0 1200 420" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
           <g stroke="#e5c158" stroke-width="1" fill="none" opacity="0.55">
             <path d="M0,330 L120,250 L240,295 L380,210 L520,285 L700,200 L860,275 L1040,190 L1200,260"/>
@@ -334,10 +335,15 @@
           <div class="explore-grid">
             ${exploreCards.map((c, idx) => `
               <a href="#${c.id}" class="explore-card">
-                <span class="explore-num">0${idx + 1}</span>
-                <h3>${c.title}</h3>
-                <p>${c.desc}</p>
-                <span class="card-cta">${c.cta}</span>
+                <div class="explore-card-media">
+                  <img src="${c.imgSrc}" alt="${c.title}" loading="lazy" />
+                </div>
+                <div class="explore-card-body">
+                  <span class="explore-num">0${idx + 1}</span>
+                  <h3>${c.title}</h3>
+                  <p>${c.desc}</p>
+                  <span class="card-cta">${c.cta}</span>
+                </div>
               </a>
             `).join('')}
           </div>
@@ -459,6 +465,12 @@
         bodyHTML = `
           <div class="paper-card">
             <span class="card-tag">${w.genre}</span>
+            ${w.imgSrc ? `
+              <figure style="margin:12px 0 18px;border:1px solid var(--paper-border-strong);border-radius:4px;overflow:hidden;background:var(--paper-alt);">
+                <img src="${w.imgSrc}" alt="${band.title}" style="width:100%;max-height:300px;object-fit:cover;filter:sepia(14%) contrast(1.04);" loading="lazy" />
+                <figcaption style="padding:8px 14px;font-size:0.8rem;color:var(--ink-muted);border-top:1px solid var(--paper-border);">${w.imgCaption || band.title}</figcaption>
+              </figure>
+            ` : ''}
             <p style="font-size:1rem;margin-bottom:16px;">${w.summary}</p>
             <div class="quote-list" style="margin-bottom:16px;">
               ${w.highlights.map((h) => `<div class="quote-item"><p>${h}</p></div>`).join('')}
@@ -473,16 +485,29 @@
             <div class="poem-box">
               <span class="card-tag">Thi phẩm Ngữ văn 12</span>
               <h4>${p.title}</h4>
-              <div class="poem-stanza">${p.text}</div>
+              ${p.phienAm ? `
+                <div class="han-nom-grid">
+                  <div>
+                    <h5>Phiên âm</h5>
+                    <div style="white-space:pre-line;font-style:italic;">${p.phienAm}</div>
+                  </div>
+                  <div>
+                    <h5>Dịch thơ</h5>
+                    <div style="white-space:pre-line;">${p.text}</div>
+                  </div>
+                </div>
+              ` : `<div class="poem-stanza">${p.text}</div>`}
               <p style="font-family:var(--font-sans);font-size:0.92rem;color:var(--ink-secondary);">${p.analysis}</p>
             </div>
-            <div class="art-card" data-art-title="${p.title}" data-art-desc="${p.aiArtLabel}" data-art-type="${p.title.includes('Mộ') ? 'ai-fire' : p.title.includes('Cảnh') ? 'ai-moon' : 'ai-window'}">
-              <div class="art-thumb" style="height:220px;">
-                ${getArtSVG(p.title.includes('Mộ') ? 'ai-fire' : p.title.includes('Cảnh') ? 'ai-moon' : 'ai-window')}
+            <div class="art-card" data-art-title="${p.title}" data-art-desc="${p.aiArtLabel}" ${p.imgSrc ? `data-art-img="${p.imgSrc}"` : `data-art-type="${p.title.includes('Mộ') ? 'ai-fire' : p.title.includes('Cảnh') ? 'ai-moon' : 'ai-window'}"`}>
+              <div class="art-thumb" style="height:240px;padding:0;">
+                ${p.imgSrc
+                  ? `<img class="art-photo" src="${p.imgSrc}" alt="${p.aiArtLabel}" loading="lazy" />`
+                  : getArtSVG(p.title.includes('Mộ') ? 'ai-fire' : p.title.includes('Cảnh') ? 'ai-moon' : 'ai-window')}
               </div>
               <div class="art-body">
                 <h4>${p.aiArtLabel}</h4>
-                <p>Nhấp để phóng to tranh minh họa AI kèm phân tích chi tiết.</p>
+                <p>Nhấp để xem ảnh tư liệu cỡ lớn kèm phân tích.</p>
               </div>
             </div>
           </div>
@@ -491,8 +516,10 @@
         bodyHTML = `
           <div class="gallery-grid">
             ${band.items.map((item) => `
-              <div class="art-card" data-art-title="${item.title}" data-art-desc="${item.desc}" data-art-type="${item.artType}">
-                <div class="art-thumb">${getArtSVG(item.artType)}</div>
+              <div class="art-card" data-art-title="${item.title}" data-art-desc="${item.desc}" ${item.imgSrc ? `data-art-img="${item.imgSrc}"` : `data-art-type="${item.artType}"`}>
+                <div class="art-thumb" ${item.imgSrc ? 'style="padding:0;"' : ''}>
+                  ${item.imgSrc ? `<img class="art-photo" src="${item.imgSrc}" alt="${item.title}" loading="lazy" />` : getArtSVG(item.artType)}
+                </div>
                 <div class="art-body">
                   <span class="card-tag">${item.tag}</span>
                   <h4>${item.title}</h4>
@@ -501,6 +528,17 @@
               </div>
             `).join('')}
           </div>
+          ${band.timeline ? `
+            <div class="timeline-grid">
+              ${band.timeline.map((t) => `
+                <div class="timeline-step">
+                  <div class="timeline-year">${t.year}</div>
+                  <strong style="display:block;font-size:0.94rem;color:var(--bronze-deep);margin-bottom:4px;">${t.title}</strong>
+                  <p style="font-size:0.84rem;color:var(--ink-muted);">${t.desc}</p>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
         `;
       } else if (band.type === '3d-viewer') {
         pending3D = { prefix: viewerPrefix, defaultModel: band.defaultModel };
@@ -609,12 +647,13 @@
       card.addEventListener('click', () => {
         const title = card.getAttribute('data-art-title');
         const desc = card.getAttribute('data-art-desc');
+        const img = card.getAttribute('data-art-img');
         const type = card.getAttribute('data-art-type');
         openModal(`
-          <span class="card-tag">Triển lãm số CHẠM</span>
+          <span class="card-tag">Tư liệu triển lãm CHẠM</span>
           <h2 style="font-family:var(--font-serif);color:var(--crimson);margin-bottom:14px;">${title}</h2>
-          <div style="border-radius:12px;overflow:hidden;margin-bottom:16px;background:var(--paper-alt);padding:16px;">
-            ${getArtSVG(type)}
+          <div style="border-radius:4px;overflow:hidden;margin-bottom:16px;background:var(--paper-alt);border:1px solid var(--paper-border-strong);${img ? '' : 'padding:16px;'}">
+            ${img ? `<img src="${img}" alt="${title}" style="width:100%;max-height:460px;object-fit:contain;display:block;margin:0 auto;" />` : getArtSVG(type)}
           </div>
           <p style="color:var(--ink-secondary);">${desc}</p>
         `);
