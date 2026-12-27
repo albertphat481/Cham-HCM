@@ -262,6 +262,8 @@
 
   function wire3DViewer(prefix, defaultKey) {
     cleanupActive3D();
+    stopHeroSlideshow();
+    stopSpeech();
     const ctrl = window.CHAM_3D.mountViewer(`${prefix}-3d-canvas`, defaultKey);
     active3DController = ctrl;
     const tabs = document.querySelectorAll(`#${prefix}-3d-tabs .viewer-tab-btn`);
@@ -330,6 +332,20 @@
     `;
   }
 
+  const HERO_SLIDES = [
+    { src: 'assets/images/ben-nha-rong.jpg', caption: 'Tư liệu: Bến Nhà Rồng – Nơi khởi nguồn hành trình 1911' },
+    { src: 'assets/images/tuong-dai-bac-hcm.jpg', caption: 'Tư liệu: Tượng đài Chủ tịch Hồ Chí Minh – Trung tâm TP.HCM' },
+    { src: 'assets/images/tuyen-ngon-1945.jpg', caption: 'Tư liệu: Quảng trường Ba Đình – Ngày Độc lập 2/9/1945' }
+  ];
+  let heroSlideTimer = null;
+
+  function stopHeroSlideshow() {
+    if (heroSlideTimer) {
+      clearInterval(heroSlideTimer);
+      heroSlideTimer = null;
+    }
+  }
+
   function renderHome() {
     const { brand, homeIntro, exploreCards } = window.CHAM_DATA;
     const logoSvg = document.getElementById('header-logo-svg').outerHTML;
@@ -337,7 +353,9 @@
     appMain.innerHTML = `
       <!-- HERO COVER -->
       <section class="hero-banner">
-        <img class="hero-bg-photo" src="assets/images/ben-nha-rong.jpg" alt="Bến Nhà Rồng – Sài Gòn" />
+        ${HERO_SLIDES.map((s, i) => `
+          <img class="hero-bg-photo ${i === 0 ? 'active' : ''}" src="${s.src}" alt="${s.caption}" />
+        `).join('')}
         <svg class="hero-bg-art" viewBox="0 0 1200 420" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
           <g stroke="#e5c158" stroke-width="1" fill="none" opacity="0.55">
             <path d="M0,330 L120,250 L240,295 L380,210 L520,285 L700,200 L860,275 L1040,190 L1200,260"/>
@@ -358,6 +376,12 @@
             <div class="hero-actions">
               <a href="#loi-bac" class="btn btn-primary">Khám phá Không gian CHẠM</a>
               <a href="#ban-do-diem-cham" class="btn btn-outline-light">Bản đồ Điểm chạm 3D</a>
+            </div>
+            <div class="hero-slide-caption">
+              <span id="hero-slide-label">${HERO_SLIDES[0].caption}</span>
+              <span class="hero-slide-dots">
+                ${HERO_SLIDES.map((_, i) => `<button type="button" class="hero-slide-dot ${i === 0 ? 'active' : ''}" data-slide="${i}" aria-label="Ảnh bìa ${i + 1}"></button>`).join('')}
+              </span>
             </div>
           </div>
 
@@ -451,6 +475,32 @@
     `;
 
     wire3DViewer('home', 'nharong');
+
+    // Start Hero Slideshow
+    stopHeroSlideshow();
+    let slideIdx = 0;
+    const imgs = appMain.querySelectorAll('.hero-bg-photo');
+    const dots = appMain.querySelectorAll('.hero-slide-dot');
+    const labelEl = document.getElementById('hero-slide-label');
+
+    function setSlide(i) {
+      slideIdx = i % HERO_SLIDES.length;
+      imgs.forEach((im, idx) => im.classList.toggle('active', idx === slideIdx));
+      dots.forEach((dt, idx) => dt.classList.toggle('active', idx === slideIdx));
+      if (labelEl) labelEl.textContent = HERO_SLIDES[slideIdx].caption;
+    }
+
+    dots.forEach((dt) => {
+      dt.addEventListener('click', () => setSlide(Number(dt.getAttribute('data-slide'))));
+    });
+
+    heroSlideTimer = setInterval(() => {
+      if (!labelEl || !labelEl.isConnected) {
+        stopHeroSlideshow();
+        return;
+      }
+      setSlide(slideIdx + 1);
+    }, 5500);
   }
 
   /* ========================================================================
@@ -1061,6 +1111,8 @@
     navMenu.classList.remove('open');
 
     cleanupActive3D();
+    stopHeroSlideshow();
+    stopSpeech();
 
     try {
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1086,8 +1138,8 @@
   }
 
   /* ========================================================================
-     8. EXTENSIONS: TOAST, COPY QUOTE, SCROLL PROGRESS, BAND SPY,
-        FONT SCALER, NIGHT READING MODE & QUICK SEARCH (Ctrl+K)
+     8. EXTENSIONS: TOAST, SPEECH READER, BOOKMARKS, COPY QUOTE,
+        SCROLL PROGRESS, BAND SPY, FONT SCALER, NIGHT MODE & SEARCH (Ctrl+K)
      ======================================================================== */
   let toastTimer = null;
   function showToast(message) {
@@ -1099,29 +1151,201 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
   }
 
+  /* Vietnamese Speech Synthesis reader */
+  let activeSpeakBtn = null;
+  function stopSpeech() {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    if (activeSpeakBtn) {
+      activeSpeakBtn.classList.remove('active');
+      activeSpeakBtn.textContent = 'Nghe đọc';
+      activeSpeakBtn = null;
+    }
+  }
+
+  function toggleSpeak(text, btn) {
+    if (!('speechSynthesis' in window)) {
+      showToast('Trình duyệt chưa hỗ trợ đọc văn bản');
+      return;
+    }
+    if (activeSpeakBtn === btn) {
+      stopSpeech();
+      return;
+    }
+    stopSpeech();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'vi-VN';
+    utter.rate = 0.96;
+    utter.onend = () => stopSpeech();
+    utter.onerror = () => stopSpeech();
+    activeSpeakBtn = btn;
+    btn.classList.add('active');
+    btn.textContent = 'Dừng đọc';
+    window.speechSynthesis.speak(utter);
+  }
+
+  /* Bookmarks ("Góc lưu trữ của tôi") */
+  function getBookmarks() {
+    return storageGet('cham_bookmarks', []);
+  }
+
+  function updateBookmarkBadge() {
+    const badge = document.getElementById('bookmark-count');
+    if (!badge) return;
+    const count = getBookmarks().length;
+    badge.textContent = String(count);
+    badge.hidden = count === 0;
+  }
+
+  function toggleBookmark(entry, btn) {
+    const list = getBookmarks();
+    const idx = list.findIndex((b) => b.id === entry.id);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+      storageSet('cham_bookmarks', list);
+      if (btn) {
+        btn.classList.remove('active');
+        btn.textContent = 'Lưu';
+      }
+      showToast('Đã bỏ khỏi Góc lưu trữ');
+    } else {
+      list.unshift(entry);
+      storageSet('cham_bookmarks', list);
+      if (btn) {
+        btn.classList.add('active');
+        btn.textContent = 'Đã lưu';
+      }
+      showToast('Đã lưu vào Góc lưu trữ');
+    }
+    updateBookmarkBadge();
+  }
+
+  function openBookmarksModal() {
+    const list = getBookmarks();
+    if (!list.length) {
+      openModal(`
+        <span class="card-tag">Góc lưu trữ của tôi</span>
+        <h2 style="font-family:var(--font-display);font-size:1.8rem;color:var(--crimson);margin-bottom:10px;">Chưa có mục nào được lưu</h2>
+        <p style="color:var(--ink-muted);">Nhấn nút <strong>Lưu</strong> ở bất kỳ lời dạy của Bác hoặc bài thơ Ngữ văn 12 nào để lưu lại xem khi ôn tập.</p>
+      `);
+      return;
+    }
+    openModal(`
+      <span class="card-tag">Góc lưu trữ của tôi (${list.length})</span>
+      <h2 style="font-family:var(--font-display);font-size:1.8rem;color:var(--crimson);margin-bottom:16px;">Lời dạy &amp; Thi phẩm đã lưu</h2>
+      <div class="quote-list" id="bookmarks-modal-list">
+        ${list.map((b, i) => `
+          <div class="bookmark-list-item">
+            <div>
+              <span class="card-tag" style="margin-bottom:4px;">${escapeHtml(b.kind)}</span>
+              <p style="font-family:var(--font-display);font-size:1.08rem;line-height:1.55;margin-bottom:4px;">${escapeHtml(b.text)}</p>
+              <cite style="font-size:0.8rem;color:var(--bronze-dark);">${escapeHtml(b.source)}</cite>
+            </div>
+            <button type="button" class="mini-action-btn" data-bm-rm="${i}">Xóa</button>
+          </div>
+        `).join('')}
+      </div>
+    `);
+    modalContent.querySelectorAll('[data-bm-rm]').forEach((rmBtn) => {
+      rmBtn.addEventListener('click', () => {
+        const idx = Number(rmBtn.getAttribute('data-bm-rm'));
+        const cur = getBookmarks();
+        cur.splice(idx, 1);
+        storageSet('cham_bookmarks', cur);
+        updateBookmarkBadge();
+        initCopyQuoteButtons();
+        openBookmarksModal();
+      });
+    });
+  }
+
+  const openBookmarksBtn = document.getElementById('open-bookmarks-btn');
+  if (openBookmarksBtn) openBookmarksBtn.addEventListener('click', openBookmarksModal);
+  updateBookmarkBadge();
+
+  function copyText(text, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast(msg),
+        () => showToast('Không thể sao chép tự động')
+      );
+    } else {
+      showToast('Trình duyệt không hỗ trợ sao chép nhanh');
+    }
+  }
+
   function initCopyQuoteButtons() {
+    const saved = getBookmarks();
+
+    // Quotes: Nghe đọc + Lưu + Sao chép
     appMain.querySelectorAll('.quote-item').forEach((item) => {
       const bq = item.querySelector('blockquote');
-      if (!bq || item.querySelector('.copy-quote-btn')) return;
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'copy-quote-btn';
-      btn.title = 'Sao chép trích dẫn';
-      btn.setAttribute('aria-label', 'Sao chép trích dẫn');
-      btn.innerHTML = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
-      btn.addEventListener('click', () => {
-        const cite = item.querySelector('cite');
-        const text = `${bq.textContent.trim()}${cite ? `\n${cite.textContent.trim()}` : ''}`;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(
-            () => showToast('Đã sao chép trích dẫn'),
-            () => showToast('Không thể sao chép tự động')
-          );
-        } else {
-          showToast('Trình duyệt không hỗ trợ sao chép nhanh');
-        }
-      });
-      item.appendChild(btn);
+      if (!bq || item.querySelector('.quote-actions')) return;
+      const cite = item.querySelector('cite');
+      const text = bq.textContent.trim();
+      const source = cite ? cite.textContent.trim() : 'Trích dẫn CHẠM';
+      const id = `q:${text.slice(0, 48)}`;
+      const isSaved = saved.some((b) => b.id === id);
+
+      const bar = document.createElement('div');
+      bar.className = 'quote-actions';
+
+      const speakBtn = document.createElement('button');
+      speakBtn.type = 'button';
+      speakBtn.className = 'mini-action-btn';
+      speakBtn.textContent = 'Nghe đọc';
+      speakBtn.addEventListener('click', () => toggleSpeak(`${text} ${source}`, speakBtn));
+
+      const bmBtn = document.createElement('button');
+      bmBtn.type = 'button';
+      bmBtn.className = `mini-action-btn ${isSaved ? 'active' : ''}`;
+      bmBtn.textContent = isSaved ? 'Đã lưu' : 'Lưu';
+      bmBtn.addEventListener('click', () => toggleBookmark({ id, kind: 'Lời dạy / Trích dẫn', text, source }, bmBtn));
+
+      const cpBtn = document.createElement('button');
+      cpBtn.type = 'button';
+      cpBtn.className = 'mini-action-btn';
+      cpBtn.textContent = 'Sao chép';
+      cpBtn.addEventListener('click', () => copyText(`${text}\n${source}`, 'Đã sao chép trích dẫn'));
+
+      bar.append(speakBtn, bmBtn, cpBtn);
+      item.appendChild(bar);
+    });
+
+    // Poems: Nghe đọc + Lưu + Sao chép
+    appMain.querySelectorAll('.poem-box').forEach((box) => {
+      if (box.querySelector('.poem-actions')) return;
+      const titleEl = box.querySelector('h4');
+      const title = titleEl ? titleEl.textContent.trim() : 'Thi phẩm';
+      const stanzaEl = box.querySelector('.poem-stanza') || box.querySelector('.han-nom-grid');
+      const text = stanzaEl ? stanzaEl.textContent.replace(/\s+/g, ' ').trim() : box.textContent.trim();
+      const id = `p:${title}`;
+      const isSaved = saved.some((b) => b.id === id);
+
+      const bar = document.createElement('div');
+      bar.className = 'poem-actions';
+
+      const speakBtn = document.createElement('button');
+      speakBtn.type = 'button';
+      speakBtn.className = 'mini-action-btn';
+      speakBtn.textContent = 'Nghe đọc';
+      speakBtn.addEventListener('click', () => toggleSpeak(`${title}. ${text}`, speakBtn));
+
+      const bmBtn = document.createElement('button');
+      bmBtn.type = 'button';
+      bmBtn.className = `mini-action-btn ${isSaved ? 'active' : ''}`;
+      bmBtn.textContent = isSaved ? 'Đã lưu' : 'Lưu';
+      bmBtn.addEventListener('click', () => toggleBookmark({ id, kind: 'Thi phẩm', text: text.slice(0, 180), source: title }, bmBtn));
+
+      const cpBtn = document.createElement('button');
+      cpBtn.type = 'button';
+      cpBtn.className = 'mini-action-btn';
+      cpBtn.textContent = 'Sao chép';
+      cpBtn.addEventListener('click', () => copyText(`${title}\n${text}`, 'Đã sao chép bài thơ'));
+
+      bar.append(speakBtn, bmBtn, cpBtn);
+      box.appendChild(bar);
     });
   }
 
@@ -1277,9 +1501,22 @@
   const closeSearchBtn = document.getElementById('close-search-btn');
   let searchIndex = null;
 
+  let selectedSearchIdx = -1;
+
+  function updateSearchSelection() {
+    if (!searchResults) return;
+    const btns = searchResults.querySelectorAll('.search-result-item');
+    btns.forEach((b, i) => {
+      const active = i === selectedSearchIdx;
+      b.classList.toggle('is-selected', active);
+      if (active) b.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
   function renderSearchResults(query) {
     if (!searchResults) return;
     if (!searchIndex) searchIndex = buildSearchIndex();
+    selectedSearchIdx = -1;
     const q = query.trim().toLowerCase();
     const matches = q
       ? searchIndex.filter(
@@ -1343,6 +1580,23 @@
   }
   if (searchInput) {
     searchInput.addEventListener('input', (e) => renderSearchResults(e.target.value));
+    searchInput.addEventListener('keydown', (e) => {
+      if (!searchResults) return;
+      const btns = searchResults.querySelectorAll('.search-result-item');
+      if (!btns.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        selectedSearchIdx = (selectedSearchIdx + 1) % btns.length;
+        updateSearchSelection();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        selectedSearchIdx = selectedSearchIdx <= 0 ? btns.length - 1 : selectedSearchIdx - 1;
+        updateSearchSelection();
+      } else if (e.key === 'Enter' && selectedSearchIdx >= 0) {
+        e.preventDefault();
+        btns[selectedSearchIdx].click();
+      }
+    });
   }
 
   window.addEventListener('keydown', (e) => {
