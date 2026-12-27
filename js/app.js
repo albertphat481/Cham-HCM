@@ -333,8 +333,9 @@
   }
 
   const HERO_SLIDES = [
-    { src: 'assets/images/ben-nha-rong.jpg', caption: 'Tư liệu: Bến Nhà Rồng – Nơi khởi nguồn hành trình 1911' },
+    { src: 'assets/images/ben-nha-rong-dem.jpg', caption: 'Tư liệu: Bến Nhà Rồng về đêm – Nơi khởi nguồn hành trình 1911' },
     { src: 'assets/images/tuong-dai-bac-hcm.jpg', caption: 'Tư liệu: Tượng đài Chủ tịch Hồ Chí Minh – Trung tâm TP.HCM' },
+    { src: 'assets/images/landmark-81.jpg', caption: 'Tư liệu: Đường chân trời Thành phố mang tên Bác bên sông Sài Gòn' },
     { src: 'assets/images/tuyen-ngon-1945.jpg', caption: 'Tư liệu: Quảng trường Ba Đình – Ngày Độc lập 2/9/1945' }
   ];
   let heroSlideTimer = null;
@@ -452,6 +453,28 @@
       </section>
 
       <!-- THIẾT KẾ 3D BẾN NHÀ RỒNG TRÊN TRANG CHỦ -->
+      <!-- KHOẢNH KHẮC DI SẢN & THÀNH PHỐ BÁC (PHOTO MOSAIC) -->
+      <section class="section-block" style="padding-top:0;">
+        <div class="container">
+          <div class="section-header-center" style="margin-bottom:30px;">
+            <h2 class="ornament-title">KHOẢNH KHẮC DI SẢN &amp; THÀNH PHỐ BÁC</h2>
+            <p class="section-lead">Bộ sưu tập ảnh thật về những công trình lịch sử, kiến trúc di sản và diện mạo hiện đại của Thành phố Hồ Chí Minh.</p>
+          </div>
+          <div class="photo-mosaic">
+            ${(window.CHAM_DATA.homeGallery || []).map((g) => `
+              <figure class="mosaic-tile ${g.cls || ''}" data-mosaic-title="${escapeHtml(g.title)}" data-mosaic-desc="${escapeHtml(g.desc)}" data-mosaic-img="${g.imgSrc}">
+                <img src="${g.imgSrc}" alt="${escapeHtml(g.title)}" loading="lazy" />
+                <figcaption class="mosaic-overlay">
+                  <span class="mosaic-tag">${escapeHtml(g.tag)}</span>
+                  <span class="mosaic-title">${escapeHtml(g.title)}</span>
+                </figcaption>
+              </figure>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <!-- MÔ HÌNH 3D BẾN NHÀ RỒNG TRÊN TRANG CHỦ -->
       <section class="section-block band-alt">
         <div class="container">
           <div class="section-header-center" style="margin-bottom:28px;">
@@ -473,6 +496,22 @@
         </div>
       </section>
     `;
+
+    appMain.querySelectorAll('.mosaic-tile').forEach((tile) => {
+      tile.addEventListener('click', () => {
+        const title = tile.getAttribute('data-mosaic-title');
+        const desc = tile.getAttribute('data-mosaic-desc');
+        const img = tile.getAttribute('data-mosaic-img');
+        openModal(`
+          <span class="card-tag">Khoảnh khắc Di sản TP.HCM</span>
+          <h2 style="font-family:var(--font-display);font-size:1.85rem;color:var(--crimson);margin-bottom:14px;">${title}</h2>
+          <div style="border-radius:4px;overflow:hidden;margin-bottom:16px;background:var(--paper-alt);border:1px solid var(--paper-border-strong);">
+            <img src="${img}" alt="${title}" style="width:100%;max-height:480px;object-fit:contain;display:block;margin:0 auto;" />
+          </div>
+          <p style="color:var(--ink-secondary);">${desc}</p>
+        `);
+      });
+    });
 
     wire3DViewer('home', 'nharong');
 
@@ -642,13 +681,20 @@
         pending3D = { prefix: viewerPrefix, defaultModel: band.defaultModel };
         bodyHTML = render3DViewerHTML(viewerPrefix, band.models, band.defaultModel);
       } else if (band.type === 'media') {
+        const mediaCoverPool = [
+          'assets/images/ben-nha-rong-dem.jpg',
+          'assets/images/nha-hat-tphcm.jpg',
+          'assets/images/buu-dien-sai-gon.jpg',
+          'assets/images/landmark-81.jpg'
+        ];
         bodyHTML = `
           <div class="cards-grid-3">
             ${band.items.map((m, idx) => `
               <div class="media-card">
                 <div class="media-embed-placeholder">
-                  <button class="play-circle" data-media-idx="${idx}" data-band-id="${band.id}">▶</button>
-                  <strong style="font-size:0.9rem;">${m.sourceLabel} • ${m.duration}</strong>
+                  <img class="media-cover-img" src="${m.imgSrc || mediaCoverPool[idx % mediaCoverPool.length]}" alt="${escapeHtml(m.title)}" loading="lazy" />
+                  <button class="play-circle" data-media-idx="${idx}" data-band-id="${band.id}" aria-label="Phát ${escapeHtml(m.title)}">▶</button>
+                  <strong style="font-size:0.86rem;">${m.sourceLabel} • ${m.duration}</strong>
                 </div>
                 <div class="media-body">
                   <span class="card-tag">${m.kind}</span>
@@ -708,6 +754,7 @@
 
     appMain.innerHTML = `
       <section class="page-hero-strip">
+        ${data.heroBg ? `<img class="page-hero-bg" src="${data.heroBg}" alt="${escapeHtml(data.title)}" />` : ''}
         <div class="container">
           <div class="breadcrumb">Trang chủ / ${data.title}</div>
           <h1>${data.title}</h1>
@@ -797,6 +844,7 @@
   function renderMapPage() {
     appMain.innerHTML = `
       <section class="page-hero-strip">
+        <img class="page-hero-bg" src="assets/images/ben-thanh.jpg" alt="Bản đồ Điểm chạm TP.HCM" />
         <div class="container">
           <div class="breadcrumb">Trang chủ / Điểm chạm Thành phố Bác</div>
           <h1>Bản đồ Điểm chạm Thành phố Bác</h1>
@@ -837,6 +885,7 @@
 
     appMain.innerHTML = `
       <section class="page-hero-strip">
+        <img class="page-hero-bg" src="assets/images/buu-dien-sai-gon.jpg" alt="Kết nối & Gửi bài" />
         <div class="container">
           <div class="breadcrumb">Trang chủ / Kết nối & Gửi bài</div>
           <h1>Kết nối & Gửi bài</h1>

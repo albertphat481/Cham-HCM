@@ -784,10 +784,144 @@ button {
    UNIFIED 7-BAND HORIZONTAL LAYOUT (Dải 1 -> Dải 7)
    ========================================================================== */
 .page-hero-strip {
+  position: relative;
+  overflow: hidden;
   background: linear-gradient(135deg, #43280f 0%, #6d4717 55%, #651c17 100%);
   color: #fbf5e6;
-  padding: 48px 0 42px;
+  padding: 58px 0 50px;
   border-bottom: 2px solid var(--bronze);
+}
+
+.page-hero-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 45%;
+  opacity: 0.24;
+  filter: sepia(35%) contrast(1.06);
+  pointer-events: none;
+}
+
+.page-hero-strip > .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* Home Editorial Photo Mosaic (Khoảnh khắc Di sản & Thành phố Bác) */
+.photo-mosaic {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 210px;
+  gap: 14px;
+}
+
+.mosaic-tile {
+  position: relative;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--paper-border-strong);
+  background: var(--paper-alt);
+  cursor: pointer;
+}
+
+.mosaic-tile.span-2 {
+  grid-column: span 2;
+}
+
+.mosaic-tile.tall {
+  grid-row: span 2;
+}
+
+.mosaic-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+  filter: sepia(10%) contrast(1.03);
+}
+
+.mosaic-tile:hover img {
+  transform: scale(1.06);
+  filter: sepia(0%) contrast(1.06);
+}
+
+.mosaic-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 35%, rgba(24, 14, 7, 0.86) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 16px 18px;
+  color: #fbf5e6;
+}
+
+.mosaic-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--bronze-light);
+  margin-bottom: 3px;
+}
+
+.mosaic-title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Media card with real photograph cover */
+.media-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(0.62) sepia(20%);
+  transition: transform 0.45s ease, filter 0.35s ease;
+}
+
+.media-card:hover .media-cover-img {
+  transform: scale(1.05);
+  filter: brightness(0.72) sepia(5%);
+}
+
+.media-embed-placeholder {
+  position: relative;
+  overflow: hidden;
+}
+
+.media-embed-placeholder .play-circle,
+.media-embed-placeholder strong {
+  position: relative;
+  z-index: 2;
+}
+
+@media (max-width: 960px) {
+  .photo-mosaic {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 185px;
+  }
+  .mosaic-tile.span-2 {
+    grid-column: span 2;
+  }
+  .mosaic-tile.tall {
+    grid-row: span 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .photo-mosaic {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 200px;
+  }
+  .mosaic-tile.span-2 {
+    grid-column: span 1;
+  }
 }
 
 .page-hero-strip .breadcrumb {

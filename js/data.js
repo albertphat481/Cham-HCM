@@ -90,11 +90,64 @@ window.CHAM_DATA = {
     }
   ],
 
+  homeGallery: [
+    {
+      imgSrc: 'assets/images/ben-nha-rong-dem.jpg',
+      tag: 'Xóm Chiếu • 1911',
+      title: 'Bến Nhà Rồng về đêm bên sông Sài Gòn',
+      desc: 'Ánh đèn lung linh soi bóng di tích lịch sử nơi người thanh niên Nguyễn Tất Thành ra đi tìm đường cứu nước.',
+      cls: 'span-2 tall'
+    },
+    {
+      imgSrc: 'assets/images/tuong-dai-bac-hcm.jpg',
+      tag: 'Trung tâm Sài Gòn',
+      title: 'Tượng đài Chủ tịch Hồ Chí Minh',
+      desc: 'Biểu tượng trang trọng trước trụ sở UBND TP.HCM trên phố đi bộ Nguyễn Huệ.',
+      cls: ''
+    },
+    {
+      imgSrc: 'assets/images/buu-dien-sai-gon.jpg',
+      tag: 'Kiến trúc Di sản',
+      title: 'Bưu điện Trung tâm Sài Gòn',
+      desc: 'Công trình kiến trúc cổ kính lưu giữ nhịp sống văn hóa hơn trăm năm của Thành phố.',
+      cls: ''
+    },
+    {
+      imgSrc: 'assets/images/landmark-81.jpg',
+      tag: 'TP.HCM Hiện đại',
+      title: 'Đường chân trời bên sông Sài Gòn',
+      desc: 'Biểu trưng cho sức sống vươn cao, năng động và hội nhập của Thành phố mang tên Bác.',
+      cls: 'span-2'
+    },
+    {
+      imgSrc: 'assets/images/dinh-doc-lap.jpg',
+      tag: 'Di tích Quốc gia đặc biệt',
+      title: 'Dinh Độc Lập – Dấu ấn 30/4/1975',
+      desc: 'Nơi khắc ghi khoảnh khắc lịch sử thống nhất non sông đất nước.',
+      cls: ''
+    },
+    {
+      imgSrc: 'assets/images/nha-hat-tphcm.jpg',
+      tag: 'Văn hóa Nghệ thuật',
+      title: 'Nhà hát Thành phố Hồ Chí Minh',
+      desc: 'Không gian biểu diễn nghệ thuật kinh điển giữa lòng Quận 1.',
+      cls: ''
+    },
+    {
+      imgSrc: 'assets/images/dia-dao-cu-chi.jpg',
+      tag: 'Đất thép Củ Chi',
+      title: 'Địa đạo Củ Chi – Ý chí quật cường',
+      desc: 'Minh chứng cho trí tuệ và lòng yêu nước bất khuất của quân dân Thành phố.',
+      cls: 'span-2'
+    }
+  ],
+
   /* ========================================================================
      B. PHÂN KHU LỜI BÁC SÁNG ĐỜI TA (7 DẢI)
      ======================================================================== */
   loiBac: {
     title: 'Lời Bác sáng đời ta',
+    heroBg: 'assets/images/chan-dung-bac-1946.jpg',
     subtitle: 'Học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh trong học đường THPT',
     bands: [
       {
@@ -268,6 +321,7 @@ window.CHAM_DATA = {
      ======================================================================== */
   hocThoVan: {
     title: 'Học thơ văn Bác Hồ',
+    heroBg: 'assets/images/tuyen-ngon-1945.jpg',
     subtitle: 'Kho học liệu số Ngữ văn 12 – Kết hợp phân tích văn bản, Ebook tương tác và tranh minh họa AI',
     bands: [
       {
@@ -400,6 +454,7 @@ window.CHAM_DATA = {
      ======================================================================== */
   tuHaoTphcm: {
     title: 'Tự hào Thành phố mang tên Bác',
+    heroBg: 'assets/images/landmark-81.jpg',
     subtitle: 'Xây dựng Không gian văn hóa Hồ Chí Minh gắn với bản sắc, sáng tạo và trách nhiệm công dân số tại TP.HCM',
     bands: [
       {
@@ -454,10 +509,28 @@ window.CHAM_DATA = {
             imgSrc: 'assets/images/ben-thanh.jpg'
           },
           {
-            tag: 'Poster & Chủ đề',
-            title: 'Tuổi trẻ TP.HCM chung tay giải quyết “Bốn điểm nghẽn đô thị”',
-            desc: 'Học sinh hành động theo lời Bác: Giao thông văn minh • Phòng chống ngập nước • Bảo vệ môi trường • An toàn không gian số.',
-            imgSrc: 'assets/images/ben-nha-rong.jpg'
+            tag: 'TP.HCM Hiện đại',
+            title: 'Landmark 81 & Đường chân trời sông Sài Gòn',
+            desc: 'Diện mạo đô thị trẻ trung, hội nhập và phát triển bền vững của Thành phố mang tên Bác.',
+            imgSrc: 'assets/images/landmark-81.jpg'
+          },
+          {
+            tag: 'Di tích lịch sử',
+            title: 'Dinh Độc Lập – Dấu ấn đại thắng mùa Xuân 1975',
+            desc: 'Công trình lịch sử – kiến trúc gắn liền với ngày non sông thu về một mối.',
+            imgSrc: 'assets/images/dinh-doc-lap.jpg'
+          },
+          {
+            tag: 'Văn hóa đô thị',
+            title: 'Bưu điện Trung tâm & Nhà hát Thành phố',
+            desc: 'Cặp công trình di sản trăm năm tuổi giữa trung tâm Sài Gòn – điểm hẹn của du khách và học sinh.',
+            imgSrc: 'assets/images/buu-dien-sai-gon.jpg'
+          },
+          {
+            tag: 'Đất thép anh hùng',
+            title: 'Địa đạo Củ Chi – Bài học sống về lòng yêu nước',
+            desc: 'Điểm đến về nguồn giúp học sinh THPT hiểu sâu sắc truyền thống kiên cường của nhân dân Thành phố.',
+            imgSrc: 'assets/images/dia-dao-cu-chi.jpg'
           }
         ]
       },
@@ -551,6 +624,7 @@ window.CHAM_DATA = {
      ======================================================================== */
   khongGianTruongEm: {
     title: 'Không gian trường em – THPT Nguyễn Chí Thanh',
+    heroBg: 'assets/images/nha-hat-tphcm.jpg',
     subtitle: 'Không gian văn hóa Hồ Chí Minh học đường & Câu lạc bộ Văn nghệ Xung kích (Số 1A Nguyễn Hiến Lê, Tân Bình, TP.HCM)',
     bands: [
       {
