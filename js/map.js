@@ -64,12 +64,13 @@ window.CHAM_MAP = (function () {
                 <!-- Touchpoint Pins -->
                 ${points.map((p) => {
                   const isActive = p.id === activeId;
+                  const pillW = Math.max(72, p.name.length * 8.6 + 22);
                   return `
-                    <g class="map-pin ${isActive ? 'active' : ''}" data-tp-id="${p.id}" transform="translate(${p.coords.x}, ${p.coords.y})">
-                      <circle class="pin-ring" cx="0" cy="0" r="${isActive ? 16 : 12}" fill="none" stroke="${isActive ? '#00b4d8' : '#c8963e'}" stroke-width="2.2" opacity="${isActive ? 0.9 : 0.45}"/>
-                      <circle class="pin-core" cx="0" cy="0" r="9" fill="${isActive ? '#8c1d18' : '#c8963e'}" stroke="#fffaf0" stroke-width="2.2"/>
-                      <rect x="13" y="-12" width="${p.name.length * 8 + 18}" height="24" rx="12" fill="${isActive ? '#5e3d0c' : '#fffdf8'}" stroke="#c8963e" stroke-width="1.2"/>
-                      <text x="22" y="4" font-size="11.5" font-weight="700" fill="${isActive ? '#fff5d6' : '#4a3b32'}">${p.name}</text>
+                    <g class="map-pin ${isActive ? 'active' : ''}" data-tp-id="${p.id}" role="button" tabindex="0" aria-label="Điểm chạm ${p.name}" transform="translate(${p.coords.x}, ${p.coords.y})">
+                      <circle class="pin-ring" cx="0" cy="0" r="${isActive ? 16 : 12}" fill="none" stroke="${isActive ? '#0b8ea8' : '#a8792a'}" stroke-width="2.2" opacity="${isActive ? 0.9 : 0.45}"/>
+                      <circle class="pin-core" cx="0" cy="0" r="9" fill="${isActive ? '#821b17' : '#a8792a'}" stroke="#fbf5e6" stroke-width="2.2"/>
+                      <rect x="13" y="-12" width="${pillW}" height="24" rx="4" fill="${isActive ? '#4a3008' : '#fcf8ee'}" stroke="#a8792a" stroke-width="1.2"/>
+                      <text x="23" y="4" font-size="11.5" font-weight="700" fill="${isActive ? '#f9ebc7' : '#46372e'}">${p.name}</text>
                     </g>
                   `;
                 }).join('')}
@@ -116,10 +117,19 @@ window.CHAM_MAP = (function () {
       `;
 
       root.querySelectorAll('[data-tp-id]').forEach((el) => {
-        el.addEventListener('click', () => {
+        const activate = () => {
           activeId = el.getAttribute('data-tp-id');
           render();
-        });
+        };
+        el.addEventListener('click', activate);
+        if (el.tagName.toLowerCase() === 'g') {
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              activate();
+            }
+          });
+        }
       });
 
       const btn3d = root.querySelector('#map-open-3d-btn');

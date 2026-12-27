@@ -1919,4 +1919,41 @@ body.night-mode .icon-sun {
     bottom: 12px;
     flex-direction: row;
   }
+  .header-inner {
+    gap: 10px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .band-nav-bar {
+    top: 74px;
+  }
+}
+
+/* Keyboard focus accessibility */
+:focus-visible {
+  outline: 2px solid var(--crimson);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* Print stylesheet (clean archival handout) */
+@media print {
+  .site-header,
+  .band-nav-bar,
+  .floating-dock,
+  .reading-progress,
+  .search-overlay,
+  .modal-backdrop,
+  .toast-msg {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

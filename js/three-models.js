@@ -236,9 +236,21 @@ window.CHAM_3D = (function () {
     camera.position.set(6.2, 4.3, 7.2);
     camera.lookAt(0, 1.1, 0);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch (err) {
+      container.innerHTML = `
+        <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;color:#f6dfad;">
+          <strong style="font-size:1.1rem;margin-bottom:6px;">${MODEL_META[initialModelKey]?.name || 'Mô hình 3D'}</strong>
+          <p style="max-width:440px;font-size:0.9rem;opacity:0.85;">Thiết bị hiện không hỗ trợ WebGL để hiển thị mô hình 3D tương tác.</p>
+        </div>`;
+      return null;
+    }
+
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.domElement.style.touchAction = 'none';
     container.appendChild(renderer.domElement);
 
     // Warm bronze & daylight lighting
@@ -272,17 +284,17 @@ window.CHAM_3D = (function () {
 
     loadModel(initialModelKey || 'nharong');
 
-    // Pointer / Touch drag to orbit
+    // Pointer / Touch drag to orbit (tracked for clean disposal)
     const dom = renderer.domElement;
-    dom.addEventListener('pointerdown', (e) => {
+    const onPointerDown = (e) => {
       isDragging = true;
       prevX = e.clientX;
       prevY = e.clientY;
-    });
-    window.addEventListener('pointerup', () => {
+    };
+    const onPointerUp = () => {
       isDragging = false;
-    });
-    window.addEventListener('pointermove', (e) => {
+    };
+    const onPointerMove = (e) => {
       if (!isDragging) return;
       const dx = e.clientX - prevX;
       const dy = e.clientY - prevY;
@@ -290,17 +302,41 @@ window.CHAM_3D = (function () {
       prevY = e.clientY;
       rotY += dx * 0.01;
       rotX = Math.max(-0.35, Math.min(0.65, rotX + dy * 0.008));
-    });
-
-    dom.addEventListener('wheel', (e) => {
+    };
+    const onWheel = (e) => {
       e.preventDefault();
       zoom = Math.max(0.65, Math.min(1.6, zoom + (e.deltaY > 0 ? 0.07 : -0.07)));
       camera.position.set(6.2 * zoom, 4.3 * zoom, 7.2 * zoom);
       camera.lookAt(0, 1.1, 0);
-    }, { passive: false });
+    };
 
-    let animId;
+    dom.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointermove', onPointerMove);
+    dom.addEventListener('wheel', onWheel, { passive: false });
+
+    let animId = null;
+    let disposed = false;
+
+    function dispose() {
+      if (disposed) return;
+      disposed = true;
+      if (animId !== null) cancelAnimationFrame(animId);
+      dom.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointermove', onPointerMove);
+      dom.removeEventListener('wheel', onWheel);
+      window.removeEventListener('resize', onResize);
+      if (currentGroup) scene.remove(currentGroup);
+      renderer.dispose();
+    }
+
     function animate() {
+      if (disposed) return;
+      if (!container.isConnected) {
+        dispose();
+        return;
+      }
       animId = requestAnimationFrame(animate);
       if (currentGroup) {
         if (autoRotate && !isDragging) rotY += 0.0045;
@@ -309,12 +345,10 @@ window.CHAM_3D = (function () {
       }
       renderer.render(scene, camera);
     }
-    animate();
 
     const onResize = () => {
       if (!container.isConnected) {
-        cancelAnimationFrame(animId);
-        window.removeEventListener('resize', onResize);
+        dispose();
         return;
       }
       const w = container.clientWidth;
@@ -326,6 +360,7 @@ window.CHAM_3D = (function () {
       }
     };
     window.addEventListener('resize', onResize);
+    animate();
 
     return {
       switchModel(key) {
@@ -341,7 +376,8 @@ window.CHAM_3D = (function () {
         zoom = 1;
         camera.position.set(6.2, 4.3, 7.2);
         camera.lookAt(0, 1.1, 0);
-      }
+      },
+      dispose
     };
   }
 

@@ -8,6 +8,52 @@
   const navMenu = document.getElementById('nav-menu');
   const mobileMenuBtn = document.getElementById('mobile-menu-btn');
 
+  let active3DController = null;
+
+  /* Safe helpers */
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function storageGet(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function storageGetRaw(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw === null ? fallback : raw;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  function storageSet(key, val) {
+    try {
+      localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
+    } catch (_) {
+      // Ignore quota / private browsing errors
+    }
+  }
+
+  function cleanupActive3D() {
+    if (active3DController && typeof active3DController.dispose === 'function') {
+      active3DController.dispose();
+    }
+    active3DController = null;
+    window.__map3DController = null;
+  }
+
   /* ========================================================================
      1. ARTWORK SVG GENERATOR (Tranh vẽ, Poster, Infographic, Tranh AI)
      ======================================================================== */
@@ -215,7 +261,9 @@
   }
 
   function wire3DViewer(prefix, defaultKey) {
+    cleanupActive3D();
     const ctrl = window.CHAM_3D.mountViewer(`${prefix}-3d-canvas`, defaultKey);
+    active3DController = ctrl;
     const tabs = document.querySelectorAll(`#${prefix}-3d-tabs .viewer-tab-btn`);
     const infoEl = document.getElementById(`${prefix}-3d-info-text`);
 
@@ -734,8 +782,8 @@
      6. RENDER KẾT NỐI VÀ GỬI BÀI (5 DẢI + QUIZ + FORM)
      ======================================================================== */
   function renderConnectPage() {
-    const storedReflections = JSON.parse(localStorage.getItem('cham_reflections') || 'null') || window.CHAM_DATA.initialReflections;
-    const storedSubmissions = JSON.parse(localStorage.getItem('cham_submissions') || '[]');
+    const storedReflections = storageGet('cham_reflections', null) || window.CHAM_DATA.initialReflections;
+    const storedSubmissions = storageGet('cham_submissions', []);
 
     appMain.innerHTML = `
       <section class="page-hero-strip">
@@ -780,9 +828,9 @@
           <div class="cards-grid-3" id="reflections-grid">
             ${storedReflections.map((r) => `
               <div class="paper-card">
-                <span class="card-tag">${r.date}</span>
-                <p style="margin-bottom:12px;font-style:italic;">“${r.text}”</p>
-                <strong style="font-size:0.86rem;color:var(--crimson);">— ${r.author}</strong>
+                <span class="card-tag">${escapeHtml(r.date)}</span>
+                <p style="margin-bottom:12px;font-style:italic;">“${escapeHtml(r.text)}”</p>
+                <strong style="font-size:0.86rem;color:var(--crimson);">— ${escapeHtml(r.author)}</strong>
               </div>
             `).join('')}
           </div>
@@ -853,9 +901,9 @@
                   ? '<p style="color:var(--ink-muted);">Chưa có bài mới trong phiên này. Hãy là người đầu tiên gửi bài!</p>'
                   : storedSubmissions.map((s) => `
                     <div class="quote-item">
-                      <strong style="color:var(--crimson);">${s.title}</strong> <span class="card-tag">${s.type}</span>
-                      <p style="font-size:0.88rem;margin:4px 0;">${s.content}</p>
-                      <cite>— ${s.name}</cite>
+                      <strong style="color:var(--crimson);">${escapeHtml(s.title)}</strong> <span class="card-tag">${escapeHtml(s.type)}</span>
+                      <p style="font-size:0.88rem;margin:4px 0;">${escapeHtml(s.content)}</p>
+                      <cite>— ${escapeHtml(s.name)}</cite>
                     </div>
                   `).join('')}
               </div>
@@ -908,17 +956,18 @@
       const content = document.getElementById('sub-content').value.trim();
 
       const item = { name, type, title, content };
-      const list = JSON.parse(localStorage.getItem('cham_submissions') || '[]');
+      const list = storageGet('cham_submissions', []);
       list.unshift(item);
-      localStorage.setItem('cham_submissions', JSON.stringify(list));
+      storageSet('cham_submissions', list);
 
       if (type === 'Cảm nhận / Chia sẻ') {
-        const refs = JSON.parse(localStorage.getItem('cham_reflections') || 'null') || [...window.CHAM_DATA.initialReflections];
+        const refs = storageGet('cham_reflections', null) || [...window.CHAM_DATA.initialReflections];
         refs.unshift({ author: name, date: 'Vừa xong', text: `${title}: ${content}` });
-        localStorage.setItem('cham_reflections', JSON.stringify(refs));
+        storageSet('cham_reflections', refs);
       }
 
       document.getElementById('sub-feedback').textContent = '✓ Đã tiếp nhận bài gửi của bạn! Cảm ơn bạn đã đóng góp cho CHẠM.';
+      showToast('Đã tiếp nhận bài gửi của bạn');
       form.reset();
       setTimeout(() => renderConnectPage(), 900);
     });
@@ -1011,7 +1060,13 @@
     });
     navMenu.classList.remove('open');
 
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    cleanupActive3D();
+
+    try {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    } catch (_) {
+      window.scrollTo(0, 0);
+    }
 
     appMain.classList.remove('page-enter');
     void appMain.offsetWidth;
@@ -1123,14 +1178,14 @@
   }
 
   // Font size controls & Night reading mode
-  let fontScale = parseFloat(localStorage.getItem('cham_font_scale') || '1');
-  if (Number.isNaN(fontScale)) fontScale = 1;
+  let fontScale = parseFloat(storageGetRaw('cham_font_scale', '1'));
+  if (Number.isNaN(fontScale) || fontScale < 0.88 || fontScale > 1.2) fontScale = 1;
   document.documentElement.style.setProperty('--font-scale', String(fontScale));
 
   const applyFontScale = (next) => {
     fontScale = Math.round(Math.min(1.2, Math.max(0.88, next)) * 100) / 100;
     document.documentElement.style.setProperty('--font-scale', String(fontScale));
-    localStorage.setItem('cham_font_scale', String(fontScale));
+    storageSet('cham_font_scale', String(fontScale));
     showToast(`Cỡ chữ: ${Math.round(fontScale * 100)}%`);
   };
 
@@ -1140,13 +1195,13 @@
   if (fontIncBtn) fontIncBtn.addEventListener('click', () => applyFontScale(fontScale + 0.06));
 
   const themeToggleBtn = document.getElementById('theme-toggle-btn');
-  if (localStorage.getItem('cham_night_mode') === '1') {
+  if (storageGetRaw('cham_night_mode', '0') === '1') {
     document.body.classList.add('night-mode');
   }
   if (themeToggleBtn) {
     themeToggleBtn.addEventListener('click', () => {
       const isNight = document.body.classList.toggle('night-mode');
-      localStorage.setItem('cham_night_mode', isNight ? '1' : '0');
+      storageSet('cham_night_mode', isNight ? '1' : '0');
       showToast(isNight ? 'Đã bật chế độ đọc đêm' : 'Đã về nền giấy gió');
     });
   }
@@ -1236,7 +1291,7 @@
       : searchIndex.slice(0, 8);
 
     if (!matches.length) {
-      searchResults.innerHTML = `<div class="search-empty">Không tìm thấy nội dung phù hợp với “${query}”.</div>`;
+      searchResults.innerHTML = `<div class="search-empty">Không tìm thấy nội dung phù hợp với “${escapeHtml(query)}”.</div>`;
       return;
     }
 
@@ -1245,9 +1300,9 @@
       .map(
         (m, i) => `
       <button type="button" class="search-result-item" data-s-idx="${i}">
-        <span class="search-result-meta">${m.meta}</span>
-        <span class="search-result-title">${m.title}</span>
-        <span class="search-result-snippet">${(m.snippet || '').slice(0, 110)}${(m.snippet || '').length > 110 ? '…' : ''}</span>
+        <span class="search-result-meta">${escapeHtml(m.meta)}</span>
+        <span class="search-result-title">${escapeHtml(m.title)}</span>
+        <span class="search-result-snippet">${escapeHtml((m.snippet || '').slice(0, 110))}${(m.snippet || '').length > 110 ? '…' : ''}</span>
       </button>`
       )
       .join('');
