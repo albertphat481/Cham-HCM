@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHẠM – Không gian văn hóa Hồ Chí Minh của học sinh THPT Thành phố Bác</title>
+  <meta name="description" content="CHẠM – Không gian văn hóa Hồ Chí Minh trên nền tảng số, khởi xướng từ Trường THPT Nguyễn Chí Thanh, TP. Hồ Chí Minh." />
+
+  <!-- Fonts: Playfair Display (cổ điển, văn học) & Be Vietnam Pro (hiện đại, rõ nét) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#home" class="brand-logo" aria-label="Trang chủ CHẠM">
+        <!-- Logo CHẠM: Hoa sen vàng đồng & đỏ son + mạch số cyan + bàn tay chạm + tháp Bến Nhà Rồng -->
+        <svg id="header-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f2d479"/>
+              <stop offset="50%" stop-color="#c8963e"/>
+              <stop offset="100%" stop-color="#8b5e1a"/>
+            </linearGradient>
+            <linearGradient id="redGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b22b24"/>
+              <stop offset="100%" stop-color="#6e110d"/>
+            </linearGradient>
+            <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.5" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- Outer bronze & crimson arcs -->
+          <path d="M26,95 A74,74 0 0,1 90,22" fill="none" stroke="url(#redGrad)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M36,96 A64,64 0 0,1 92,32" fill="none" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M158,52 A74,74 0 0,1 174,98" fill="none" stroke="url(#redGrad)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M55,172 A78,78 0 0,0 145,172" fill="none" stroke="url(#redGrad)" stroke-width="4" stroke-linecap="round"/>
+
+          <!-- Digital circuit traces -->
+          <g stroke="#00b4d8" stroke-width="2.4" fill="none" filter="url(#cyanGlow)">
+            <path d="M100,72 L100,26"/>
+            <circle cx="100" cy="22" r="4" fill="#e0fbff"/>
+            <path d="M84,96 L84,56 L76,48"/>
+            <circle cx="74" cy="46" r="3.2" fill="#e0fbff"/>
+            <path d="M116,96 L116,60 L124,52"/>
+            <circle cx="126" cy="50" r="3" fill="#e0fbff"/>
+            <path d="M40,115 L14,115"/>
+            <circle cx="11" cy="115" r="3.5" fill="#e0fbff"/>
+            <path d="M160,115 L186,115"/>
+            <circle cx="189" cy="115" r="3.5" fill="#e0fbff"/>
+          </g>
+
+          <!-- Touching hand & cyan ripples -->
+          <g transform="translate(122, 34)">
+            <circle cx="16" cy="10" r="11" fill="none" stroke="#00b4d8" stroke-width="1.8" stroke-dasharray="5 3" filter="url(#cyanGlow)"/>
+            <circle cx="16" cy="10" r="16" fill="none" stroke="#00b4d8" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.75"/>
+            <path d="M13,38 L13,11 C13,8 19,8 19,11 L19,25 L23,25 C25,25 26,27 26,29 L26,38 C26,44 22,48 16,48 C10,48 7,44 7,38 L7,31 C7,28 10,28 13,31"
+                  fill="#fffaf0" stroke="url(#goldGrad)" stroke-width="2.2" stroke-linejoin="round"/>
+          </g>
+
+          <!-- Lotus petals (outer crimson + inner gold) -->
+          <path d="M100,152 C70,150 38,144 16,120 C42,112 72,122 100,152 Z" fill="url(#redGrad)" stroke="url(#goldGrad)" stroke-width="2"/>
+          <path d="M100,152 C130,150 162,144 184,120 C158,112 128,122 100,152 Z" fill="url(#redGrad)" stroke="url(#goldGrad)" stroke-width="2"/>
+          <path d="M100,152 C58,145 36,112 44,72 C68,85 88,115 100,152 Z" fill="url(#goldGrad)" stroke="#6e110d" stroke-width="1.8"/>
+          <path d="M100,152 C142,145 164,112 156,72 C132,85 112,115 100,152 Z" fill="url(#goldGrad)" stroke="#6e110d" stroke-width="1.8"/>
+
+          <!-- Center lotus petal housing the landmark silhouette -->
+          <path d="M100,48 C126,76 132,120 100,152 C68,120 74,76 100,48 Z" fill="#fffaf0" stroke="url(#redGrad)" stroke-width="3"/>
+          <path d="M100,60 C118,82 122,118 100,146 C78,118 82,82 100,60 Z" fill="none" stroke="url(#goldGrad)" stroke-width="2"/>
+
+          <!-- Landmark tower inside center petal -->
+          <g fill="url(#goldGrad)">
+            <rect x="93" y="88" width="14" height="44" rx="1"/>
+            <polygon points="90,88 100,74 110,88"/>
+            <rect x="99" y="68" width="2" height="8"/>
+            <circle cx="100" cy="96" r="4" fill="#fffaf0"/>
+            <rect x="78" y="114" width="16" height="18"/>
+            <rect x="106" y="114" width="16" height="18"/>
+            <path d="M96,132 L96,120 A4,4 0 0,1 104,120 L104,132 Z" fill="#fffaf0"/>
+          </g>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">CHẠM</span>
+          <span class="brand-sub">Không gian văn hóa Hồ Chí Minh</span>
+        </div>
+      </a>
+
+      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Mở menu">☰</button>
+
+      <ul class="nav-links" id="nav-menu">
+        <li><a href="#home" class="nav-link active">Trang chủ</a></li>
+        <li><a href="#loi-bac" class="nav-link">Lời Bác sáng đời ta</a></li>
+        <li><a href="#hoc-tho-van" class="nav-link">Học thơ văn Bác Hồ</a></li>
+        <li><a href="#tu-hao-tphcm" class="nav-link">Tự hào Thành phố mang tên Bác</a></li>
+        <li><a href="#ban-do-diem-cham" class="nav-link">Bản đồ điểm chạm</a></li>
+        <li><a href="#ket-noi" class="nav-link">Kết nối &amp; Gửi bài</a></li>
+      </ul>
+    </div>
+  </header>
+
+  <!-- MAIN DYNAMIC VIEW -->
+  <main id="app-main"></main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-title">CHẠM – Không gian văn hóa Hồ Chí Minh</div>
+          <p style="font-size:0.88rem;line-height:1.7;color:#d9c7a3;">
+            Dự án sáng tạo của học sinh THPT Thành phố Hồ Chí Minh, khởi xướng từ Trường THPT Nguyễn Chí Thanh. Kết nối giá trị truyền thống vàng đồng – giấy gió với công nghệ 3D và trí tuệ nhân tạo.
+          </p>
+        </div>
+        <div>
+          <div class="footer-title">Phân khu nội dung</div>
+          <ul class="footer-links">
+            <li><a href="#home">Trang chủ &amp; 3D Bến Nhà Rồng</a></li>
+            <li><a href="#loi-bac">Lời Bác sáng đời ta (7 dải)</a></li>
+            <li><a href="#hoc-tho-van">Học thơ văn Bác Hồ – Ngữ văn 12</a></li>
+            <li><a href="#tu-hao-tphcm">Tự hào Thành phố mang tên Bác</a></li>
+          </ul>
+        </div>
+        <div>
+          <div class="footer-title">Kênh chính thức của CHẠM</div>
+          <ul class="footer-links">
+            <li><a href="https://www.youtube.com/@chamtphcm" target="_blank" rel="noopener noreferrer">YouTube: @chamtphcm</a></li>
+            <li><a href="https://open.spotify.com/user/31vufpgwfbngmwrcby7n62zthgkq" target="_blank" rel="noopener noreferrer">Spotify: CHẠM Podcast &amp; Nhạc</a></li>
+            <li><a href="https://www.tiktok.com/@cham.tphcm?lang=en" target="_blank" rel="noopener noreferrer">TikTok: @cham.tphcm</a></li>
+            <li><a href="https://www.facebook.com/profile.php?id=61597921445107" target="_blank" rel="noopener noreferrer">Facebook: CHẠM TP.HCM</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Dự án CHẠM • Học sinh THPT Thành phố Hồ Chí Minh</span>
+        <span>Khởi xướng từ Trường THPT Nguyễn Chí Thanh</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL (Lightbox / Ebook / Media) -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <button class="modal-close" id="modal-close-btn" aria-label="Đóng">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <!-- Three.js CDN for Interactive 3D Models -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/three-models.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
