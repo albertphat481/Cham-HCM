@@ -380,8 +380,12 @@
             </div>
             <div class="hero-slide-caption">
               <span id="hero-slide-label">${HERO_SLIDES[0].caption}</span>
-              <span class="hero-slide-dots">
-                ${HERO_SLIDES.map((_, i) => `<button type="button" class="hero-slide-dot ${i === 0 ? 'active' : ''}" data-slide="${i}" aria-label="Ảnh bìa ${i + 1}"></button>`).join('')}
+              <span class="hero-slide-nav">
+                <button type="button" class="hero-slide-arrow" id="hero-slide-prev" aria-label="Ảnh trước">‹</button>
+                <span class="hero-slide-dots">
+                  ${HERO_SLIDES.map((_, i) => `<button type="button" class="hero-slide-dot ${i === 0 ? 'active' : ''}" data-slide="${i}" aria-label="Ảnh bìa ${i + 1}"></button>`).join('')}
+                </span>
+                <button type="button" class="hero-slide-arrow" id="hero-slide-next" aria-label="Ảnh tiếp theo">›</button>
               </span>
             </div>
           </div>
@@ -518,28 +522,59 @@
     // Start Hero Slideshow
     stopHeroSlideshow();
     let slideIdx = 0;
+    let slidePaused = false;
+    const heroEl = appMain.querySelector('.hero-banner');
     const imgs = appMain.querySelectorAll('.hero-bg-photo');
     const dots = appMain.querySelectorAll('.hero-slide-dot');
     const labelEl = document.getElementById('hero-slide-label');
+    const prevBtn = document.getElementById('hero-slide-prev');
+    const nextBtn = document.getElementById('hero-slide-next');
 
     function setSlide(i) {
-      slideIdx = i % HERO_SLIDES.length;
-      imgs.forEach((im, idx) => im.classList.toggle('active', idx === slideIdx));
-      dots.forEach((dt, idx) => dt.classList.toggle('active', idx === slideIdx));
+      slideIdx = (i + HERO_SLIDES.length) % HERO_SLIDES.length;
+      imgs.forEach((im, idx) => {
+        im.classList.remove('active');
+        if (idx === slideIdx) {
+          void im.offsetWidth;
+          im.classList.add('active');
+        }
+      });
+      dots.forEach((dt, idx) => {
+        dt.classList.remove('active');
+        if (idx === slideIdx) {
+          void dt.offsetWidth;
+          dt.classList.add('active');
+        }
+      });
       if (labelEl) labelEl.textContent = HERO_SLIDES[slideIdx].caption;
     }
 
+    function restartTimer() {
+      stopHeroSlideshow();
+      heroSlideTimer = setInterval(() => {
+        if (!labelEl || !labelEl.isConnected) {
+          stopHeroSlideshow();
+          return;
+        }
+        if (!slidePaused) setSlide(slideIdx + 1);
+      }, 5500);
+    }
+
     dots.forEach((dt) => {
-      dt.addEventListener('click', () => setSlide(Number(dt.getAttribute('data-slide'))));
+      dt.addEventListener('click', () => {
+        setSlide(Number(dt.getAttribute('data-slide')));
+        restartTimer();
+      });
     });
 
-    heroSlideTimer = setInterval(() => {
-      if (!labelEl || !labelEl.isConnected) {
-        stopHeroSlideshow();
-        return;
-      }
-      setSlide(slideIdx + 1);
-    }, 5500);
+    if (prevBtn) prevBtn.addEventListener('click', () => { setSlide(slideIdx - 1); restartTimer(); });
+    if (nextBtn) nextBtn.addEventListener('click', () => { setSlide(slideIdx + 1); restartTimer(); });
+    if (heroEl) {
+      heroEl.addEventListener('mouseenter', () => { slidePaused = true; });
+      heroEl.addEventListener('mouseleave', () => { slidePaused = false; });
+    }
+
+    restartTimer();
   }
 
   /* ========================================================================
