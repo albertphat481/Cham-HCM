@@ -2,147 +2,233 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>CHẠM – Không gian văn hóa Hồ Chí Minh của học sinh THPT Thành phố Bác</title>
   <meta name="description" content="CHẠM – Không gian văn hóa Hồ Chí Minh trên nền tảng số, khởi xướng từ Trường THPT Nguyễn Chí Thanh, TP. Hồ Chí Minh." />
+  <meta name="theme-color" content="#F6F0E4" />
+  <link rel="icon" type="image/png" href="assets/images/cham-favicon.png" />
 
-  <!-- Fonts: Cormorant Garamond, Playfair Display (cổ điển, văn học) & Be Vietnam Pro (rõ nét tiếng Việt) -->
+  <!-- Editorial Typography: Newsreader (optical Vietnamese serif) & Be Vietnam Pro -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- READING PROGRESS BAR -->
+  <a class="skip-link" href="#app-main">Chuyển đến nội dung chính</a>
+
+  <!-- Reading Progress Bar -->
   <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
 
-  <!-- HEADER -->
+  <!-- Site Header -->
   <header class="site-header">
     <div class="container header-inner">
       <a href="#home" class="brand-logo" aria-label="Trang chủ CHẠM">
-        <!-- Logo CHẠM: Hoa sen vàng đồng & đỏ son + mạch số cyan + bàn tay chạm + tháp Bến Nhà Rồng -->
-        <svg id="header-logo-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#f2d479"/>
-              <stop offset="50%" stop-color="#c8963e"/>
-              <stop offset="100%" stop-color="#8b5e1a"/>
-            </linearGradient>
-            <linearGradient id="redGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#b22b24"/>
-              <stop offset="100%" stop-color="#6e110d"/>
-            </linearGradient>
-            <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="2.5" result="blur"/>
-              <feMerge>
-                <feMergeNode in="blur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-          </defs>
-
-          <!-- Outer bronze & crimson arcs -->
-          <path d="M26,95 A74,74 0 0,1 90,22" fill="none" stroke="url(#redGrad)" stroke-width="4" stroke-linecap="round"/>
-          <path d="M36,96 A64,64 0 0,1 92,32" fill="none" stroke="url(#goldGrad)" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M158,52 A74,74 0 0,1 174,98" fill="none" stroke="url(#redGrad)" stroke-width="4" stroke-linecap="round"/>
-          <path d="M55,172 A78,78 0 0,0 145,172" fill="none" stroke="url(#redGrad)" stroke-width="4" stroke-linecap="round"/>
-
-          <!-- Digital circuit traces -->
-          <g stroke="#00b4d8" stroke-width="2.4" fill="none" filter="url(#cyanGlow)">
-            <path d="M100,72 L100,26"/>
-            <circle cx="100" cy="22" r="4" fill="#e0fbff"/>
-            <path d="M84,96 L84,56 L76,48"/>
-            <circle cx="74" cy="46" r="3.2" fill="#e0fbff"/>
-            <path d="M116,96 L116,60 L124,52"/>
-            <circle cx="126" cy="50" r="3" fill="#e0fbff"/>
-            <path d="M40,115 L14,115"/>
-            <circle cx="11" cy="115" r="3.5" fill="#e0fbff"/>
-            <path d="M160,115 L186,115"/>
-            <circle cx="189" cy="115" r="3.5" fill="#e0fbff"/>
-          </g>
-
-          <!-- Touching hand & cyan ripples -->
-          <g transform="translate(122, 34)">
-            <circle cx="16" cy="10" r="11" fill="none" stroke="#00b4d8" stroke-width="1.8" stroke-dasharray="5 3" filter="url(#cyanGlow)"/>
-            <circle cx="16" cy="10" r="16" fill="none" stroke="#00b4d8" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.75"/>
-            <path d="M13,38 L13,11 C13,8 19,8 19,11 L19,25 L23,25 C25,25 26,27 26,29 L26,38 C26,44 22,48 16,48 C10,48 7,44 7,38 L7,31 C7,28 10,28 13,31"
-                  fill="#fffaf0" stroke="url(#goldGrad)" stroke-width="2.2" stroke-linejoin="round"/>
-          </g>
-
-          <!-- Lotus petals (outer crimson + inner gold) -->
-          <path d="M100,152 C70,150 38,144 16,120 C42,112 72,122 100,152 Z" fill="url(#redGrad)" stroke="url(#goldGrad)" stroke-width="2"/>
-          <path d="M100,152 C130,150 162,144 184,120 C158,112 128,122 100,152 Z" fill="url(#redGrad)" stroke="url(#goldGrad)" stroke-width="2"/>
-          <path d="M100,152 C58,145 36,112 44,72 C68,85 88,115 100,152 Z" fill="url(#goldGrad)" stroke="#6e110d" stroke-width="1.8"/>
-          <path d="M100,152 C142,145 164,112 156,72 C132,85 112,115 100,152 Z" fill="url(#goldGrad)" stroke="#6e110d" stroke-width="1.8"/>
-
-          <!-- Center lotus petal housing the landmark silhouette -->
-          <path d="M100,48 C126,76 132,120 100,152 C68,120 74,76 100,48 Z" fill="#fffaf0" stroke="url(#redGrad)" stroke-width="3"/>
-          <path d="M100,60 C118,82 122,118 100,146 C78,118 82,82 100,60 Z" fill="none" stroke="url(#goldGrad)" stroke-width="2"/>
-
-          <!-- Landmark tower inside center petal -->
-          <g fill="url(#goldGrad)">
-            <rect x="93" y="88" width="14" height="44" rx="1"/>
-            <polygon points="90,88 100,74 110,88"/>
-            <rect x="99" y="68" width="2" height="8"/>
-            <circle cx="100" cy="96" r="4" fill="#fffaf0"/>
-            <rect x="78" y="114" width="16" height="18"/>
-            <rect x="106" y="114" width="16" height="18"/>
-            <path d="M96,132 L96,120 A4,4 0 0,1 104,120 L104,132 Z" fill="#fffaf0"/>
-          </g>
-        </svg>
-        <div class="brand-text">
+        <img class="brand-logo-img" src="assets/images/cham-logo.png" alt="Logo CHẠM" width="44" height="39" />
+        <span class="brand-text">
           <span class="brand-name">CHẠM</span>
           <span class="brand-sub">Không gian văn hóa Hồ Chí Minh</span>
-        </div>
+        </span>
       </a>
 
-      <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Mở menu">☰</button>
+      <nav class="site-nav" aria-label="Điều hướng chính">
+        <ul class="nav-links" id="nav-menu">
+          <li><a href="#home" class="nav-link active">Trang chủ</a></li>
+          <li><a href="#loi-bac" class="nav-link">Lời Bác</a></li>
+          <li><a href="#hoc-tho-van" class="nav-link">Thơ văn Bác</a></li>
+          <li><a href="#tu-hao-tphcm" class="nav-link">TP mang tên Bác</a></li>
+          <li><a href="#khong-gian-truong-em" class="nav-link">Trường em</a></li>
+          <li><a href="#ban-do-diem-cham" class="nav-link">Bản đồ 3D</a></li>
+          <li><a href="#ket-noi" class="nav-link">Kết nối</a></li>
+        </ul>
+      </nav>
 
-      <ul class="nav-links" id="nav-menu">
-        <li><a href="#home" class="nav-link active">Trang chủ</a></li>
-        <li><a href="#loi-bac" class="nav-link">Lời Bác sáng đời ta</a></li>
-        <li><a href="#hoc-tho-van" class="nav-link">Học thơ văn Bác Hồ</a></li>
-        <li><a href="#tu-hao-tphcm" class="nav-link">Tự hào Thành phố mang tên Bác</a></li>
-        <li><a href="#khong-gian-truong-em" class="nav-link">Không gian trường em</a></li>
-        <li><a href="#ban-do-diem-cham" class="nav-link">Bản đồ điểm chạm</a></li>
-        <li><a href="#ket-noi" class="nav-link">Kết nối &amp; Gửi bài</a></li>
-      </ul>
+      <div class="header-actions">
+        <button type="button" class="icon-action-btn" id="open-search-btn" aria-label="Tìm kiếm nhanh (Ctrl+K)" title="Tìm kiếm nhanh (Ctrl+K)">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+        </button>
 
-      <button class="header-search-btn" id="open-search-btn" aria-label="Tìm kiếm nhanh (Ctrl+K)" title="Tìm kiếm nhanh (Ctrl+K)">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
-        </svg>
-      </button>
+        <div class="reader-menu-wrap">
+          <button type="button" class="icon-action-btn" id="reader-toggle-btn" aria-label="Tùy chỉnh đọc" title="Tùy chỉnh đọc" aria-expanded="false" aria-controls="reader-popover">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+              <circle cx="9" cy="7" r="2" fill="currentColor" />
+              <circle cx="15" cy="17" r="2" fill="currentColor" />
+            </svg>
+          </button>
+
+          <div class="reader-popover" id="reader-popover" role="region" aria-label="Tùy chỉnh trải nghiệm đọc" aria-hidden="true">
+            <div class="reader-popover-title">Trải nghiệm đọc</div>
+
+            <div class="reader-font-row">
+              <span class="reader-row-label">Cỡ chữ</span>
+              <div class="reader-font-controls">
+                <button type="button" class="reader-step-btn" id="font-dec-btn" aria-label="Giảm cỡ chữ" title="Giảm cỡ chữ">A−</button>
+                <span class="reader-scale-label" id="font-scale-label" aria-live="polite">100%</span>
+                <button type="button" class="reader-step-btn" id="font-inc-btn" aria-label="Tăng cỡ chữ" title="Tăng cỡ chữ">A+</button>
+              </div>
+            </div>
+
+            <div class="reader-divider"></div>
+
+            <button type="button" class="reader-menu-item" id="theme-toggle-btn" aria-label="Chuyển chế độ đọc đêm">
+              <span class="reader-menu-item-icon" aria-hidden="true">
+                <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+                <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="4.5" />
+                  <line x1="12" y1="2" x2="12" y2="4.2" />
+                  <line x1="12" y1="19.8" x2="12" y2="22" />
+                  <line x1="4.2" y1="4.2" x2="5.8" y2="5.8" />
+                  <line x1="18.2" y1="18.2" x2="19.8" y2="19.8" />
+                  <line x1="2" y1="12" x2="4.2" y2="12" />
+                  <line x1="19.8" y1="12" x2="22" y2="12" />
+                  <line x1="4.2" y1="19.8" x2="5.8" y2="18.2" />
+                  <line x1="18.2" y1="5.8" x2="19.8" y2="4.2" />
+                </svg>
+              </span>
+              <span>Chế độ đọc đêm</span>
+            </button>
+
+            <button type="button" class="reader-menu-item" id="open-bookmarks-btn" aria-label="Góc lưu trữ">
+              <span class="reader-menu-item-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                </svg>
+              </span>
+              <span>Góc lưu trữ</span>
+              <span class="bookmark-count" id="bookmark-count" hidden>0</span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="icon-action-btn mobile-menu-btn" id="mobile-menu-btn" aria-label="Mở menu" aria-expanded="false" aria-controls="mobile-drawer">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
-  <!-- MAIN DYNAMIC VIEW -->
-  <main id="app-main"></main>
+  <!-- Mobile Slide-over Drawer -->
+  <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop" aria-hidden="true"></div>
+  <aside class="mobile-drawer" id="mobile-drawer" aria-hidden="true" aria-label="Điều hướng di động">
+    <div class="mobile-drawer-header">
+      <div class="mobile-drawer-brand">
+        <img class="mobile-drawer-logo" src="assets/images/cham-logo.png" alt="Logo CHẠM" width="32" height="28" />
+        <div class="mobile-drawer-brand-text">
+          <span class="brand-name">CHẠM</span>
+          <span class="mobile-drawer-sub">Không gian văn hóa Hồ Chí Minh</span>
+        </div>
+      </div>
+      <button type="button" class="icon-action-btn" id="mobile-drawer-close" aria-label="Đóng menu">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
 
-  <!-- FOOTER -->
+    <div class="mobile-drawer-search">
+      <button type="button" class="mobile-search-trigger" id="mobile-search-btn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="20" y1="20" x2="16.2" y2="16.2" />
+        </svg>
+        <span>Tìm kiếm nhanh…</span>
+      </button>
+    </div>
+
+    <nav class="mobile-drawer-nav" aria-label="Danh mục trang">
+      <ul class="mobile-nav-links" id="mobile-nav-links">
+        <li><a href="#home" class="mobile-nav-link">Trang chủ</a></li>
+        <li><a href="#loi-bac" class="mobile-nav-link">Lời Bác</a></li>
+        <li><a href="#hoc-tho-van" class="mobile-nav-link">Thơ văn Bác</a></li>
+        <li><a href="#tu-hao-tphcm" class="mobile-nav-link">TP mang tên Bác</a></li>
+        <li><a href="#khong-gian-truong-em" class="mobile-nav-link">Trường em</a></li>
+        <li><a href="#ban-do-diem-cham" class="mobile-nav-link">Bản đồ 3D</a></li>
+        <li><a href="#ket-noi" class="mobile-nav-link">Kết nối</a></li>
+      </ul>
+    </nav>
+
+    <div class="mobile-drawer-utilities">
+      <div class="reader-popover-title">Tiện ích đọc</div>
+      <div class="mobile-font-row">
+        <span class="reader-row-label">Cỡ chữ</span>
+        <div class="reader-font-controls">
+          <button type="button" class="reader-step-btn" id="mobile-font-dec-btn" aria-label="Giảm cỡ chữ">A−</button>
+          <button type="button" class="reader-step-btn" id="mobile-font-inc-btn" aria-label="Tăng cỡ chữ">A+</button>
+        </div>
+      </div>
+      <button type="button" class="reader-menu-item" id="mobile-theme-toggle-btn">
+        <span class="reader-menu-item-icon" aria-hidden="true">
+          <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4.5" />
+            <line x1="12" y1="2" x2="12" y2="4.2" />
+            <line x1="12" y1="19.8" x2="12" y2="22" />
+            <line x1="4.2" y1="4.2" x2="5.8" y2="5.8" />
+            <line x1="18.2" y1="18.2" x2="19.8" y2="19.8" />
+            <line x1="2" y1="12" x2="4.2" y2="12" />
+            <line x1="19.8" y1="12" x2="22" y2="12" />
+            <line x1="4.2" y1="19.8" x2="5.8" y2="18.2" />
+            <line x1="18.2" y1="5.8" x2="19.8" y2="4.2" />
+          </svg>
+        </span>
+        <span>Chế độ đọc đêm</span>
+      </button>
+      <button type="button" class="reader-menu-item" id="mobile-reader-bookmarks-btn">
+        <span class="reader-menu-item-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+          </svg>
+        </span>
+        <span>Góc lưu trữ</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Dynamic Content -->
+  <main id="app-main" tabindex="-1"></main>
+
+  <!-- Dark Bronze-Umber Editorial Footer -->
   <footer class="site-footer">
     <div class="container">
       <div class="footer-grid">
-        <div>
-          <div class="footer-title">CHẠM – Không gian văn hóa Hồ Chí Minh</div>
-          <p style="font-size:0.88rem;line-height:1.7;color:#d9c7a3;">
-            Dự án sáng tạo của học sinh THPT Thành phố Hồ Chí Minh, khởi xướng từ Trường THPT Nguyễn Chí Thanh. Kết nối giá trị truyền thống vàng đồng – giấy gió với công nghệ 3D và trí tuệ nhân tạo.
+        <div class="footer-brand-col">
+          <a href="#home" class="footer-brand-lockup" aria-label="Về trang chủ CHẠM">
+            <img class="footer-logo-img" src="assets/images/cham-logo.png" alt="Logo CHẠM" width="46" height="41" />
+            <span class="footer-brand-name">CHẠM</span>
+          </a>
+          <p class="footer-about">
+            Không gian văn hóa Hồ Chí Minh trên nền tảng số của học sinh THPT Thành phố Hồ Chí Minh, khởi xướng từ Trường THPT Nguyễn Chí Thanh. Kết nối giá trị giấy dó – vàng đồng truyền thống với mô hình 3D và minh họa nghệ thuật số.
           </p>
         </div>
+
         <div>
-          <div class="footer-title">Phân khu nội dung</div>
+          <h2 class="footer-heading">Phân khu nội dung</h2>
           <ul class="footer-links">
             <li><a href="#home">Trang chủ &amp; 3D Bến Nhà Rồng</a></li>
-            <li><a href="#loi-bac">Lời Bác sáng đời ta (7 dải)</a></li>
+            <li><a href="#loi-bac">Lời Bác sáng đời ta</a></li>
             <li><a href="#hoc-tho-van">Học thơ văn Bác Hồ – Ngữ văn 12</a></li>
             <li><a href="#tu-hao-tphcm">Tự hào Thành phố mang tên Bác</a></li>
-            <li><a href="#khong-gian-truong-em">Không gian trường em (THPT Nguyễn Chí Thanh)</a></li>
+            <li><a href="#khong-gian-truong-em">Không gian trường em</a></li>
           </ul>
         </div>
+
         <div>
-          <div class="footer-title">Kênh chính thức của CHẠM</div>
+          <h2 class="footer-heading">Kênh chính thức của CHẠM</h2>
           <ul class="footer-links">
             <li><a href="https://www.youtube.com/@chamtphcm" target="_blank" rel="noopener noreferrer">YouTube: @chamtphcm</a></li>
             <li><a href="https://open.spotify.com/user/31vufpgwfbngmwrcby7n62zthgkq" target="_blank" rel="noopener noreferrer">Spotify: CHẠM Podcast &amp; Nhạc</a></li>
@@ -159,24 +245,29 @@
     </div>
   </footer>
 
-  <!-- MODAL (Lightbox / Ebook / Media) -->
-  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+  <!-- Modal (Lightbox / Ebook / Media / Bookmarks) -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="modal-dialog">
-      <button class="modal-close" id="modal-close-btn" aria-label="Đóng">✕</button>
+      <button type="button" class="modal-close" id="modal-close-btn" aria-label="Đóng">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
       <div id="modal-content"></div>
     </div>
   </div>
 
-  <!-- QUICK SEARCH OVERLAY (Ctrl+K) -->
-  <div class="search-overlay" id="search-overlay" role="dialog" aria-modal="true" aria-label="Tìm kiếm nội dung">
+  <!-- Quick Search Overlay (Ctrl+K) -->
+  <div class="search-overlay" id="search-overlay" role="dialog" aria-modal="true" aria-label="Tìm kiếm nội dung" aria-hidden="true">
     <div class="search-panel">
       <div class="search-input-row">
-        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7"></circle>
-          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="20" y1="20" x2="16.2" y2="16.2" />
         </svg>
         <input type="text" id="quick-search-input" placeholder="Tìm lời dạy, bài thơ, sách, điểm chạm, CLB..." autocomplete="off" />
-        <button class="search-esc-btn" id="close-search-btn" aria-label="Đóng tìm kiếm">Esc</button>
+        <button type="button" class="search-esc-btn" id="close-search-btn" aria-label="Đóng tìm kiếm">Esc</button>
       </div>
       <div class="search-results" id="quick-search-results"></div>
       <div class="search-footer">
@@ -185,46 +276,21 @@
     </div>
   </div>
 
-  <!-- FLOATING READING UTILITIES -->
-  <div class="floating-dock" aria-label="Tiện ích đọc">
-    <button class="dock-btn" id="font-dec-btn" title="Giảm cỡ chữ" aria-label="Giảm cỡ chữ">A-</button>
-    <button class="dock-btn" id="font-inc-btn" title="Tăng cỡ chữ" aria-label="Tăng cỡ chữ">A+</button>
-    <button class="dock-btn dock-bookmark-btn" id="open-bookmarks-btn" title="Góc lưu trữ của tôi" aria-label="Góc lưu trữ của tôi">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
-      </svg>
-      <span class="bookmark-count" id="bookmark-count" hidden>0</span>
-    </button>
-    <button class="dock-btn" id="theme-toggle-btn" title="Chế độ đọc đêm" aria-label="Chuyển chế độ sáng/tối">
-      <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-      </svg>
-      <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="5"></circle>
-        <line x1="12" y1="1" x2="12" y2="3"></line>
-        <line x1="12" y1="21" x2="12" y2="23"></line>
-        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-        <line x1="1" y1="12" x2="3" y2="12"></line>
-        <line x1="21" y1="12" x2="23" y2="12"></line>
-        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-      </svg>
-    </button>
-    <button class="dock-btn dock-top-btn" id="back-to-top-btn" title="Về đầu trang" aria-label="Về đầu trang">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <polyline points="18 15 12 9 6 15"></polyline>
-      </svg>
-    </button>
-  </div>
+  <!-- Single Subtle Back-to-Top Button -->
+  <button type="button" class="back-to-top-btn" id="back-to-top-btn" aria-label="Về đầu trang" title="Về đầu trang">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15" />
+    </svg>
+  </button>
 
-  <!-- TOAST NOTIFICATION -->
+  <!-- Toast Notification -->
   <div class="toast-msg" id="toast-msg" role="status" aria-live="polite"></div>
 
-  <!-- Three.js CDN for Interactive 3D Models -->
+  <!-- Three.js r128 & App Scripts -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="js/data.js"></script>
   <script src="js/three-models.js"></script>
+  <script src="js/vn-map-paths.js"></script>
   <script src="js/map.js"></script>
   <script src="js/app.js"></script>
 </body>

@@ -1,150 +1,555 @@
 /* ==========================================================================
-   CHẠM - Bản đồ Điểm chạm Thành phố Bác (Interactive SVG Map)
+   CHẠM - Bản đồ Điểm chạm Thành phố Bác (Real vn.svg Vector Cartography)
+   Post-01/07/2025 boundaries: NQ 202/2025/QH15 & 1685/NQ-UBTVQH15
+   Base geometry: Simplemaps (assets/maps/vn.svg -> js/vn-map-paths.js)
    ========================================================================== */
 
 window.CHAM_MAP = (function () {
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  const MERGED_HCMC_IDS = new Set(['VNSG', 'VN57', 'VN43']);
+  const NEIGHBOR_IDS = new Set([
+    'VN37', 'VN41', // Tây Ninh (merged)
+    'VN39', 'VN58', // Đồng Nai (merged)
+    'VN45', 'VN46', // Đồng Tháp (merged)
+    'VN35', 'VN72', 'VN40' // Lâm Đồng (merged)
+  ]);
+
+  const VIEW_MODES = [
+    {
+      id: 'hcmc',
+      label: 'TP.HCM mở rộng',
+      viewBox: '510 764 112 96',
+      aria: 'Bản đồ TP. Hồ Chí Minh mở rộng sau sáp nhập 01/07/2025'
+    },
+    {
+      id: 'focus',
+      label: '5 điểm chạm',
+      viewBox: '526 794 46 38',
+      aria: 'Cận cảnh 5 điểm chạm văn hóa tại TP. Hồ Chí Minh'
+    },
+    {
+      id: 'vietnam',
+      label: 'Việt Nam (34 tỉnh)',
+      title: 'Việt Nam (34 tỉnh, thành)',
+      viewBox: '240 42 500 925',
+      aria: 'Bản đồ Việt Nam 34 tỉnh, thành sau sáp nhập 01/07/2025'
+    }
+  ];
+
+  // Fanned callout targets for non-overlapping labels in both zoomed views
+  const CALLOUTS = {
+    hcmc: {
+      fontSize: 2.6,
+      subFontSize: 1.85,
+      dotR: 0.95,
+      activeDotR: 1.25,
+      ringR: 2.0,
+      hitR: 3.4,
+      haloW: 0.65,
+      items: {
+        'cu-chi':    { lx: 528.0, ly: 804.6, anchor: 'end',   padX: 1.2, boxW: 11.5, boxH: 3.6 },
+        'tan-binh':  { lx: 534.5, ly: 817.6, anchor: 'end',   padX: 1.2, boxW: 13.5, boxH: 3.6 },
+        'sai-gon':   { lx: 566.5, ly: 812.6, anchor: 'start', padX: 1.2, boxW: 12.2, boxH: 3.6 },
+        'ben-thanh': { lx: 537.5, ly: 828.6, anchor: 'end',   padX: 1.2, boxW: 16.0, boxH: 3.6 },
+        'xom-chieu': { lx: 566.5, ly: 828.6, anchor: 'start', padX: 1.2, boxW: 16.0, boxH: 3.6 }
+      },
+      tunnelLabel: { lx: 536.0, ly: 794.6, anchor: 'end', text: 'An Nhơn Tây (Địa đạo)' }
+    },
+    focus: {
+      fontSize: 1.32,
+      subFontSize: 0.95,
+      dotR: 0.42,
+      activeDotR: 0.56,
+      ringR: 0.92,
+      hitR: 1.65,
+      haloW: 0.3,
+      items: {
+        'cu-chi':    { lx: 543.5, ly: 806.2, anchor: 'start', padX: 0.5, boxW: 6.2, boxH: 1.9 },
+        'tan-binh':  { lx: 543.0, ly: 817.2, anchor: 'end',   padX: 0.5, boxW: 7.4, boxH: 1.9 },
+        'sai-gon':   { lx: 559.2, ly: 815.6, anchor: 'start', padX: 0.5, boxW: 6.6, boxH: 1.9 },
+        'ben-thanh': { lx: 546.2, ly: 826.2, anchor: 'end',   padX: 0.5, boxW: 8.6, boxH: 1.9 },
+        'xom-chieu': { lx: 559.2, ly: 825.8, anchor: 'start', padX: 0.5, boxW: 8.6, boxH: 1.9 }
+      },
+      tunnelLabel: { lx: 539.7, ly: 798.7, anchor: 'start', text: 'Địa đạo Củ Chi (Xã An Nhơn Tây)' }
+    }
+  };
+
+  // Post-01/07/2025 editorial comparison metadata
+  const TABLE_META = {
+    'xom-chieu': {
+      unit: 'Phường Xóm Chiếu',
+      landmark: 'Bến Nhà Rồng (số 1 Nguyễn Tất Thành)',
+      highlight: 'Khởi nguồn 5/6/1911 & triển lãm “Theo dấu chân Người”'
+    },
+    'tan-binh': {
+      unit: 'Phường Tân Bình',
+      landmark: 'THPT Nguyễn Chí Thanh (1A Nguyễn Hiến Lê)',
+      highlight: 'Thư viện số, tranh vẽ, podcast & mô hình 3D học đường'
+    },
+    'sai-gon': {
+      unit: 'Phường Sài Gòn',
+      landmark: 'Tượng đài Bác • UBND TP • Nhà hát TP • Bưu điện TT',
+      highlight: 'Giao thoa kiến trúc di sản & nhịp sống xanh – văn minh'
+    },
+    'ben-thanh': {
+      unit: 'Phường Bến Thành',
+      landmark: 'Chợ Bến Thành • Metro số 1 • Dinh Độc Lập',
+      highlight: 'Tháp đồng hồ trăm năm, di tích 30/4 & ga ngầm trung tâm'
+    },
+    'cu-chi': {
+      unit: 'Xã Củ Chi & Xã An Nhơn Tây',
+      landmark: 'Địa đạo Củ Chi & Đền Bến Dược (An Nhơn Tây)',
+      highlight: 'Hành trình về nguồn & giáo dục truyền thống cách mạng'
+    }
+  };
+
+  const ICON_3D = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/><path d="M3 7l9 5 9-5"/><path d="M12 22V12"/></svg>`;
+
+  function getModelLabel(modelKey) {
+    const meta = window.CHAM_3D && window.CHAM_3D.MODEL_META && window.CHAM_3D.MODEL_META[modelKey];
+    return meta ? meta.name : modelKey;
+  }
+
+  function renderMergerStripHTML() {
+    const facts = (window.CHAM_DATA && window.CHAM_DATA.mapIntro && window.CHAM_DATA.mapIntro.mapMergerFacts) || [];
+    if (!facts.length) return '';
+    return `
+      <div class="map-merger-strip" role="region" aria-label="Thông tin sáp nhập hành chính từ 01/07/2025">
+        ${facts.map((f) => `
+          <div class="map-merger-item">
+            <span class="map-merger-label">${escapeHtml(f.label)}</span>
+            <span class="map-merger-value">${escapeHtml(f.value)}</span>
+            ${f.sub ? `<span class="map-merger-sub">${escapeHtml(f.sub)}</span>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function buildPathsLayer(geo, mode) {
+    const entries = Object.values(geo.paths || {});
+    if (mode === 'vietnam') {
+      const normalPaths = [];
+      const hcmcPaths = [];
+      for (const p of entries) {
+        if (MERGED_HCMC_IDS.has(p.id)) {
+          hcmcPaths.push(
+            `<path d="${p.d}" id="vn-path-${p.id}" class="vn-vn-highlight vn-hcmc-clickable" data-zoom-hcmc="1" role="button" tabindex="0" aria-label="Phóng tới TP.HCM mở rộng" />`
+          );
+        } else {
+          normalPaths.push(`<path d="${p.d}" id="vn-path-${p.id}" class="vn-province" />`);
+        }
+      }
+      return normalPaths.join('') + hcmcPaths.join('');
+    }
+
+    // hcmc or focus modes: draw surrounding provinces softly, neighbors clearly, merged HCMC highlighted
+    const bgPaths = [];
+    const nbPaths = [];
+    const hcmcCore = [];
+    const hcmcMerged = [];
+    const internalDashed = [];
+
+    for (const p of entries) {
+      if (p.id === 'VNSG') {
+        hcmcCore.push(`<path d="${p.d}" id="vn-path-${p.id}" class="vn-hcmc-core" />`);
+        internalDashed.push(`<path d="${p.d}" class="vn-hcmc-internal" />`);
+      } else if (MERGED_HCMC_IDS.has(p.id)) {
+        hcmcMerged.push(`<path d="${p.d}" id="vn-path-${p.id}" class="vn-hcmc-merged" />`);
+        internalDashed.push(`<path d="${p.d}" class="vn-hcmc-internal" />`);
+      } else if (NEIGHBOR_IDS.has(p.id)) {
+        nbPaths.push(`<path d="${p.d}" id="vn-path-${p.id}" class="vn-neighbor" />`);
+      } else {
+        bgPaths.push(`<path d="${p.d}" id="vn-path-${p.id}" class="vn-province" />`);
+      }
+    }
+
+    return bgPaths.join('') + nbPaths.join('') + hcmcMerged.join('') + hcmcCore.join('') + internalDashed.join('');
+  }
+
+  function buildLabelsAndPins(points, activeId, mode, geo, reducedMotion) {
+    if (mode === 'vietnam') {
+      const hn = (geo.centroids && geo.centroids['VNHN']) || { x: 495.3, y: 199.8 };
+      return `
+        <g aria-hidden="true">
+          <text x="652" y="510" font-size="22" font-style="italic" class="vn-neighbor-label" text-anchor="middle" style="stroke-width:4px;">Biển Đông</text>
+
+          <!-- Hà Nội (Lăng Bác) -->
+          <line x1="${hn.x + 6}" y1="${hn.y}" x2="554" y2="${hn.y}" class="map-callout-line" />
+          <circle cx="${hn.x}" cy="${hn.y}" r="8" class="map-pin-ring active" />
+          <circle cx="${hn.x}" cy="${hn.y}" r="4.5" class="map-pin-dot active" />
+          <text x="560" y="${hn.y + 6}" font-size="20" class="vn-region-label" style="stroke-width:4px;">Hà Nội</text>
+          <text x="560" y="${hn.y + 26}" font-size="14.5" class="vn-neighbor-label" style="stroke-width:3px;">Lăng Chủ tịch HCM</text>
+
+          <!-- TP.HCM mở rộng callout (placed cleanly in open SE sea inside viewBox 240..740) -->
+          <line x1="576" y1="836" x2="612" y2="872" class="map-callout-line" />
+          <circle cx="553" cy="820.6" r="10" class="map-pin-ring active" />
+          <circle cx="553" cy="820.6" r="5" class="map-pin-dot active" />
+          <text x="726" y="886" font-size="21" class="map-callout-label active" text-anchor="end" style="stroke-width:4px;" data-zoom-hcmc="1">TP.HCM mở rộng</text>
+          <text x="726" y="907" font-size="14.5" class="vn-neighbor-label" text-anchor="end" style="stroke-width:3px;">Nhấn để phóng to</text>
+        </g>
+      `;
+    }
+
+    const cfg = CALLOUTS[mode] || CALLOUTS.hcmc;
+    const cuChi = points.find((p) => p.id === 'cu-chi');
+    const tunnel = cuChi && cuChi.tunnelCoords ? cuChi.tunnelCoords : { x: 538.0, y: 798.9 };
+
+    // Contextual geographic labels for HCMC merged view
+    const contextLabels = mode === 'hcmc'
+      ? `
+        <g aria-hidden="true">
+          <text x="518.5" y="782" font-size="2.3" class="vn-neighbor-label" text-anchor="middle" style="stroke-width:0.55px;">Tây Ninh</text>
+          <text x="593.5" y="784" font-size="2.3" class="vn-neighbor-label" text-anchor="middle" style="stroke-width:0.55px;">Đồng Nai</text>
+          <text x="613.5" y="795" font-size="2.1" class="vn-neighbor-label" text-anchor="middle" style="stroke-width:0.55px;">Lâm Đồng</text>
+          <text x="519.5" y="848.5" font-size="2.2" class="vn-neighbor-label" text-anchor="middle" style="stroke-width:0.55px;">Đồng Tháp</text>
+          <text x="553.5" y="786.5" font-size="1.75" class="vn-region-label" text-anchor="middle" style="opacity:0.65;stroke-width:0.4px;">Bình Dương (cũ)</text>
+          <text x="588.0" y="832.5" font-size="1.7" class="vn-region-label" text-anchor="middle" style="opacity:0.65;stroke-width:0.4px;">BR-VT (cũ)</text>
+          <text x="577.5" y="855.5" font-size="2.2" font-style="italic" class="vn-neighbor-label" text-anchor="middle" style="stroke-width:0.5px;">Biển Đông</text>
+
+          <!-- Subtle SE inset noting Đặc khu Côn Đảo -->
+          <g class="map-inset-box" transform="translate(589.5, 845.5)">
+            <rect x="0" y="0" width="30.5" height="12.5" rx="1.2" />
+            <circle cx="4.5" cy="6.2" r="0.9" class="map-pin-dot" />
+            <text x="7.5" y="5.4" font-size="2.0" font-weight="600">Đặc khu Côn Đảo</text>
+            <text x="7.5" y="8.8" font-size="1.55" style="opacity:0.78;">Trực thuộc TP.HCM</text>
+          </g>
+        </g>
+      `
+      : `
+        <g aria-hidden="true">
+          <text x="528.0" y="828.5" font-size="1.15" font-style="italic" class="vn-neighbor-label" style="stroke-width:0.25px;">Tây Ninh</text>
+          <text x="570.6" y="803.0" font-size="1.15" font-style="italic" class="vn-neighbor-label" text-anchor="end" style="stroke-width:0.25px;">Bình Dương (cũ)</text>
+        </g>
+      `;
+
+    // Secondary subtle dot for Địa đạo Củ Chi (Xã An Nhơn Tây)
+    const isCuChiActive = activeId === 'cu-chi';
+    const tl = cfg.tunnelLabel;
+    const tunnelMarker = `
+      <g class="map-pin-sub" aria-hidden="true">
+        <line x1="${tunnel.x}" y1="${tunnel.y}" x2="${tl.lx + (tl.anchor === 'end' ? 0.8 : -0.8)}" y2="${tl.ly - 0.2}" class="map-callout-line" style="stroke-dasharray:1.2 1;opacity:${isCuChiActive ? 0.9 : 0.55};" />
+        <rect x="${tunnel.x - cfg.dotR * 0.65}" y="${tunnel.y - cfg.dotR * 0.65}" width="${cfg.dotR * 1.3}" height="${cfg.dotR * 1.3}" transform="rotate(45 ${tunnel.x} ${tunnel.y})" fill="${isCuChiActive ? '#9A2B22' : '#8A5F1F'}" stroke="#FBF8F1" stroke-width="${mode === 'hcmc' ? 0.25 : 0.12}" />
+        <text x="${tl.lx}" y="${tl.ly}" text-anchor="${tl.anchor}" font-size="${cfg.subFontSize}" class="vn-neighbor-label" style="stroke-width:${cfg.haloW * 0.75}px;font-weight:${isCuChiActive ? 600 : 500};">${escapeHtml(tl.text)}</text>
+      </g>
+    `;
+
+    // Leader lines underneath dots/labels so dots always sit crisp on top
+    const leaders = points.map((p) => {
+      const c = p.svgCoords;
+      const spec = cfg.items[p.id];
+      if (!c || !spec) return '';
+      const isActive = p.id === activeId;
+      const endX = spec.anchor === 'end' ? spec.lx + spec.padX * 0.55 : spec.lx - spec.padX * 0.55;
+      return `<line x1="${c.x}" y1="${c.y}" x2="${endX}" y2="${spec.ly - cfg.fontSize * 0.28}" class="map-callout-line" style="opacity:${isActive ? 0.95 : 0.58};stroke:${isActive ? '#9A2B22' : ''};" />`;
+    }).join('');
+
+    // Render inactive pins first, active pin last so active dot/label sits on top
+    const orderedPoints = [...points].sort((a, b) => (a.id === activeId ? 1 : b.id === activeId ? -1 : 0));
+
+    const pinGroups = orderedPoints.map((p) => {
+      const c = p.svgCoords;
+      const spec = cfg.items[p.id];
+      if (!c || !spec) return '';
+      const isActive = p.id === activeId;
+      const safeName = escapeHtml(p.name);
+      const boxX = spec.anchor === 'end' ? spec.lx - spec.boxW : spec.lx;
+      const boxY = spec.ly - spec.boxH * 0.75;
+      const pulseClass = isActive && !reducedMotion ? 'map-pin-ring active pin-ring-pulse' : (isActive ? 'map-pin-ring active' : 'map-pin-ring');
+
+      return `
+        <g class="map-pin ${isActive ? 'active' : ''}"
+           data-tp-id="${escapeHtml(p.id)}"
+           role="button"
+           tabindex="0"
+           aria-pressed="${isActive ? 'true' : 'false'}"
+           aria-label="Điểm chạm ${safeName}">
+          <circle cx="${c.x}" cy="${c.y}" r="${cfg.hitR}" fill="transparent" />
+          <rect x="${boxX}" y="${boxY}" width="${spec.boxW}" height="${spec.boxH}" fill="transparent" />
+          ${isActive ? `<circle class="${pulseClass}" cx="${c.x}" cy="${c.y}" r="${cfg.ringR}" />` : ''}
+          <circle class="map-pin-dot ${isActive ? 'active' : ''}" cx="${c.x}" cy="${c.y}" r="${isActive ? cfg.activeDotR : cfg.dotR}" />
+          <text x="${spec.lx}" y="${spec.ly}"
+                text-anchor="${spec.anchor}"
+                font-size="${cfg.fontSize}"
+                class="map-callout-label ${isActive ? 'active' : ''}"
+                style="stroke-width:${cfg.haloW}px;">${safeName}</text>
+        </g>
+      `;
+    }).join('');
+
+    return contextLabels + tunnelMarker + leaders + pinGroups;
+  }
+
   function renderMapSection(mountId) {
     const root = document.getElementById(mountId);
     if (!root) return;
 
-    const points = window.CHAM_DATA.touchpoints;
+    const points = (window.CHAM_DATA && window.CHAM_DATA.touchpoints) || [];
+    const geo = window.CHAM_VN_PATHS;
+    if (!points.length) return;
+
     let activeId = points[0].id;
+    let activeMode = 'hcmc';
+    const reducedMotion = Boolean(
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
 
     function getActive() {
       return points.find((p) => p.id === activeId) || points[0];
     }
 
+    function getModeSpec() {
+      return VIEW_MODES.find((m) => m.id === activeMode) || VIEW_MODES[0];
+    }
+
+    function selectTouchpoint(id, options) {
+      if (!points.some((p) => p.id === id)) return;
+      activeId = id;
+      if (activeMode === 'vietnam') activeMode = 'hcmc';
+      render();
+      if (options && options.scrollToCard) {
+        const card = root.querySelector('.touchpoint-detail-card');
+        if (card) {
+          card.scrollIntoView({
+            behavior: reducedMotion ? 'auto' : 'smooth',
+            block: 'nearest'
+          });
+        }
+      }
+      if (options && options.focusSelector) {
+        const target = root.querySelector(options.focusSelector);
+        if (target && typeof target.focus === 'function') {
+          target.focus({ preventScroll: true });
+        }
+      }
+    }
+
+    function setMode(modeId) {
+      if (!VIEW_MODES.some((m) => m.id === modeId)) return;
+      activeMode = modeId;
+      render();
+    }
+
     function render() {
       const active = getActive();
+      const modeSpec = getModeSpec();
+      const svgHTML = geo
+        ? `
+          <svg class="vn-geo-svg mode-${escapeHtml(activeMode)}" data-mode="${escapeHtml(activeMode)}" viewBox="${escapeHtml(modeSpec.viewBox)}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${escapeHtml(modeSpec.aria)}">
+            ${buildPathsLayer(geo, activeMode)}
+            ${buildLabelsAndPins(points, activeId, activeMode, geo, reducedMotion)}
+          </svg>
+        `
+        : `<div style="padding:36px 20px;text-align:center;color:var(--ink-muted);">Chưa tải được dữ liệu bản đồ vector <code>vn-map-paths.js</code>.</div>`;
 
       root.innerHTML = `
+        ${renderMergerStripHTML()}
+
         <div class="map-layout">
           <div class="map-board">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
-              <span class="card-tag" style="margin:0;">Bản đồ tương tác TP. Hồ Chí Minh</span>
-              <span style="font-size:0.82rem;color:var(--ink-muted);">Nhấp vào từng điểm chạm để khám phá tri thức</span>
-            </div>
-            <div class="map-svg-wrap">
-              <svg viewBox="0 0 540 440" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bản đồ điểm chạm Thành phố Hồ Chí Minh">
-                <defs>
-                  <linearGradient id="paperMapGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#f9f0dc"/>
-                    <stop offset="100%" stop-color="#ead7b0"/>
-                  </linearGradient>
-                  <linearGradient id="riverGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="#7ec4cf"/>
-                    <stop offset="100%" stop-color="#3b8ea5"/>
-                  </linearGradient>
-                </defs>
-
-                <!-- Background -->
-                <rect width="540" height="440" fill="url(#paperMapGrad)"/>
-
-                <!-- Stylized HCMC Silhouette -->
-                <path d="M90,75 C140,45 215,58 245,105 C280,158 345,165 395,215 C430,250 422,315 390,360 C360,402 290,415 245,375 C215,348 228,312 195,275 C160,235 120,210 98,165 C80,130 68,90 90,75 Z"
-                      fill="#fffaf0" stroke="#c8963e" stroke-width="2.5" opacity="0.92"/>
-
-                <!-- Saigon River -->
-                <path d="M105,68 C165,115 215,148 258,190 C295,225 342,248 362,295 C382,340 405,382 435,418"
-                      fill="none" stroke="url(#riverGrad)" stroke-width="11" stroke-linecap="round" opacity="0.65"/>
-                <text x="368" y="388" font-size="11" fill="#2c6e80" font-style="italic" font-weight="600">Sông Sài Gòn</text>
-
-                <!-- Connecting network lines between touchpoints -->
-                <polyline points="${points.map((p) => `${p.coords.x},${p.coords.y}`).join(' ')}"
-                          fill="none" stroke="#c8963e" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.65"/>
-
-                <!-- Compass Rose -->
-                <g transform="translate(475, 55)">
-                  <circle cx="0" cy="0" r="22" fill="#fffdf8" stroke="#c8963e" stroke-width="1.2"/>
-                  <polygon points="0,-16 4,-2 0,2 -4,-2" fill="#8c1d18"/>
-                  <polygon points="0,16 4,2 0,-2 -4,2" fill="#c8963e"/>
-                  <text x="-4" y="-25" font-size="10" font-weight="700" fill="#5e3d0c">B</text>
-                </g>
-
-                <!-- Touchpoint Pins -->
-                ${points.map((p) => {
-                  const isActive = p.id === activeId;
-                  const pillW = Math.max(72, p.name.length * 8.6 + 22);
-                  return `
-                    <g class="map-pin ${isActive ? 'active' : ''}" data-tp-id="${p.id}" role="button" tabindex="0" aria-label="Điểm chạm ${p.name}" transform="translate(${p.coords.x}, ${p.coords.y})">
-                      <circle class="pin-ring" cx="0" cy="0" r="${isActive ? 16 : 12}" fill="none" stroke="${isActive ? '#0b8ea8' : '#a8792a'}" stroke-width="2.2" opacity="${isActive ? 0.9 : 0.45}"/>
-                      <circle class="pin-core" cx="0" cy="0" r="9" fill="${isActive ? '#821b17' : '#a8792a'}" stroke="#fbf5e6" stroke-width="2.2"/>
-                      <rect x="13" y="-12" width="${pillW}" height="24" rx="4" fill="${isActive ? '#4a3008' : '#fcf8ee'}" stroke="#a8792a" stroke-width="1.2"/>
-                      <text x="23" y="4" font-size="11.5" font-weight="700" fill="${isActive ? '#f9ebc7' : '#46372e'}">${p.name}</text>
-                    </g>
-                  `;
-                }).join('')}
-              </svg>
-            </div>
-          </div>
-
-          <div class="touchpoint-detail-card">
-            <div class="touchpoint-pills">
-              ${points.map((p, idx) => `
-                <button class="tp-pill ${p.id === activeId ? 'active' : ''}" data-tp-id="${p.id}">
-                  0${idx + 1}. ${p.name}
+            <div class="map-mode-tabs" role="tablist" aria-label="Chọn góc nhìn bản đồ">
+              ${VIEW_MODES.map((m) => `
+                <button type="button"
+                        class="map-mode-btn ${m.id === activeMode ? 'active' : ''}"
+                        data-map-mode="${escapeHtml(m.id)}"
+                        role="tab"
+                        title="${escapeHtml(m.title || m.label)}"
+                        aria-selected="${m.id === activeMode ? 'true' : 'false'}">
+                  ${escapeHtml(m.label)}
                 </button>
               `).join('')}
             </div>
 
-            <span class="card-tag">${active.badge}</span>
-            <h3 style="font-family:var(--font-serif);font-size:1.65rem;color:var(--crimson);margin-bottom:4px;">
-              Phường / Địa bàn ${active.name}
+            <div class="map-svg-wrap">
+              ${svgHTML}
+            </div>
+
+            <div class="map-attribution">
+              <span>Nền địa lý: Simplemaps (<code>vn.svg</code>) • Hiển thị địa giới hợp nhất từ 01/07/2025</span>
+              <span>${activeMode === 'vietnam' ? 'Nhấn vùng TP.HCM đỏ để phóng to' : 'Chạm ghim hoặc tên phường/xã để xem tư liệu'}</span>
+            </div>
+          </div>
+
+          <div class="touchpoint-detail-card">
+            <div class="touchpoint-pills" role="group" aria-label="Chọn điểm chạm">
+              ${points.map((p) => `
+                <button type="button"
+                        class="tp-pill ${p.id === activeId ? 'active' : ''}"
+                        data-tp-id="${escapeHtml(p.id)}"
+                        aria-pressed="${p.id === activeId ? 'true' : 'false'}">
+                  ${escapeHtml(p.name)}
+                </button>
+              `).join('')}
+            </div>
+
+            <p style="font-size:0.8rem;color:var(--vermilion);font-weight:500;margin:0 0 4px;">${escapeHtml(active.badge)}</p>
+            <h3 style="font-family:var(--font-display);font-size:1.68rem;font-weight:500;color:var(--ink-primary);margin-bottom:4px;line-height:1.18;">
+              ${escapeHtml(active.id === 'cu-chi' ? 'Vùng Củ Chi & An Nhơn Tây' : 'Phường ' + active.name)}
             </h3>
-            <p style="font-size:0.86rem;color:var(--bronze-dark);font-weight:600;margin-bottom:14px;">
-              ${active.district}
+            <p style="font-size:0.86rem;color:var(--ink-muted);margin-bottom:12px;">
+              ${escapeHtml(active.district)}
             </p>
-            ${active.imgSrc ? `
-              <div class="tp-photo-banner">
-                <img src="${active.imgSrc}" alt="${active.name}" loading="lazy" />
+            ${active.mergerNote ? `
+              <div class="tp-merger-note">
+                <strong>Địa giới mới (từ 01/07/2025):</strong> ${escapeHtml(active.mergerNote)}
               </div>
             ` : ''}
-            <p style="margin-bottom:18px;color:var(--ink-secondary);">${active.summary}</p>
+            ${active.imgSrc ? `
+              <div class="tp-photo-banner">
+                <img src="${escapeHtml(active.imgSrc)}" alt="${escapeHtml(active.name)}" loading="lazy" />
+              </div>
+            ` : ''}
+            <p style="margin-bottom:18px;color:var(--ink-secondary);line-height:1.65;">${escapeHtml(active.summary)}</p>
 
-            <div class="quote-list" style="margin-bottom:20px;">
-              ${active.knowledge.map((item) => `
-                <div class="quote-item" style="padding:12px 16px;">
-                  <p style="font-size:0.9rem;color:var(--ink-primary);">${item}</p>
+            <div class="tp-knowledge-list quote-list" style="margin-bottom:22px;">
+              ${(active.knowledge || []).map((item) => `
+                <div class="quote-item">
+                  <p style="font-size:0.9rem;color:var(--ink-primary);margin:0;">${escapeHtml(item)}</p>
                 </div>
               `).join('')}
             </div>
 
-            <button class="btn btn-bronze" id="map-open-3d-btn" data-model="${active.modelKey}">
-              Xem mô hình 3D gắn với ${active.name} →
+            <button type="button"
+                    class="btn btn-bronze"
+                    id="map-open-3d-btn"
+                    data-model="${escapeHtml(active.modelKey)}"
+                    style="min-height:44px;display:inline-flex;align-items:center;gap:8px;">
+              ${ICON_3D}
+              <span>Xem mô hình 3D gắn với ${escapeHtml(active.name)}</span>
             </button>
           </div>
         </div>
+
+        <section class="map-table-section" aria-labelledby="map-compare-heading">
+          <div style="margin-bottom:18px;">
+            <h3 id="map-compare-heading" style="font-family:var(--font-display);font-size:1.58rem;font-weight:500;color:var(--ink-primary);margin:0 0 4px;">
+              Đối chiếu 5 điểm chạm Thành phố Bác (từ 01/07/2025)
+            </h3>
+            <p style="font-size:0.9rem;color:var(--ink-muted);margin:0;">
+              Chọn một dòng để chuyển nhanh đến thông tin chi tiết và ghim tương ứng trên bản đồ.
+            </p>
+          </div>
+          <div class="editorial-table-wrap">
+            <table class="editorial-table">
+              <thead>
+                <tr>
+                  <th scope="col">Đơn vị hành chính mới</th>
+                  <th scope="col">Di tích tiêu biểu</th>
+                  <th scope="col">Dấu ấn</th>
+                  <th scope="col">Điểm nhấn văn hóa</th>
+                  <th scope="col">Mô hình 3D</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${points.map((p) => {
+                  const isActive = p.id === activeId;
+                  const meta = TABLE_META[p.id] || {
+                    unit: p.name,
+                    landmark: p.landmark || p.district,
+                    highlight: p.summary
+                  };
+                  return `
+                    <tr class="editorial-table-row ${isActive ? 'is-active' : ''}"
+                        data-tp-row-id="${escapeHtml(p.id)}"
+                        role="button"
+                        tabindex="0"
+                        aria-pressed="${isActive ? 'true' : 'false'}"
+                        aria-label="Chọn điểm chạm ${escapeHtml(p.name)}"
+                        style="cursor:pointer;">
+                      <td data-label="Đơn vị mới"><strong>${escapeHtml(meta.unit)}</strong></td>
+                      <td data-label="Di tích tiêu biểu">${escapeHtml(meta.landmark)}</td>
+                      <td data-label="Dấu ấn">${escapeHtml(p.badge)}</td>
+                      <td data-label="Điểm nhấn văn hóa">${escapeHtml(meta.highlight)}</td>
+                      <td data-label="Mô hình 3D">${escapeHtml(getModelLabel(p.modelKey))}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
       `;
 
-      root.querySelectorAll('[data-tp-id]').forEach((el) => {
-        const activate = () => {
-          activeId = el.getAttribute('data-tp-id');
-          render();
-        };
-        el.addEventListener('click', activate);
-        if (el.tagName.toLowerCase() === 'g') {
+      // Bind mode tabs
+      root.querySelectorAll('[data-map-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => setMode(btn.getAttribute('data-map-mode')));
+      });
+
+      // Bind click-to-zoom on Vietnam overview TP.HCM highlight
+      root.querySelectorAll('[data-zoom-hcmc]').forEach((el) => {
+        el.addEventListener('click', () => setMode('hcmc'));
+        if (el.getAttribute('role') === 'button') {
           el.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              activate();
+              setMode('hcmc');
             }
           });
         }
       });
 
+      // Bind map pins & pill switcher
+      root.querySelectorAll('[data-tp-id]').forEach((el) => {
+        const id = el.getAttribute('data-tp-id');
+        const isPin = el.tagName.toLowerCase() === 'g';
+        const selector = isPin ? `g[data-tp-id="${id}"]` : `button[data-tp-id="${id}"]`;
+
+        el.addEventListener('click', () => selectTouchpoint(id));
+        if (isPin) {
+          el.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectTouchpoint(id, { focusSelector: selector });
+            }
+          });
+        }
+      });
+
+      // Bind comparison table rows
+      root.querySelectorAll('[data-tp-row-id]').forEach((row) => {
+        const id = row.getAttribute('data-tp-row-id');
+        const activateRow = (fromKeyboard) => {
+          selectTouchpoint(id, {
+            scrollToCard: true,
+            focusSelector: fromKeyboard ? `tr[data-tp-row-id="${id}"]` : undefined
+          });
+        };
+        row.addEventListener('click', () => activateRow(false));
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            activateRow(true);
+          }
+        });
+      });
+
+      // Bind 3D jump button
       const btn3d = root.querySelector('#map-open-3d-btn');
       if (btn3d) {
         btn3d.addEventListener('click', () => {
           const model = btn3d.getAttribute('data-model');
           const viewerEl = document.getElementById('map-3d-preview-wrap');
           if (viewerEl) {
-            viewerEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            if (window.__map3DController) {
+            viewerEl.scrollIntoView({
+              behavior: reducedMotion ? 'auto' : 'smooth',
+              block: 'center'
+            });
+            if (window.__map3DController && typeof window.__map3DController.switchModel === 'function') {
               window.__map3DController.switchModel(model);
               document.querySelectorAll('#map-3d-tabs .viewer-tab-btn').forEach((b) => {
-                b.classList.toggle('active', b.getAttribute('data-model') === model);
+                const match = b.getAttribute('data-model') === model;
+                b.classList.toggle('active', match);
+                b.setAttribute('aria-pressed', match ? 'true' : 'false');
               });
-              const meta = window.CHAM_3D.MODEL_META[model];
+              const meta = window.CHAM_3D && window.CHAM_3D.MODEL_META && window.CHAM_3D.MODEL_META[model];
               const infoEl = document.getElementById('map-3d-info-text');
               if (meta && infoEl) infoEl.textContent = `${meta.name} — ${meta.desc}`;
             }
@@ -156,5 +561,5 @@ window.CHAM_MAP = (function () {
     render();
   }
 
-  return { renderMapSection };
+  return { renderMapSection, CALLOUTS, VIEW_MODES };
 })();

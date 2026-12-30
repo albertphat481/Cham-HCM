@@ -8,7 +8,7 @@ window.CHAM_DATA = {
     subtitle: 'Không gian văn hóa Hồ Chí Minh của học sinh THPT Thành phố Bác',
     slogan: 'Chạm công nghệ – Sáng hồn văn hóa – Tiếp bước Người',
     poem: `Chạm trang công nghệ rạng ngời,\nChạm miền văn hóa sáng ngời lời Cha.\nChạm tình yêu mến bao la,\nChạm lòng tự hào, chung tay dựng xây.`,
-    credit: 'Dự án sáng tạo – Học sinh THPT Thành phố Hồ Chí Minh • Khởi xướng từ Trường THPT Nguyễn Chí Thanh'
+    credit: 'Dự án học sinh THPT Thành phố Hồ Chí Minh • Khởi xướng từ Trường THPT Nguyễn Chí Thanh'
   },
 
   channels: [
@@ -49,13 +49,13 @@ window.CHAM_DATA = {
   homeIntro: {
     title: 'Giới thiệu Website CHẠM',
     paragraphs: [
-      'CHẠM là Không gian văn hóa Hồ Chí Minh trên nền tảng số do học sinh Trường THPT Nguyễn Chí Thanh khởi xướng, kết nối cộng đồng học sinh THPT tại Thành phố Hồ Chí Minh.',
-      'Lấy cảm hứng từ sắc vàng đồng cổ điển hòa quyện cùng nền giấy gió trang nhã, CHẠM là điểm giao thoa giữa truyền thống và công nghệ: nơi những lời dạy, áng thơ văn của Bác Hồ và lịch sử Thành phố mang tên Bác được tái hiện sinh động qua mô hình 3D, bản đồ tương tác, học liệu số Ngữ văn 12, podcast và tranh minh họa AI.'
+      'CHẠM là Không gian văn hóa Hồ Chí Minh trên nền tảng số do học sinh Trường THPT Nguyễn Chí Thanh khởi xướng, mở rộng kết nối đến học sinh THPT toàn Thành phố Hồ Chí Minh.',
+      'Giữa sắc vàng đồng trầm ấm và nền giấy dó trang nhã, từng lời dạy của Bác, từng áng thơ văn và dấu ấn lịch sử Thành phố được gợi mở bằng tư liệu chuẩn xác, mô hình 3D, bản đồ tương tác, học liệu Ngữ văn 12, podcast và tranh minh họa AI.'
     ],
     highlights: [
-      { title: 'Cổ điển mà trang nhã', desc: 'Tông màu vàng đồng – giấy gió gợi nhắc trang sách quý và chiều sâu di sản văn hóa dân tộc.' },
-      { title: 'Bố cục 7 dải thống nhất', desc: 'Mỗi phân khu được tổ chức khoa học từ Giới thiệu, Học liệu, Tranh/Poster, 3D, Video/Podcast đến Sáng tác và Sưu tầm.' },
-      { title: 'Chạm để trải nghiệm 3D & Bản đồ', desc: 'Tương tác trực tiếp mô hình 3D Bến Nhà Rồng, Lăng Bác và Bản đồ điểm chạm 5 địa bàn tiêu biểu TP.HCM.' }
+      { title: 'Vẻ đẹp giấy dó – vàng đồng', desc: 'Tinh thần biên tập chậm rãi, trang trọng, gợi nhắc trang sách quý và chiều sâu di sản dân tộc.' },
+      { title: 'Mạch nội dung 7 dải liền mạch', desc: 'Đi từ giới thiệu, học liệu, tranh ảnh và mô hình 3D đến âm thanh, sáng tác và tư liệu sưu tầm.' },
+      { title: 'Gần gũi qua tương tác số', desc: 'Tự tay xoay mô hình Bến Nhà Rồng, Lăng Bác, Chợ Bến Thành và khám phá bản đồ 5 địa bàn TP.HCM.' }
     ]
   },
 
@@ -63,30 +63,30 @@ window.CHAM_DATA = {
     {
       id: 'loi-bac',
       imgSrc: 'assets/images/chan-dung-bac-1946.jpg',
-      title: 'LỜI BÁC SÁNG ĐỜI TA',
-      desc: 'Học tập & làm theo lời Bác qua học liệu, tư liệu ảnh lịch sử, mô hình 3D Lăng Bác – Bến Nhà Rồng và podcast.',
-      cta: 'Khám phá phân khu →'
+      title: 'Lời Bác sáng đời ta',
+      desc: 'Lời dạy của Người dành cho học sinh, tư liệu lịch sử, hành trình 30 năm cứu nước, mô hình 3D và podcast.',
+      cta: 'Khám phá phân khu'
     },
     {
       id: 'hoc-tho-van',
       imgSrc: 'assets/images/tuyen-ngon-1945.jpg',
-      title: 'HỌC THƠ VĂN BÁC HỒ',
-      desc: 'Kho học liệu số Ngữ văn 12: Tuyên ngôn độc lập, Mộ, Cảnh khuya, Ngắm trăng, Varen và Phan Bội Châu.',
-      cta: 'Mở kho học liệu →'
+      title: 'Học thơ văn Bác Hồ',
+      desc: 'Kho học liệu số Ngữ văn 12 gồm Tuyên ngôn độc lập, Mộ, Cảnh khuya, Va-ren và Phan Bội Châu, Ngắm trăng.',
+      cta: 'Mở kho học liệu'
     },
     {
       id: 'tu-hao-tphcm',
       imgSrc: 'assets/images/tuong-dai-bac-hcm.jpg',
-      title: 'TỰ HÀO THÀNH PHỐ MANG TÊN BÁC',
-      desc: 'Không gian văn hóa Hồ Chí Minh tại TP.HCM qua tư liệu, poster, mô hình 3D và sáng tác học sinh.',
-      cta: 'Xem triển lãm số →'
+      title: 'Tự hào Thành phố mang tên Bác',
+      desc: 'Không gian văn hóa Hồ Chí Minh tại TP.HCM qua tư liệu, poster, infographic, mô hình 3D và sáng tác học đường.',
+      cta: 'Xem triển lãm số'
     },
     {
       id: 'ban-do-diem-cham',
       imgSrc: 'assets/images/ben-thanh.jpg',
-      title: 'BẢN ĐỒ ĐIỂM CHẠM (3D)',
+      title: 'Bản đồ Điểm chạm 3D',
       desc: 'Khám phá tri thức văn hóa – lịch sử tại Xóm Chiếu, Tân Bình, Sài Gòn, Bến Thành và Củ Chi.',
-      cta: 'Mở bản đồ tương tác →'
+      cta: 'Mở bản đồ tương tác'
     }
   ],
 
@@ -130,7 +130,7 @@ window.CHAM_DATA = {
       imgSrc: 'assets/images/nha-hat-tphcm.jpg',
       tag: 'Văn hóa Nghệ thuật',
       title: 'Nhà hát Thành phố Hồ Chí Minh',
-      desc: 'Không gian biểu diễn nghệ thuật kinh điển giữa lòng Quận 1.',
+      desc: 'Không gian biểu diễn nghệ thuật kinh điển tại Phường Sài Gòn, TP.HCM.',
       cls: ''
     },
     {
@@ -205,20 +205,26 @@ window.CHAM_DATA = {
       {
         num: 'Dải 3',
         id: 'lb-d3',
-        title: 'Hình ảnh tư liệu / Tranh vẽ / Hành trình cứu nước',
-        subtitle: 'Tư liệu lịch sử chân thực & Dấu mốc hành trình tìm đường cứu nước',
+        title: 'Hình ảnh tư liệu, Tranh vẽ & Hành trình cứu nước',
+        subtitle: 'Ảnh tư liệu lịch sử, tranh vẽ học sinh NCT và infographic 30 năm tìm đường cứu nước',
         type: 'gallery',
         items: [
           {
-            tag: 'Ảnh tư liệu (1946)',
+            tag: 'Ảnh tư liệu • 1946',
             title: 'Chân dung Chủ tịch Hồ Chí Minh',
-            desc: 'Bức ảnh chân dung lịch sử năm 1946 lưu giữ thần thái giản dị, nhân từ và kiên định của Chủ tịch Hồ Chí Minh.',
+            desc: 'Bức ảnh tư liệu năm 1946 lưu giữ thần thái giản dị, nhân từ và kiên định của Chủ tịch Hồ Chí Minh.',
+            imgSrc: 'assets/images/chan-dung-bac-1946.jpg'
+          },
+          {
+            tag: 'Tranh vẽ Bác Hồ • Học sinh NCT',
+            title: 'Tranh vẽ Bác Hồ của học sinh NCT (mẫu trưng bày)',
+            desc: 'Vị trí trưng bày tranh chân dung Bác Hồ do học sinh Trường THPT Nguyễn Chí Thanh thực hiện; hiện tạm hiển thị ảnh tư liệu năm 1946 làm bản mẫu đối chiếu chờ cập nhật bản scan tác phẩm gốc.',
             imgSrc: 'assets/images/chan-dung-bac-1946.jpg'
           },
           {
             tag: 'Di tích Bến Nhà Rồng',
             title: 'Bến Nhà Rồng – Nơi Người ra đi (5/6/1911)',
-            desc: 'Hình ảnh thực tế Bảo tàng Hồ Chí Minh – Chi nhánh TP.HCM bên bờ sông Sài Gòn, nơi người thanh niên Nguyễn Tất Thành lên tàu Amiral Latouche-Tréville.',
+            desc: 'Bảo tàng Hồ Chí Minh – Chi nhánh TP.HCM bên bờ sông Sài Gòn, nơi người thanh niên Nguyễn Tất Thành lên tàu Amiral Latouche-Tréville.',
             imgSrc: 'assets/images/ben-nha-rong.jpg'
           },
           {
@@ -228,12 +234,54 @@ window.CHAM_DATA = {
             imgSrc: 'assets/images/lang-bac.jpg'
           }
         ],
-        timeline: [
-          { year: '1911', title: 'Bến Nhà Rồng', desc: 'Ngày 5/6/1911, Nguyễn Tất Thành rời cảng Sài Gòn ra đi tìm đường cứu nước.' },
-          { year: '1920', title: 'Luận cương Lênin', desc: 'Đọc Sơ thảo Luận cương của Lênin, tìm thấy con đường giải phóng dân tộc.' },
-          { year: '1930', title: 'Thành lập Đảng', desc: 'Chủ trì Hội nghị hợp nhất, thành lập Đảng Cộng sản Việt Nam.' },
-          { year: '1941', title: 'Trở về Pác Bó', desc: 'Sau 30 năm bôn ba, Người trở về Tổ quốc trực tiếp lãnh đạo cách mạng.' }
-        ]
+        journeyInfographic: {
+          title: 'Hành trình 30 năm tìm đường cứu nước',
+          subtitle: 'Từ Bến Nhà Rồng (1911) đến mùa thu Độc lập (1945)',
+          milestones: [
+            {
+              year: '1911',
+              place: 'Bến Nhà Rồng, Sài Gòn',
+              title: 'Khởi đầu chuyến đi lịch sử',
+              desc: 'Ngày 5/6/1911, người thanh niên Nguyễn Tất Thành với tên gọi Văn Ba lên tàu Amiral Latouche-Tréville rời cảng Sài Gòn.',
+              significance: 'Mở ra hành trình tìm con đường giải phóng dân tộc theo hướng đi mới.'
+            },
+            {
+              year: '1920',
+              place: 'Pa-ri, Pháp',
+              title: 'Bắt gặp ánh sáng chân lý',
+              desc: 'Tháng 7/1920, Người đọc Sơ thảo Luận cương của Lênin; tháng 12/1920, tham gia sáng lập Đảng Cộng sản Pháp tại Đại hội Tua.',
+              significance: 'Khẳng định con đường cách mạng vô sản là hướng đi đúng đắn cho dân tộc Việt Nam.'
+            },
+            {
+              year: '1925',
+              place: 'Quảng Châu, Trung Quốc',
+              title: 'Chuẩn bị lực lượng cách mạng',
+              desc: 'Tháng 6/1925, Người sáng lập Hội Việt Nam Cách mạng Thanh niên và xuất bản báo Thanh Niên.',
+              significance: 'Đào tạo lớp cán bộ nòng cốt và truyền bá lý luận cách mạng về trong nước.'
+            },
+            {
+              year: '1930',
+              place: 'Cửu Long, Hương Cảng',
+              title: 'Thành lập Đảng Cộng sản Việt Nam',
+              desc: 'Đầu năm 1930, Người chủ trì Hội nghị hợp nhất các tổ chức cộng sản, thông qua Cương lĩnh chính trị đầu tiên.',
+              significance: 'Chấm dứt khủng hoảng về đường lối cứu nước, thống nhất lực lượng lãnh đạo cách mạng.'
+            },
+            {
+              year: '1941',
+              place: 'Pác Bó, Cao Bằng',
+              title: 'Trở về Tổ quốc sau 30 năm',
+              desc: 'Ngày 28/1/1941, Người về nước trực tiếp lãnh đạo phong trào cách mạng và chủ trì thành lập Mặt trận Việt Minh.',
+              significance: 'Quy tụ khối đại đoàn kết toàn dân, chuẩn bị thời cơ Tổng khởi nghĩa.'
+            },
+            {
+              year: '1945',
+              place: 'Ba Đình, Hà Nội',
+              title: 'Mùa thu Độc lập',
+              desc: 'Ngày 2/9/1945, Chủ tịch Hồ Chí Minh đọc bản Tuyên ngôn Độc lập tại Quảng trường Ba Đình.',
+              significance: 'Khai sinh nước Việt Nam Dân chủ Cộng hòa, mở ra kỷ nguyên độc lập và tự do.'
+            }
+          ]
+        }
       },
       {
         num: 'Dải 4',
@@ -252,28 +300,37 @@ window.CHAM_DATA = {
         type: 'media',
         items: [
           {
+            category: 'Podcast',
             kind: 'Podcast',
-            title: 'Podcast: Người thanh niên Nguyễn Tất Thành và chuyến tàu năm ấy',
-            desc: 'Giọng đọc truyền cảm của học sinh THPT Nguyễn Chí Thanh kể lại dấu mốc ngày 5/6/1911 tại Bến Nhà Rồng.',
+            title: 'Podcast kể chuyện Bác Hồ ra đi tìm đường cứu nước',
+            desc: 'Giọng đọc của học sinh THPT Nguyễn Chí Thanh kể lại dấu mốc ngày 5/6/1911 tại Bến Nhà Rồng và những năm tháng đầu xa xứ.',
             duration: '08:24',
-            sourceLabel: 'Nhúng Audio / Google Drive',
-            transcript: 'Sáng ngày 5 tháng 6 năm 1911, từ bến cảng Nhà Rồng, người thanh niên yêu nước Nguyễn Tất Thành với tên gọi Văn Ba đã lên con tàu Amiral Latouche-Tréville, mang theo khát vọng tìm con đường giải phóng dân tộc...'
+            sourceLabel: 'Spotify / Google Drive',
+            embedUrl: '',
+            imgSrc: 'assets/images/ben-nha-rong-dem.jpg',
+            transcript: 'Sáng ngày 5 tháng 6 năm 1911, từ bến cảng Nhà Rồng, người thanh niên yêu nước Nguyễn Tất Thành với tên gọi Văn Ba đã lên con tàu Amiral Latouche-Tréville, mang theo khát vọng tìm con đường giải phóng dân tộc.'
           },
           {
+            category: 'Âm nhạc học đường',
             kind: 'Tuyển tập ca khúc',
-            title: 'Tuyển tập bài hát về Bác Hồ do học sinh NCT thực hiện',
-            desc: 'Liên khúc “Ai yêu Bác Hồ Chí Minh hơn thiếu niên nhi đồng” & “Bác Hồ một tình yêu bao la” phiên bản acoustic học đường.',
+            title: 'Tuyển tập bài hát học sinh NCT thực hiện',
+            desc: 'Liên khúc các ca khúc quen thuộc về Bác Hồ do học sinh Trường THPT Nguyễn Chí Thanh thể hiện theo phong cách mộc mạc học đường.',
             duration: '06:45',
-            sourceLabel: 'Nhúng YouTube',
-            transcript: 'Phần trình diễn của Đội Văn nghệ Trường THPT Nguyễn Chí Thanh trong không gian văn hóa Hồ Chí Minh.'
+            sourceLabel: 'YouTube @chamtphcm',
+            embedUrl: '',
+            imgSrc: 'assets/images/nha-hat-tphcm.jpg',
+            transcript: 'Phần trình diễn của học sinh Trường THPT Nguyễn Chí Thanh trong chuỗi hoạt động hưởng ứng Không gian văn hóa Hồ Chí Minh.'
           },
           {
-            kind: 'Video Dân ca',
-            title: 'Video hát dân ca Bác Hồ (Phần 1 – Khúc dạo đầu)',
-            desc: 'Làn điệu dân ca ví, giặm Nghệ Tĩnh ca ngợi quê hương Làng Sen và tình cảm kính yêu dành cho Người.',
+            category: 'Dân ca',
+            kind: 'Video dân ca',
+            title: 'Video hát dân ca Bác Hồ – cắt khúc đầu',
+            desc: 'Làn điệu dân ca quê hương Nghệ Tĩnh ca ngợi Làng Sen và tấm lòng kính yêu dành cho Chủ tịch Hồ Chí Minh.',
             duration: '04:12',
-            sourceLabel: 'Nhúng YouTube / Drive',
-            transcript: 'Khúc hát dân ca mộc mạc, sâu lắng mở đầu cho chương trình nghệ thuật “Theo dấu chân Người”.'
+            sourceLabel: 'YouTube / Google Drive',
+            embedUrl: '',
+            imgSrc: 'assets/images/lang-bac.jpg',
+            transcript: 'Khúc hát dân ca sâu lắng mở đầu cho chương trình nghệ thuật “Theo dấu chân Người”.'
           }
         ]
       },
@@ -328,16 +385,57 @@ window.CHAM_DATA = {
         num: 'Dải 1',
         id: 'hv-d1',
         title: 'Giới thiệu phân khu & Ebook Ngữ văn 12',
-        subtitle: 'Phong cách nghệ thuật Hồ Chí Minh và Ebook học liệu số',
+        subtitle: 'Phong cách nghệ thuật Hồ Chí Minh và bảng tổng hợp 5 tác phẩm trọng tâm',
         type: 'ebook-intro',
-        lead: 'Kho học liệu số Ngữ văn 12 hệ thống hóa 5 tác phẩm trọng tâm của Chủ tịch Hồ Chí Minh trong chương trình THPT, giúp học sinh nắm vững hoàn cảnh sáng tác, giá trị nội dung, nghệ thuật và liên hệ thực tiễn qua tranh minh họa AI.',
+        lead: 'Kho học liệu số Ngữ văn 12 hệ thống hóa 5 tác phẩm trọng tâm của Chủ tịch Hồ Chí Minh trong chương trình THPT, giúp học sinh nắm chắc hoàn cảnh sáng tác, đặc điểm thể loại, giá trị nghệ thuật và vẻ đẹp tư tưởng của Người.',
         ebookTitle: 'Ebook: Thơ văn Hồ Chí Minh – Chạm vào chiều sâu văn hóa',
         ebookChapters: [
           { title: 'Chương 1: Quan điểm sáng tác Hồ Chí Minh', body: 'Bác coi văn nghệ là vũ khí chiến đấu lợi hại; luôn chú trọng tính chân thực, tính dân tộc và đối tượng tiếp nhận (“Viết cho ai? Viết để làm gì?”).' },
           { title: 'Chương 2: Văn chính luận – Sức mạnh lập luận', body: 'Tiêu biểu là “Tuyên ngôn độc lập” (1945) với cấu trúc chặt chẽ, lý lẽ đanh thép, dẫn chứng xác thực và giọng văn hào hùng.' },
           { title: 'Chương 3: Thơ ca Nhật ký trong tù & Thơ chiến khu', body: 'Vừa mang vẻ đẹp cổ điển (tứ tuyệt Đường luật, thiên nhiên, trăng, núi) vừa tràn đầy tinh thần thép và ánh sáng hiện đại của người chiến sĩ cách mạng.' },
           { title: 'Chương 4: Truyện ký – Nghệ thuật trào phúng sắc bén', body: 'Tiêu biểu là “Những trò lố hay là Va-ren và Phan Bội Châu” với bút pháp tương phản, châm biếm sâu cay thực dân Pháp.' }
-        ]
+        ],
+        summaryTable: {
+          caption: 'Tổng hợp 5 tác phẩm trọng tâm Ngữ văn 12',
+          columns: ['Tác phẩm', 'Năm / Hoàn cảnh', 'Thể loại', 'Giá trị cốt lõi'],
+          rows: [
+            {
+              title: 'Tuyên ngôn độc lập',
+              year: '2/9/1945 • Ba Đình',
+              genre: 'Văn chính luận',
+              core: 'Khẳng định quyền tự do, độc lập của dân tộc bằng lập luận đanh thép và tư tưởng nhân văn.',
+              bandId: 'hv-d2'
+            },
+            {
+              title: 'Mộ (Chiều tối)',
+              year: '1942–1943 • Nhật ký trong tù',
+              genre: 'Thơ tứ tuyệt Đường luật',
+              core: 'Vận động từ bóng tối đến ánh sáng; tinh thần lạc quan hướng về sự sống lao động.',
+              bandId: 'hv-d3'
+            },
+            {
+              title: 'Cảnh khuya',
+              year: '1947 • Chiến khu Việt Bắc',
+              genre: 'Thơ thất ngôn tứ tuyệt',
+              core: 'Hòa quyện tâm hồn thi sĩ yêu thiên nhiên với nỗi lòng người lãnh tụ lo việc nước nhà.',
+              bandId: 'hv-d4'
+            },
+            {
+              title: 'Những trò lố hay là Va-ren và Phan Bội Châu',
+              year: '1925 • Báo Người cùng khổ',
+              genre: 'Truyện ngắn trào phúng',
+              core: 'Phơi bày bản chất giả dối của thực dân Pháp và tôn vinh khí phách bậc chí sĩ yêu nước.',
+              bandId: 'hv-d5'
+            },
+            {
+              title: 'Ngắm trăng (Vọng nguyệt)',
+              year: '1942–1943 • Nhật ký trong tù',
+              genre: 'Thơ tứ tuyệt Đường luật',
+              core: 'Cuộc vượt ngục tinh thần để giao hòa trọn vẹn với ánh trăng tri kỷ nơi lao tù.',
+              bandId: 'hv-d6'
+            }
+          ]
+        }
       },
       {
         num: 'Dải 2',
@@ -351,8 +449,8 @@ window.CHAM_DATA = {
           imgCaption: 'Quảng trường Ba Đình ngày 2/9/1945 – Ảnh tư liệu lịch sử',
           summary: 'Tác phẩm tuyên bố trước quốc dân đồng bào và toàn thế giới về nền độc lập, tự do của dân tộc Việt Nam.',
           highlights: [
-            'Mở đầu: Trích dẫn Tuyên ngôn Độc lập Mỹ (1776) và Tuyên ngôn Nhân quyền và Dân quyền Pháp (1791) – dùng “gậy ông đập lưng ông”, nâng quyền dân tộc lên ngang hàng quyền con người.',
-            'Phần giữa: Vạch trần tội ác thực dân Pháp trên mọi phương diện (chính trị, kinh tế, văn hóa) và khẳng định cuộc đấu tranh chính nghĩa của nhân dân ta.',
+            'Mở đầu: Trích dẫn Tuyên ngôn Độc lập của Mỹ (1776) và Tuyên ngôn Nhân quyền và Dân quyền của Pháp (1791), đặt quyền dân tộc ngang hàng với quyền con người.',
+            'Phần giữa: Vạch trần tội ác thực dân Pháp trên các phương diện chính trị, kinh tế, văn hóa và khẳng định cuộc đấu tranh chính nghĩa của nhân dân ta.',
             'Kết thúc: Tuyên bố thoát ly hẳn quan hệ thực dân, khẳng định ý chí quyết giữ vững quyền tự do, độc lập.'
           ],
           quote: '“Nước Việt Nam có quyền hưởng tự do và độc lập, và sự thật đã thành một nước tự do độc lập.”'
@@ -368,9 +466,9 @@ window.CHAM_DATA = {
           title: 'Mộ (Chiều tối)',
           phienAm: `Quyện điểu quy lâm tầm túc thụ,\nCô vân mạn mạn độ thiên không.\nSơn thôn thiếu nữ ma bao túc,\nBao túc ma hoàn, lô dĩ hồng.`,
           text: `Chim mỏi về rừng tìm chốn ngủ,\nChòm mây trôi nhẹ giữa tầng không.\nCô em xóm núi xay ngô tối,\nXay hết, lò than đã rực hồng.`,
-          analysis: 'Bài thơ vận động từ bóng tối sang ánh sáng, từ cái lạnh lẽo nơi đất khách đến hơi ấm của sự sống lao động. Chữ “hồng” ở cuối bài là nhãn tự tỏa sáng tinh thần lạc quan cách mạng của Bác.',
-          imgSrc: 'assets/images/chan-dung-bac-1946.jpg',
-          aiArtLabel: 'Tư liệu: Chủ tịch Hồ Chí Minh – Tác giả tập thơ “Nhật ký trong tù”'
+          analysis: 'Bài thơ vận động từ bóng tối sang ánh sáng, từ cái lạnh lẽo nơi đất khách đến hơi ấm của sự sống lao động. Nhãn tự “hồng” ở cuối bài thắp lên tinh thần lạc quan cách mạng và vẻ đẹp nhân ái trong thơ Bác.',
+          imgSrc: 'assets/images/ai-tho-mo.jpg',
+          aiArtLabel: 'Minh họa bằng tranh AI màu nước trên nền giấy dó'
         }
       },
       {
@@ -382,9 +480,9 @@ window.CHAM_DATA = {
         poem: {
           title: 'Cảnh khuya',
           text: `Tiếng suối trong như tiếng hát xa,\nTrăng lồng cổ thụ bóng lồng hoa.\nCảnh khuya như vẽ người chưa ngủ,\nChưa ngủ vì lo nỗi nước nhà.`,
-          analysis: 'Bức tranh thiên nhiên Việt Bắc lung linh đa tầng ánh sáng (“trăng lồng cổ thụ bóng lồng hoa”). Điệp ngữ liên hoàn “chưa ngủ” kết nối tâm hồn thi sĩ yêu thiên nhiên với trái tim người lãnh tụ ngày đêm lo cho vận mệnh dân tộc.',
-          imgSrc: 'assets/images/den-ben-duoc.jpg',
-          aiArtLabel: 'Không gian thiên nhiên – Di tích Đền Bến Dược giữa rừng xanh'
+          analysis: 'Bức tranh đêm trăng Việt Bắc lung linh đa tầng ánh sáng (“trăng lồng cổ thụ bóng lồng hoa”). Điệp ngữ liên hoàn “chưa ngủ” nối liền tâm hồn thi sĩ yêu thiên nhiên với trái tim người lãnh tụ ngày đêm lo cho vận mệnh dân tộc.',
+          imgSrc: 'assets/images/ai-tho-canh-khuya.jpg',
+          aiArtLabel: 'Minh họa bằng tranh AI màu nước trên nền giấy dó'
         }
       },
       {
@@ -397,11 +495,11 @@ window.CHAM_DATA = {
           genre: 'Truyện ngắn trào phúng • Bút pháp tương phản sắc sảo',
           summary: 'Lật tẩy bộ mặt giả nhân giả nghĩa của Toàn quyền Đông Dương Va-ren khi hứa hẹn “chăm sóc” vụ án Phan Bội Châu.',
           highlights: [
-            'Nhân vật Va-ren: Lố bịch, ba hoa, phản bội lý tưởng xã hội chủ nghĩa để làm tay sai cho thực dân.',
+            'Nhân vật Va-ren: Lố bịch, ba hoa, phản bội lý tưởng xã hội chủ nghĩa để phục vụ bộ máy thực dân.',
             'Nhân vật Phan Bội Châu: Im lặng đầy khinh bỉ, giữ trọn khí phách hiên ngang của bậc chí sĩ yêu nước.',
-            'Nghệ thuật: Kết cấu đối lập gay gắt, lời văn giễu nhại, giọng điệu châm biếm sâu cay.'
+            'Nghệ thuật: Kết cấu tương phản gay gắt, lời văn giễu nhại, giọng điệu châm biếm sâu cay mà điềm tĩnh.'
           ],
-          quote: 'Sự im lặng của Phan Bội Châu là bản án đanh thép nhất đối với trò hề chính trị của Va-ren.'
+          quote: '“Phan Bội Châu im lặng, dửng dưng” – sự im lặng ấy chính là bản án đanh thép nhất đối với trò hề chính trị của Va-ren.'
         }
       },
       {
@@ -414,9 +512,9 @@ window.CHAM_DATA = {
           title: 'Ngắm trăng (Vọng nguyệt)',
           phienAm: `Ngục trung vô tửu diệc vô hoa,\nĐối thử lương tiêu nại nhược hà?\nNhân hướng song tiền khán minh nguyệt,\nNguyệt tòng song khích khán thi gia.`,
           text: `Trong tù không rượu cũng không hoa,\nCảnh đẹp đêm nay, khó hững hờ.\nNgười ngắm trăng soi ngoài cửa sổ,\nTrăng nhòm khe cửa ngắm nhà thơ.`,
-          analysis: 'Cuộc vượt ngục tinh thần kỳ diệu của người tù cách mạng: vượt qua song sắt nhà tù để giao hòa trọn vẹn với ánh trăng tri kỷ. Cấu trúc đối xứng “Người ngắm trăng – Trăng ngắm nhà thơ” khẳng định tầm vóc tự do nội tại của Bác.',
-          imgSrc: 'assets/images/lang-bac.jpg',
-          aiArtLabel: 'Tư liệu: Lăng Chủ tịch Hồ Chí Minh – Nơi tưởng niệm vị lãnh tụ, nhà thơ lớn'
+          analysis: 'Cuộc vượt ngục tinh thần kỳ diệu của người tù cách mạng: vượt qua song sắt để giao hòa trọn vẹn với ánh trăng tri kỷ. Cấu trúc đối xứng “Người ngắm trăng – Trăng ngắm nhà thơ” khẳng định tầm vóc tự do nội tại của Bác.',
+          imgSrc: 'assets/images/ai-tho-ngam-trang.jpg',
+          aiArtLabel: 'Minh họa bằng tranh AI màu nước trên nền giấy dó'
         }
       },
       {
@@ -487,32 +585,69 @@ window.CHAM_DATA = {
           { tag: 'Nguồn tham khảo', title: 'Đề án Không gian văn hóa Hồ Chí Minh trong trường học', desc: 'Tài liệu hướng dẫn triển khai các mô hình không gian văn hóa vật thể và phi vật thể tại các trường THPT.' },
           { tag: 'Nguồn tham khảo', title: 'Lịch sử Sài Gòn – Thành phố Hồ Chí Minh', desc: 'Tổng hợp các dấu mốc lịch sử từ Bến Nhà Rồng, Cách mạng Tháng Tám đến công cuộc đổi mới.' },
           { tag: 'Nguồn tham khảo', title: 'Cẩm nang Công dân số Thành phố Hồ Chí Minh', desc: 'Hướng dẫn học sinh ứng xử văn minh trên không gian mạng theo chuẩn mực đạo đức Hồ Chí Minh.' }
-        ]
+        ],
+        sourcesTable: {
+          caption: 'Danh mục nguồn tư liệu về Không gian văn hóa Hồ Chí Minh',
+          columns: ['Tên tài liệu', 'Loại nguồn', 'Nội dung trọng tâm'],
+          rows: [
+            {
+              name: 'Nghị quyết Đại hội đại biểu Đảng bộ TP.HCM lần thứ XI (2020–2025)',
+              type: 'Văn kiện định hướng',
+              focus: 'Xác lập nhiệm vụ xây dựng Không gian văn hóa Hồ Chí Minh gắn với đặc trưng con người và đô thị Thành phố.'
+            },
+            {
+              name: 'Hướng dẫn xây dựng Không gian văn hóa Hồ Chí Minh trong trường học TP.HCM',
+              type: 'Tài liệu giáo dục',
+              focus: 'Mô hình triển khai không gian vật thể, phi vật thể và học liệu số phù hợp với học sinh THPT.'
+            },
+            {
+              name: 'Hệ thống tư liệu Bảo tàng Hồ Chí Minh – Chi nhánh TP.HCM',
+              type: 'Nguồn bảo tàng',
+              focus: 'Hiện vật, ảnh tư liệu về Bến Nhà Rồng và hành trình ra đi tìm đường cứu nước năm 1911.'
+            },
+            {
+              name: 'Tài liệu Giáo dục địa phương Thành phố Hồ Chí Minh',
+              type: 'Học liệu chính khóa',
+              focus: 'Tri thức lịch sử, văn hóa, kiến trúc di sản và truyền thống nghĩa tình của Sài Gòn – TP.HCM.'
+            },
+            {
+              name: 'Bộ Quy tắc ứng xử trên mạng xã hội & Cẩm nang Công dân số',
+              type: 'Tài liệu tham khảo số',
+              focus: 'Chuẩn mực giao tiếp, bảo vệ thông tin cá nhân và lan tỏa giá trị tích cực trên môi trường mạng.'
+            }
+          ]
+        }
       },
       {
         num: 'Dải 3',
         id: 'th-d3',
         title: 'Tranh AI, Poster & Infographic chủ đề dự án',
-        subtitle: 'Tuyển tập tranh AI về TP.HCM, Poster “Bốn điểm nghẽn đô thị” & Infographic “Công dân số văn minh”',
+        subtitle: 'Tranh AI tương lai TP.HCM, tranh vẽ – mô hình học sinh, Poster “Bốn điểm nghẽn đô thị” & Infographic “Công dân số văn minh”',
         type: 'gallery',
         items: [
           {
-            tag: 'Hình ảnh thực tế',
-            title: 'Tượng đài Chủ tịch Hồ Chí Minh trước Trụ sở UBND TP.HCM',
-            desc: 'Biểu tượng trang trọng tại trung tâm Phố đi bộ Nguyễn Huệ – nơi gắn kết di sản lịch sử với nhịp sống đô thị hiện đại.',
-            imgSrc: 'assets/images/tuong-dai-bac-hcm.jpg'
+            tag: 'Tranh AI',
+            title: 'Bến Nhà Rồng & Nhịp sống TP.HCM tương lai — Tranh AI',
+            desc: 'Hình dung bằng tranh AI màu nước về sự nối tiếp giữa di tích Bến Nhà Rồng và diện mạo xanh, hiện đại của Thành phố mang tên Bác.',
+            imgSrc: 'assets/images/ai-tphcm-tuong-lai.jpg'
           },
           {
-            tag: 'Di sản kiến trúc',
+            tag: 'Tranh chủ đề • Học sinh',
+            title: 'Không gian nghệ thuật & Di sản Sài Gòn (mẫu trưng bày)',
+            desc: 'Khu vực giới thiệu tranh vẽ và ấn phẩm học sinh về Thành phố mang tên Bác; hiện tạm dùng ảnh Nhà hát Thành phố làm nền trưng bày tham chiếu.',
+            imgSrc: 'assets/images/nha-hat-tphcm.jpg'
+          },
+          {
+            tag: 'Mô hình học sinh & Di sản',
             title: 'Chợ Bến Thành – Dấu ấn hơn một thế kỷ của Sài Gòn',
-            desc: 'Tháp đồng hồ cửa Nam biểu tượng, nay kết nối trực tiếp với nhà ga trung tâm tuyến Metro số 1.',
+            desc: 'Ảnh thực tế tháp đồng hồ cửa Nam biểu tượng – công trình được học sinh lựa chọn dựng lại thành mô hình 3D tương tác ở Dải 4.',
             imgSrc: 'assets/images/ben-thanh.jpg'
           },
           {
-            tag: 'TP.HCM Hiện đại',
-            title: 'Landmark 81 & Đường chân trời sông Sài Gòn',
-            desc: 'Diện mạo đô thị trẻ trung, hội nhập và phát triển bền vững của Thành phố mang tên Bác.',
-            imgSrc: 'assets/images/landmark-81.jpg'
+            tag: 'Hình ảnh thực tế',
+            title: 'Tượng đài Chủ tịch Hồ Chí Minh trước Trụ sở UBND TP.HCM',
+            desc: 'Biểu tượng trang trọng tại trung tâm phố đi bộ Nguyễn Huệ, nơi gắn kết di sản lịch sử với nhịp sống đô thị hôm nay.',
+            imgSrc: 'assets/images/tuong-dai-bac-hcm.jpg'
           },
           {
             tag: 'Di tích lịch sử',
@@ -521,9 +656,9 @@ window.CHAM_DATA = {
             imgSrc: 'assets/images/dinh-doc-lap.jpg'
           },
           {
-            tag: 'Văn hóa đô thị',
-            title: 'Bưu điện Trung tâm & Nhà hát Thành phố',
-            desc: 'Cặp công trình di sản trăm năm tuổi giữa trung tâm Sài Gòn – điểm hẹn của du khách và học sinh.',
+            tag: 'Kiến trúc di sản',
+            title: 'Bưu điện Trung tâm Sài Gòn',
+            desc: 'Công trình kiến trúc trăm năm tuổi lưu giữ nhịp sống văn hóa và là điểm hẹn học tập ngoại khóa của học sinh TP.HCM.',
             imgSrc: 'assets/images/buu-dien-sai-gon.jpg'
           },
           {
@@ -531,8 +666,75 @@ window.CHAM_DATA = {
             title: 'Địa đạo Củ Chi – Bài học sống về lòng yêu nước',
             desc: 'Điểm đến về nguồn giúp học sinh THPT hiểu sâu sắc truyền thống kiên cường của nhân dân Thành phố.',
             imgSrc: 'assets/images/dia-dao-cu-chi.jpg'
+          },
+          {
+            tag: 'TP.HCM Hiện đại',
+            title: 'Landmark 81 & Đường chân trời sông Sài Gòn',
+            desc: 'Diện mạo đô thị trẻ trung, năng động và hội nhập bên bờ sông Sài Gòn.',
+            imgSrc: 'assets/images/landmark-81.jpg'
           }
-        ]
+        ],
+        urbanPoster: {
+          title: 'Poster: Bốn điểm nghẽn đô thị',
+          subtitle: 'Tuổi trẻ TP.HCM hành động theo lời Bác dạy',
+          items: [
+            {
+              title: 'Giao thông đô thị',
+              situation: 'Áp lực ùn tắc giờ cao điểm và ý thức tham gia giao thông chưa đồng đều tại các tuyến đường trung tâm.',
+              quote: '“Việc gì có lợi cho dân, ta phải hết sức làm.”',
+              action: 'Ưu tiên phương tiện công cộng, tuyến Metro số 1 và giữ văn hóa nhường nhịn khi đến trường.'
+            },
+            {
+              title: 'Ngập nước & khí hậu',
+              situation: 'Triều cường và mưa lớn cực đoan gây gián đoạn sinh hoạt tại nhiều khu dân cư ven sông, kênh rạch.',
+              quote: '“Vì lợi ích mười năm thì phải trồng cây.”',
+              action: 'Không xả rác xuống cống rãnh, tích cực tham gia hoạt động khơi thông dòng chảy và trồng cây xanh học đường.'
+            },
+            {
+              title: 'Môi trường xanh',
+              situation: 'Rác thải nhựa dùng một lần và khí thải đô thị ảnh hưởng trực tiếp đến chất lượng sống cộng đồng.',
+              quote: '“Giữ gìn vệ sinh thật tốt.”',
+              action: 'Phân loại rác tại nguồn, mang bình nước cá nhân và duy trì lớp học xanh – sạch – gọn.'
+            },
+            {
+              title: 'An toàn không gian số',
+              situation: 'Tin giả, lừa đảo trực tuyến và lời nói thiếu chuẩn mực gia tăng trên mạng xã hội của giới trẻ.',
+              quote: '“Khiêm tốn, thật thà, dũng cảm.”',
+              action: 'Kiểm chứng thông tin trước khi chia sẻ, tôn trọng người khác và bảo vệ dữ liệu cá nhân.'
+            }
+          ]
+        },
+        citizenInfographic: {
+          title: 'Infographic: Công dân số văn minh',
+          subtitle: '5 chuẩn mực ứng xử trực tuyến của học sinh THPT theo lời Bác dạy',
+          pillars: [
+            {
+              title: 'Trung thực',
+              rule: 'Nói đúng sự thật, tôn trọng nguồn trích dẫn và bản quyền sáng tác.',
+              action: 'Ghi rõ tác giả khi dùng tư liệu ảnh, văn bản hoặc sản phẩm AI.'
+            },
+            {
+              title: 'Tử tế & Tôn trọng',
+              rule: 'Giữ lời lẽ chừng mực, lắng nghe khác biệt và nói không với bạo lực mạng.',
+              action: 'Bình luận xây dựng, chia sẻ câu chuyện đẹp trong học đường.'
+            },
+            {
+              title: 'Tỉnh táo & Kiểm chứng',
+              rule: 'Không lan truyền tin đồn chưa được xác thực từ nguồn chính thống.',
+              action: 'Đối chiếu ít nhất hai nguồn tin uy tín trước khi đăng tải lại.'
+            },
+            {
+              title: 'An toàn & Kỷ luật',
+              rule: 'Bảo vệ thông tin cá nhân, tôn trọng quyền riêng tư của thầy cô và bạn bè.',
+              action: 'Thiết lập bảo mật hai lớp, không tự ý đăng ảnh người khác khi chưa xin phép.'
+            },
+            {
+              title: 'Sáng tạo có ích',
+              rule: 'Ứng dụng công nghệ để phục vụ học tập và lan tỏa giá trị văn hóa dân tộc.',
+              action: 'Tạo sản phẩm số lành mạnh như podcast, poster, mô hình 3D giới thiệu di sản.'
+            }
+          ]
+        }
       },
       {
         num: 'Dải 4',
@@ -547,40 +749,85 @@ window.CHAM_DATA = {
         num: 'Dải 5',
         id: 'th-d5',
         title: 'Video / MV múa / Podcast & Ca khúc AI',
-        subtitle: 'Âm nhạc, phóng sự phường xã và sáng tạo nghệ thuật đa phương tiện',
+        subtitle: '7 nhóm sản phẩm âm nhạc, phóng sự phường xã và sáng tạo đa phương tiện',
         type: 'media',
         items: [
           {
-            kind: 'MV Múa',
-            title: 'MV Múa: “Sài Gòn của tôi”',
-            desc: 'Tiết mục múa đương đại kết hợp áo dài truyền thống do học sinh THPT dàn dựng.',
+            category: 'Ca khúc',
+            kind: 'Video ca khúc',
+            title: 'Video hát ca khúc về Bác Hồ với Sài Gòn',
+            desc: 'Phần trình diễn những giai điệu quen thuộc viết về tình cảm gắn bó giữa Chủ tịch Hồ Chí Minh và nhân dân Sài Gòn – TP.HCM.',
+            duration: '04:48',
+            sourceLabel: 'YouTube @chamtphcm',
+            embedUrl: '',
+            imgSrc: 'assets/images/tuong-dai-bac-hcm.jpg',
+            transcript: 'Tiếng hát học sinh vang lên giữa không gian di sản, gợi nhớ tình cảm sâu nặng của Thành phố mang tên Bác dành cho Người.'
+          },
+          {
+            category: 'MV & Dân ca',
+            kind: 'MV múa',
+            title: 'MV múa “Sài Gòn của tôi”',
+            desc: 'Tiết mục múa đương đại kết hợp tà áo dài truyền thống do học sinh THPT dàn dựng và ghi hình tại các góc phố di sản.',
             duration: '05:18',
-            sourceLabel: 'Nhúng YouTube',
-            transcript: 'MV khắc họa nhịp sống năng động, nghĩa tình của Thành phố mang tên Bác.'
+            sourceLabel: 'YouTube @chamtphcm',
+            embedUrl: '',
+            imgSrc: 'assets/images/nha-hat-tphcm.jpg',
+            transcript: 'MV khắc họa nhịp sống năng động, nghĩa tình của Thành phố mang tên Bác qua ngôn ngữ hình thể.'
           },
           {
-            kind: 'Video Dân ca',
-            title: 'Video hát dân ca Bác Hồ (Phần 2 – Khúc tiếp nối)',
-            desc: 'Phần tiếp nối làn điệu dân ca ca ngợi tình cảm của nhân dân miền Nam đối với Bác Hồ.',
+            category: 'MV & Dân ca',
+            kind: 'Video dân ca',
+            title: 'Video hát dân ca Bác Hồ – cắt khúc sau',
+            desc: 'Phần tiếp nối làn điệu dân ca ca ngợi tình cảm thủy chung của nhân dân miền Nam hướng về Bác Hồ.',
             duration: '04:30',
-            sourceLabel: 'Nhúng YouTube',
-            transcript: '“Miền Nam nhớ mãi ơn Người…” – giai điệu sâu lắng vang lên giữa lòng thành phố trẻ.'
+            sourceLabel: 'YouTube @chamtphcm',
+            embedUrl: '',
+            imgSrc: 'assets/images/ben-nha-rong.jpg',
+            transcript: 'Phần kết lắng đọng của làn điệu dân ca, nối tiếp khúc dạo đầu ở phân khu Lời Bác sáng đời ta.'
           },
           {
+            category: 'Podcast',
             kind: 'Podcast Thành phố',
-            title: 'Podcast: Không gian văn hóa Hồ Chí Minh tại các phường TP.HCM',
-            desc: 'Hành trình ghé thăm các điểm sinh hoạt văn hóa cộng đồng tại Xóm Chiếu, Tân Bình, Bến Thành, Củ Chi.',
+            title: 'Podcast về Không gian văn hóa Hồ Chí Minh tại TP.HCM',
+            desc: 'Cuộc trò chuyện và ghi nhận thực tế về cách đưa tư tưởng, phong cách Hồ Chí Minh vào đời sống thường nhật tại Thành phố.',
             duration: '10:05',
-            sourceLabel: 'Nhúng Google Drive',
-            transcript: 'Ghi nhận những mô hình hay, cách làm sáng tạo đưa văn hóa Hồ Chí Minh đến gần hơn với người dân.'
+            sourceLabel: 'Spotify / Google Drive',
+            embedUrl: '',
+            imgSrc: 'assets/images/buu-dien-sai-gon.jpg',
+            transcript: 'Ghi nhận những mô hình gần gũi, dễ tiếp cận giúp di sản văn hóa Hồ Chí Minh hiện diện sinh động trong cộng đồng trẻ.'
           },
           {
-            kind: 'Ca khúc AI',
-            title: 'Bài hát do AI sáng tác: “Nhịp chạm Thành phố Bác”',
-            desc: 'Giai điệu trẻ trung do học sinh phối hợp công cụ AI sáng tác dành riêng cho dự án CHẠM.',
+            category: 'Phường & Mô hình',
+            kind: 'Video giới thiệu',
+            title: 'Các video giới thiệu về Không gian văn hóa HCM ở các phường',
+            desc: 'Loạt ghi hình ngắn về điểm sinh hoạt văn hóa, tủ sách và triển lãm cộng đồng tại các phường trên địa bàn TP.HCM.',
+            duration: '06:20',
+            sourceLabel: 'YouTube / Google Drive',
+            embedUrl: '',
+            imgSrc: 'assets/images/dinh-doc-lap.jpg',
+            transcript: 'Tổng hợp tư liệu giới thiệu Không gian văn hóa Hồ Chí Minh tại các địa bàn cơ sở như Xóm Chiếu, Tân Bình, Sài Gòn, Bến Thành và Củ Chi.'
+          },
+          {
+            category: 'Phường & Mô hình',
+            kind: 'Video mô hình',
+            title: 'Các video giới thiệu các mô hình học sinh thực hiện',
+            desc: 'Quá trình lên ý tưởng, dựng mô hình vật lý lẫn mô hình 3D và hoàn thiện sản phẩm của học sinh tham gia dự án CHẠM.',
+            duration: '05:40',
+            sourceLabel: 'YouTube @chamtphcm',
+            embedUrl: '',
+            imgSrc: 'assets/images/ben-thanh.jpg',
+            transcript: 'Hậu trường học sinh giới thiệu cấu trúc, vật liệu và ý nghĩa lịch sử của từng mô hình trưng bày.'
+          },
+          {
+            category: 'Âm nhạc AI',
+            kind: 'Video bài hát AI',
+            title: 'Các video bài hát do AI sáng tác',
+            desc: 'Các bản phối âm thanh do học sinh viết lời, tinh chỉnh chủ đề và thử nghiệm sáng tác cùng công cụ AI dành cho dự án CHẠM.',
             duration: '03:42',
-            sourceLabel: 'Nhúng Audio / YouTube',
-            transcript: 'Lời ca kết nối khát vọng tuổi trẻ THPT TP.HCM trong kỷ nguyên chuyển đổi số.'
+            sourceLabel: 'YouTube / Spotify',
+            embedUrl: '',
+            imgSrc: 'assets/images/landmark-81.jpg',
+            transcript: 'Lời ca trẻ trung kết nối tinh thần học tập lời Bác với khát vọng làm chủ công nghệ của học sinh THPT Thành phố.'
           }
         ]
       },
@@ -625,7 +872,7 @@ window.CHAM_DATA = {
   khongGianTruongEm: {
     title: 'Không gian trường em – THPT Nguyễn Chí Thanh',
     heroBg: 'assets/images/nha-hat-tphcm.jpg',
-    subtitle: 'Không gian văn hóa Hồ Chí Minh học đường & Câu lạc bộ Văn nghệ Xung kích (Số 1A Nguyễn Hiến Lê, Tân Bình, TP.HCM)',
+    subtitle: 'Không gian văn hóa Hồ Chí Minh học đường & Câu lạc bộ Văn nghệ Xung kích (Số 1A Nguyễn Hiến Lê, Phường Tân Bình, TP.HCM)',
     bands: [
       {
         num: 'Dải 1',
@@ -634,9 +881,9 @@ window.CHAM_DATA = {
         subtitle: 'Nơi khởi nguồn dự án CHẠM tại Trường THPT Nguyễn Chí Thanh',
         type: 'intro',
         content: {
-          lead: 'Tọa lạc tại số 1A Nguyễn Hiến Lê, quận Tân Bình, TP. Hồ Chí Minh, Trường THPT Nguyễn Chí Thanh tự hào xây dựng Không gian văn hóa Hồ Chí Minh học đường kết hợp giữa trưng bày truyền thống (sách quý, bảng tin, tư liệu lịch sử) và chuyển đổi số (mã QR, kho học liệu số). Cùng với đó, Câu lạc bộ Văn nghệ Xung kích và hệ thống các CLB học sinh là nhịp cầu đưa tư tưởng, đạo đức và phong cách của Bác lan tỏa đầy sức trẻ qua âm nhạc, sân khấu và nghệ thuật.',
+          lead: 'Tọa lạc tại số 1A Nguyễn Hiến Lê, Phường Tân Bình, TP. Hồ Chí Minh (trước 7/2025 thuộc Q. Tân Bình cũ), Trường THPT Nguyễn Chí Thanh tự hào xây dựng Không gian văn hóa Hồ Chí Minh học đường kết hợp giữa trưng bày truyền thống (sách quý, bảng tin, tư liệu lịch sử) và chuyển đổi số (mã QR, kho học liệu số). Cùng với đó, Câu lạc bộ Văn nghệ Xung kích và hệ thống các CLB học sinh là nhịp cầu đưa tư tưởng, đạo đức và phong cách của Bác lan tỏa đầy sức trẻ qua âm nhạc, sân khấu và nghệ thuật.',
           points: [
-            'Địa chỉ: Số 1A Nguyễn Hiến Lê, Phường 13 (Tân Bình), TP.HCM • Cổng thông tin: thptnguyenchithanh.hcm.edu.vn',
+            'Địa chỉ: Số 1A Nguyễn Hiến Lê, Phường Tân Bình, TP.HCM (trước 7/2025: P.13, P.14 và một phần P.15, Q. Tân Bình cũ) • Cổng thông tin: thptnguyenchithanh.hcm.edu.vn',
             'Lồng ghép học tập và làm theo lời Bác vào giờ sinh hoạt dưới cờ, Hội trại truyền thống, Lễ tri ân – trưởng thành và hoạt động CLB.'
           ]
         }
@@ -775,19 +1022,57 @@ window.CHAM_DATA = {
   },
 
   /* ========================================================================
-     G. PHÂN KHU ĐIỂM CHẠM THÀNH PHỐ BÁC (BẢN ĐỒ 5 PHƯỜNG/ĐỊA BÀN)
+     G. PHÂN KHU ĐIỂM CHẠM THÀNH PHỐ BÁC (BẢN ĐỒ VN & 5 PHƯỜNG/XÃ SAU 01/07/2025)
      ======================================================================== */
+  mapIntro: {
+    badge: 'Giới thiệu phân khu',
+    title: 'Điểm chạm Thành phố Bác',
+    subtitle: 'Bản đồ vector thực tế Việt Nam & TP. Hồ Chí Minh mở rộng sau ngày 01/07/2025',
+    lead: 'Từ Phường Xóm Chiếu bên bến cảng nơi khởi đầu hành trình năm 1911 đến vùng đất thép Củ Chi – An Nhơn Tây, mỗi điểm chạm mở ra một lát cắt ký ức, kiến trúc và sinh hoạt Không gian văn hóa Hồ Chí Minh trên bản đồ Thành phố Hồ Chí Minh mở rộng (mô hình chính quyền địa phương 2 cấp: cấp tỉnh và cấp xã, không còn cấp huyện/quận).',
+    points: [
+      'Chuyển đổi giữa 3 góc nhìn bản đồ thực tế: TP.HCM mở rộng, cận cảnh 5 điểm chạm và Việt Nam 34 tỉnh, thành.',
+      'Chọn từng ghim trên bản đồ hoặc đọc bảng đối chiếu địa giới mới để nắm rõ di tích tiêu biểu và mô hình 3D gắn kết.'
+    ],
+    mapMergerFacts: [
+      {
+        label: 'Căn cứ pháp lý',
+        value: 'NQ 202/2025/QH15 & 1685/NQ-UBTVQH15',
+        sub: 'Hiệu lực từ 01/07/2025 (2 cấp)'
+      },
+      {
+        label: 'Hợp nhất 3 địa phương',
+        value: 'TP.HCM + Bình Dương + BR-VT',
+        sub: '34 tỉnh, thành cả nước (28 tỉnh, 6 TP)'
+      },
+      {
+        label: 'Diện tích & Dân số',
+        value: '6.772,59 km² • 14.002.598 người',
+        sub: 'Giáp Tây Ninh, Đồng Nai, Đồng Tháp, Lâm Đồng'
+      },
+      {
+        label: 'Cấp xã trực thuộc',
+        value: '168 đơn vị hành chính',
+        sub: '113 phường • 54 xã • 01 Đặc khu Côn Đảo'
+      }
+    ]
+  },
+
   touchpoints: [
     {
       id: 'xom-chieu',
       name: 'Xóm Chiếu',
-      district: 'Quận 4 • Cảng Sài Gòn – Bến Nhà Rồng',
+      district: 'Phường Xóm Chiếu, TP.HCM • Bến Nhà Rồng',
+      mergerNote: 'Trước 7/2025: hợp nhất P.13, P.16, P.18 và một phần P.15, Q.4 cũ.',
+      landmark: 'Bến Nhà Rồng (số 1 Nguyễn Tất Thành)',
+      era: '1911',
+      highlight: 'Khởi nguồn hành trình 30 năm tìm đường cứu nước bên sông Sài Gòn',
       imgSrc: 'assets/images/ben-nha-rong.jpg',
+      svgCoords: { x: 553.3, y: 820.9 },
       coords: { x: 350, y: 318 },
       badge: 'Điểm chạm Khởi nguồn (1911)',
-      summary: 'Vùng đất ven sông Sài Gòn gắn liền với lịch sử cảng biển và dấu mốc ngày 5/6/1911, khi người thanh niên Nguyễn Tất Thành rời Bến Nhà Rồng ra đi tìm đường cứu nước.',
+      summary: 'Phường Xóm Chiếu ven sông Sài Gòn gắn liền với lịch sử cảng biển và dấu mốc ngày 5/6/1911, khi người thanh niên Nguyễn Tất Thành rời Bến Nhà Rồng (số 1 Nguyễn Tất Thành) ra đi tìm đường cứu nước.',
       knowledge: [
-        'Di tích tiêu biểu: Bảo tàng Hồ Chí Minh – Chi nhánh TP.HCM (Bến Nhà Rồng), khu vực cảng Xóm Chiếu lịch sử.',
+        'Di tích tiêu biểu: Bảo tàng Hồ Chí Minh – Chi nhánh TP.HCM (Bến Nhà Rồng, số 1 Nguyễn Tất Thành), khu vực cảng Xóm Chiếu lịch sử.',
         'Tri thức văn hóa: Nơi hội tụ đời sống lao động cần cù, nghĩa tình của cư dân ven sông Sài Gòn – Kênh Tẻ.',
         'Không gian văn hóa HCM tại phường: Tổ chức sinh hoạt chuyên đề, triển lãm ảnh “Theo dấu chân Người” cho học sinh.'
       ],
@@ -796,11 +1081,16 @@ window.CHAM_DATA = {
     {
       id: 'tan-binh',
       name: 'Tân Bình',
-      district: 'Quận Tân Bình • Trường THPT Nguyễn Chí Thanh',
+      district: 'Phường Tân Bình, TP.HCM • THPT Nguyễn Chí Thanh',
+      mergerNote: 'Trước 7/2025: hợp nhất P.13, P.14 và một phần P.15, Q. Tân Bình cũ.',
+      landmark: 'Trường THPT Nguyễn Chí Thanh (số 1A Nguyễn Hiến Lê)',
+      era: 'Hiện đại',
+      highlight: 'Nơi khởi xướng Không gian văn hóa số CHẠM trong học đường',
       imgSrc: 'assets/images/chan-dung-bac-1946.jpg',
+      svgCoords: { x: 549.6, y: 818.9 },
       coords: { x: 255, y: 215 },
       badge: 'Điểm chạm Sáng tạo Học đường',
-      summary: 'Nơi khởi xướng dự án website CHẠM từ thầy và trò Trường THPT Nguyễn Chí Thanh, kết nối truyền thống hiếu học với công nghệ số và không gian văn hóa Hồ Chí Minh.',
+      summary: 'Nơi khởi xướng dự án website CHẠM từ thầy và trò Trường THPT Nguyễn Chí Thanh (số 1A Nguyễn Hiến Lê, Phường Tân Bình), kết nối truyền thống hiếu học với công nghệ số và không gian văn hóa Hồ Chí Minh.',
       knowledge: [
         'Điểm nhấn giáo dục: Không gian văn hóa Hồ Chí Minh học đường với thư viện số, tranh vẽ và podcast học sinh.',
         'Tri thức địa phương: Cửa ngõ hàng không Tân Sơn Nhất năng động, gắn với truyền thống đấu tranh kiên cường của quân dân Tân Bình.',
@@ -811,14 +1101,19 @@ window.CHAM_DATA = {
     {
       id: 'sai-gon',
       name: 'Sài Gòn',
-      district: 'Trung tâm Thành phố • Phố đi bộ Nguyễn Huệ',
+      district: 'Phường Sài Gòn, TP.HCM • Phố đi bộ Nguyễn Huệ',
+      mergerNote: 'Trước 7/2025: hợp nhất P. Bến Nghé và một phần P. Đa Kao, P. Nguyễn Thái Bình, Q.1 cũ.',
+      landmark: 'Tượng đài Chủ tịch Hồ Chí Minh • UBND TP.HCM • Nhà hát TP • Bưu điện Trung tâm',
+      era: 'Đô thị di sản',
+      highlight: 'Trái tim hành chính – văn hóa giữa lòng Thành phố mang tên Bác',
       imgSrc: 'assets/images/tuong-dai-bac-hcm.jpg',
+      svgCoords: { x: 553.0, y: 820.4 },
       coords: { x: 335, y: 255 },
       badge: 'Điểm chạm Trái tim Đô thị',
-      summary: 'Khu vực trung tâm hành chính – văn hóa lâu đời với Tượng đài Chủ tịch Hồ Chí Minh trước trụ sở UBND Thành phố, Dinh Độc Lập, Nhà hát Thành phố và Bưu điện Trung tâm.',
+      summary: 'Phường Sài Gòn là trung tâm hành chính – văn hóa lâu đời với Tượng đài Chủ tịch Hồ Chí Minh (Phố đi bộ Nguyễn Huệ), UBND TP.HCM, Nhà hát Thành phố và Bưu điện Trung tâm Sài Gòn.',
       knowledge: [
-        'Biểu tượng: Tượng đài Chủ tịch Hồ Chí Minh trên phố đi bộ Nguyễn Huệ – điểm hẹn văn hóa của nhân dân và du khách.',
-        'Tri thức kiến trúc: Sự giao thoa giữa kiến trúc di sản hơn trăm năm tuổi và nhịp sống hiện đại bên bờ sông Sài Gòn.',
+        'Biểu tượng: Tượng đài Chủ tịch Hồ Chí Minh trên Phố đi bộ Nguyễn Huệ – điểm hẹn văn hóa của nhân dân và du khách.',
+        'Tri thức kiến trúc: Sự giao thoa giữa kiến trúc di sản hơn trăm năm tuổi (UBND TP.HCM, Nhà hát TP, Bưu điện Trung tâm) và nhịp sống hiện đại bên bờ sông Sài Gòn.',
         'Thông điệp trẻ: Giữ gìn cảnh quan xanh – sạch – đẹp, ứng xử văn minh nơi công cộng.'
       ],
       modelKey: 'nharong'
@@ -826,29 +1121,40 @@ window.CHAM_DATA = {
     {
       id: 'ben-thanh',
       name: 'Bến Thành',
-      district: 'Quận 1 • Biểu tượng giao thương & Metro số 1',
+      district: 'Phường Bến Thành, TP.HCM • Chợ Bến Thành & Dinh Độc Lập',
+      mergerNote: 'Trước 7/2025: hợp nhất P. Bến Thành cũ, P. Phạm Ngũ Lão, một phần P. Cầu Ông Lãnh và P. Nguyễn Thái Bình, Q.1 cũ.',
+      landmark: 'Chợ Bến Thành • Ga Metro Bến Thành • Dinh Độc Lập (135 Nam Kỳ Khởi Nghĩa)',
+      era: '1914 – nay',
+      highlight: 'Giao điểm giữa tháp đồng hồ trăm năm, Dinh Độc Lập và tuyến Metro số 1',
       imgSrc: 'assets/images/ben-thanh.jpg',
+      svgCoords: { x: 552.8, y: 820.6 },
       coords: { x: 300, y: 272 },
       badge: 'Điểm chạm Di sản & Kết nối',
-      summary: 'Chợ Bến Thành với tháp đồng hồ cửa Nam mang tính biểu tượng suốt hơn một thế kỷ, nay kết nối trực tiếp với nhà ga trung tâm tuyến Metro số 1 hiện đại.',
+      summary: 'Phường Bến Thành hội tụ Chợ Bến Thành với tháp đồng hồ cửa Nam hơn một thế kỷ, Ga ngầm Metro Bến Thành và Di tích quốc gia đặc biệt Dinh Độc Lập (số 135 Nam Kỳ Khởi Nghĩa).',
       knowledge: [
-        'Di sản văn hóa: Tháp đồng hồ Chợ Bến Thành – chứng nhân lịch sử qua bao thăng trầm của Sài Gòn – TP.HCM.',
-        'Bước chuyển mình: Ga ngầm Bến Thành mở ra kỷ nguyên giao thông xanh, văn minh cho đô thị hiện đại.',
-        'Mô hình học sinh: Được học sinh tái hiện thành mô hình 3D tương tác ngay trên website CHẠM.'
+        'Di sản lịch sử – văn hóa: Chợ Bến Thành và Dinh Độc Lập (số 135 Nam Kỳ Khởi Nghĩa) – chứng nhân qua bao thăng trầm của Sài Gòn – TP.HCM.',
+        'Bước chuyển mình: Ga ngầm Metro Bến Thành mở ra kỷ nguyên giao thông xanh, văn minh cho đô thị hiện đại.',
+        'Mô hình học sinh: Tháp đồng hồ Chợ Bến Thành được tái hiện thành mô hình 3D tương tác ngay trên website CHẠM.'
       ],
       modelKey: 'benthanh'
     },
     {
       id: 'cu-chi',
       name: 'Củ Chi',
-      district: 'Huyện Củ Chi • Đất thép thành đồng',
+      district: 'Xã Củ Chi & Xã An Nhơn Tây (vùng Củ Chi), TP.HCM',
+      mergerNote: 'Xã Củ Chi (trước 7/2025: xã Tân Phú Trung, Tân Thông Hội, Phước Vĩnh An); Địa đạo Củ Chi & Đền Bến Dược nay thuộc Xã An Nhơn Tây (trước 7/2025: An Nhơn Tây, Phú Mỹ Hưng, An Phú).',
+      landmark: 'Địa đạo Củ Chi & Đền Tưởng niệm Liệt sĩ Bến Dược (Xã An Nhơn Tây)',
+      era: 'Kháng chiến',
+      highlight: 'Dấu ấn ý chí kiên cường và hành trình về nguồn tri ân lịch sử',
       imgSrc: 'assets/images/den-ben-duoc.jpg',
+      svgCoords: { x: 540.1, y: 808.9 },
+      tunnelCoords: { x: 538.0, y: 798.9 },
       coords: { x: 145, y: 110 },
       badge: 'Điểm chạm Anh hùng',
-      summary: 'Vùng đất anh hùng với hệ thống Địa đạo Củ Chi kỳ vĩ và Đền Tưởng niệm Liệt sĩ Bến Dược – nơi khắc ghi ý chí quật cường và lòng yêu nước bất khuất.',
+      summary: 'Vùng đất thép anh hùng gồm Xã Củ Chi và Xã An Nhơn Tây (TP.HCM) – nơi tọa lạc hệ thống Địa đạo Củ Chi kỳ vĩ và Đền Tưởng niệm Liệt sĩ Bến Dược khắc ghi ý chí quật cường.',
       knowledge: [
-        'Di tích quốc gia đặc biệt: Địa đạo Củ Chi – minh chứng cho trí tuệ và sức sáng tạo phi thường trong kháng chiến.',
-        'Đền Bến Dược: Công trình văn hóa tâm linh tri ân các anh hùng liệt sĩ và Chủ tịch Hồ Chí Minh.',
+        'Di tích quốc gia đặc biệt: Địa đạo Củ Chi (Xã An Nhơn Tây, TP.HCM) – minh chứng cho trí tuệ và sức sáng tạo phi thường trong kháng chiến.',
+        'Đền Bến Dược: Công trình văn hóa tâm linh tri ân các anh hùng liệt sĩ và Chủ tịch Hồ Chí Minh tại Xã An Nhơn Tây.',
         'Giáo dục truyền thống: Hành trình về nguồn giúp học sinh THPT trân trọng giá trị hòa bình hôm nay.'
       ],
       modelKey: 'langbac'
