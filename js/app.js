@@ -952,10 +952,12 @@
       }
       if (fingerCue) fingerCue.style.opacity = '';
       if (welcomeAura) {
+        welcomeAura.style.top = '';
         welcomeAura.style.opacity = '';
         welcomeAura.style.transform = '';
       }
       if (welcomeRings) {
+        welcomeRings.style.top = '';
         welcomeRings.style.opacity = '';
         welcomeRings.style.transform = '';
       }
@@ -985,6 +987,9 @@
 
     let isShortFallback = false;
     let rafId = null;
+    let greetingShown = false;
+    let greetingTimer = null;
+    let greetingCaretTimer = null;
     let targetP = 0;
     let smoothP = 0;
     let lastWinW = window.innerWidth;
@@ -995,9 +1000,53 @@
       targetScale: 0.82
     };
 
+    function clearGreetingTimers() {
+      if (greetingTimer !== null) {
+        clearTimeout(greetingTimer);
+        greetingTimer = null;
+      }
+      if (greetingCaretTimer !== null) {
+        clearTimeout(greetingCaretTimer);
+        greetingCaretTimer = null;
+      }
+    }
+
+    function startGreetingTypewriter() {
+      clearGreetingTimers();
+      greetingShown = true;
+      if (!typedEl) return;
+      let idx = 0;
+      typedEl.textContent = '';
+      if (caret) caret.classList.remove('is-done');
+      const typeNext = () => {
+        greetingTimer = null;
+        if (!stage.isConnected || !greetingShown) return;
+        idx++;
+        typedEl.textContent = phrase.slice(0, idx);
+        if (idx < phrase.length) {
+          greetingTimer = setTimeout(typeNext, 16);
+        } else if (caret) {
+          greetingCaretTimer = setTimeout(() => {
+            greetingCaretTimer = null;
+            if (caret) caret.classList.add('is-done');
+          }, 250);
+        }
+      };
+      typeNext();
+    }
+
+    function resetGreetingTypewriter() {
+      clearGreetingTimers();
+      greetingShown = false;
+      if (typedEl) typedEl.textContent = '';
+      if (caret) caret.classList.add('is-done');
+    }
+
     function measure() {
       if (!stage.isConnected || !heroLogoBtn) return;
       isShortFallback = window.innerHeight < 580;
+      clearGreetingTimers();
+      greetingShown = false;
       resetBtnInline();
       resetCopyInline();
       stage.classList.toggle('is-short-fallback', isShortFallback);
@@ -1014,22 +1063,28 @@
       const stickyRect = sticky.getBoundingClientRect();
       const targetCenterX = stickyRect.left + stickyRect.width / 2;
       const targetCenterY = isMobileLayout
-        ? stickyRect.top + Math.min(stickyRect.height * 0.31, 215)
+        ? stickyRect.top + Math.min(stickyRect.height * 0.29, 205)
         : stickyRect.top + Math.min(stickyRect.height * 0.34, 280);
       const targetScale = isMobileLayout
-        ? Math.min(1.04, Math.max(0.84, 195 / Math.max(140, btnRect.width)))
+        ? Math.min(1.0, Math.max(0.84, 178 / Math.max(130, btnRect.width)))
         : Math.min(0.76, Math.max(0.56, 272 / Math.max(220, btnRect.width)));
 
       metrics.moveX = targetCenterX - (btnRect.left + btnRect.width / 2);
       metrics.moveY = targetCenterY - (btnRect.top + btnRect.height / 2);
       metrics.targetScale = targetScale;
 
+      const logoCenterRelY = Math.round(targetCenterY - stickyRect.top);
+      if (welcomeRings) welcomeRings.style.top = `${logoCenterRelY}px`;
+      if (welcomeAura) welcomeAura.style.top = `${logoCenterRelY}px`;
+
       if (welcomeCopy) {
         const scaledHalfH = (btnRect.height * targetScale) / 2;
         const logoBottomRel = targetCenterY - stickyRect.top + scaledHalfH;
+        const ringRadius = isMobileLayout ? Math.min(stickyRect.width * 0.31, 118) : 0;
+        const visualBottomRel = Math.max(logoBottomRel, (targetCenterY - stickyRect.top) + ringRadius);
         const copyEstH = welcomeCopy.offsetHeight || 190;
-        const desiredTop = logoBottomRel + (isMobileLayout ? 14 : 12);
-        const maxTop = Math.max(logoBottomRel + 8, stickyRect.height - copyEstH - 12);
+        const desiredTop = visualBottomRel + (isMobileLayout ? 20 : 16);
+        const maxTop = Math.max(visualBottomRel + 12, stickyRect.height - copyEstH - 16);
         welcomeCopy.style.top = `${Math.round(Math.min(desiredTop, maxTop))}px`;
       }
     }
@@ -1047,20 +1102,34 @@
 
     function renderSticky(p) {
       if (isShortFallback) return;
-      const copyFade = 1 - easeInOutSine(clamp01(p / 0.24));
+      const isMobileLayout = window.innerWidth < 960;
+      const fadeSpan = isMobileLayout ? 0.18 : 0.24;
+      const copyFade = 1 - easeInOutSine(clamp01(p / fadeSpan));
       const glide = easeInOutSine(clamp01(p / 0.34));
-      const copyTransform = copyFade >= 0.999 ? '' : `translate3d(0, ${(-22 * (1 - copyFade)).toFixed(1)}px, 0)`;
       const copyPointer = copyFade < 0.2 ? 'none' : '';
+      const upShift = isMobileLayout ? -16 * (1 - copyFade) : -20 * (1 - copyFade);
+      const downShift = isMobileLayout ? 16 * (1 - copyFade) : -20 * (1 - copyFade);
 
-      // Fade individual children so mobile <=959px display:contents wrapper still fades cleanly
+      // Directional curtain fade: top nodes move up, bottom nodes part down on mobile
       copyNodes.forEach((node) => {
-        node.style.opacity = copyFade >= 0.999 ? '' : copyFade.toFixed(3);
-        node.style.transform = copyTransform;
+        if (copyFade >= 0.999) {
+          node.style.opacity = '';
+          node.style.transform = '';
+          node.style.pointerEvents = '';
+          return;
+        }
+        const isBottomNode =
+          isMobileLayout &&
+          (node.classList.contains('opening-poem') || node.classList.contains('opening-actions'));
+        const dy = isBottomNode ? downShift : upShift;
+        node.style.opacity = copyFade.toFixed(3);
+        node.style.transform = `translate3d(0, ${dy.toFixed(1)}px, 0)`;
         node.style.pointerEvents = copyPointer;
       });
       if (storyBtn) {
         storyBtn.style.opacity = copyFade >= 0.999 ? '' : copyFade.toFixed(3);
-        storyBtn.style.transform = copyTransform;
+        storyBtn.style.transform =
+          copyFade >= 0.999 ? '' : `translate3d(0, ${downShift.toFixed(1)}px, 0)`;
         storyBtn.style.pointerEvents = copyPointer;
       }
       if (fingerCue) {
@@ -1105,13 +1174,16 @@
         welcomeCopy.style.pointerEvents = welcomeVis > 0.25 ? 'auto' : 'none';
       }
 
-      const typeP = clamp01((p - 0.24) / 0.38);
-      if (typedEl) typedEl.textContent = phrase.slice(0, Math.round(typeP * phrase.length));
-      if (caret) caret.classList.toggle('is-done', typeP <= 0 || typeP >= 1);
+      // Smooth time-based triggered auto-typewriter (never freezes mid-word)
+      if (p >= 0.2 && !greetingShown) {
+        startGreetingTypewriter();
+      } else if (p < 0.1 && greetingShown) {
+        resetGreetingTypewriter();
+      }
 
-      if (sub) sub.style.opacity = easeOutCubic(clamp01((p - 0.5) / 0.16)).toFixed(3);
+      if (sub) sub.style.opacity = easeOutCubic(clamp01((p - 0.24) / 0.12)).toFixed(3);
       if (cue) {
-        const cueOp = easeOutCubic(clamp01((p - 0.58) / 0.12));
+        const cueOp = easeOutCubic(clamp01((p - 0.28) / 0.12));
         cue.style.opacity = cueOp.toFixed(3);
         cue.style.pointerEvents = cueOp > 0.25 && handoffOpacity > 0.25 ? 'auto' : 'none';
       }
@@ -1134,8 +1206,11 @@
       rafId = null;
       if (!stage.isConnected || isShortFallback) return;
       readTargets();
+      const isMobileLayout = window.innerWidth < 960;
       const dP = targetP - smoothP;
-      const lerpP = Math.abs(dP) > 0.35 ? 0.24 : 0.12;
+      const lerpP = isMobileLayout
+        ? (Math.abs(dP) > 0.35 ? 0.3 : 0.22)
+        : (Math.abs(dP) > 0.35 ? 0.26 : 0.14);
 
       if (Math.abs(dP) < 0.0005) {
         smoothP = targetP;
@@ -1192,6 +1267,7 @@
         cancelAnimationFrame(rafId);
         rafId = null;
       }
+      resetGreetingTypewriter();
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('load', snapAndRender);

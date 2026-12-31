@@ -1295,6 +1295,15 @@ body.night-mode .opening-scroll-stage {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  transition: opacity 0.45s var(--ease);
+}
+
+.opening-scroll-stage.is-centered .hero-bg-loop {
+  opacity: 0.34;
+}
+
+body.night-mode .opening-scroll-stage.is-centered .hero-bg-loop {
+  opacity: 0.26;
 }
 
 .hero-bg-slide {
@@ -1475,6 +1484,10 @@ body.night-mode .welcome-ring-inner {
   font-weight: 600;
   line-height: 1.2;
   color: var(--ink-primary);
+}
+
+.welcome-greeting .tw-live {
+  text-align: center;
 }
 
 .welcome-sub {
@@ -4585,13 +4598,49 @@ body.night-mode .editorial-table tbody tr:hover {
   }
 
   .opening-welcome-rings {
-    width: min(82vw, 340px);
-    top: 34%;
+    width: min(62vw, 236px);
+    top: 29%;
   }
 
   .opening-welcome-aura {
-    width: min(92vw, 420px);
-    top: 34%;
+    width: min(76vw, 310px);
+    top: 29%;
+  }
+
+  .opening-welcome-copy {
+    width: min(90vw, 400px);
+    gap: 8px;
+  }
+
+  .welcome-kicker {
+    font-size: 0.68rem;
+    letter-spacing: 0.07em;
+    line-height: 1.4;
+    max-width: 28ch;
+    text-wrap: balance;
+  }
+
+  .welcome-greeting {
+    font-size: clamp(1.48rem, 5.8vw, 2.05rem);
+    line-height: 1.24;
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+
+  .welcome-sub {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    max-width: 34ch;
+    color: var(--ink-primary);
+    opacity: 0.84;
+    text-wrap: balance;
+  }
+
+  .welcome-scroll-cue {
+    margin-top: 8px;
+    font-size: 0.82rem;
+    padding: 7px 16px;
+    min-height: 40px;
   }
 
   .opening-grid {
