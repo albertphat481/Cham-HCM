@@ -1,13 +1,30 @@
 /* ==========================================================================
    CHẠM - Interactive 3D WebGL Models (Three.js)
-   Models: Bến Nhà Rồng (nharong), Lăng Bác (langbac), Chợ Bến Thành (benthanh)
+   Models: Bến Nhà Rồng, Nhà thờ Đức Bà, UBND Thành phố, Đền Bến Dược,
+           Dinh Độc Lập, Lăng Bác, Chợ Bến Thành
    ========================================================================== */
 
 window.CHAM_3D = (function () {
   const MODEL_META = {
     nharong: {
-      name: 'Bến Nhà Rồng (1863)',
-      desc: 'Kiến trúc giao thoa Á – Âu soi bóng bên sông Sài Gòn, nổi bật với hàng hiên vòm, mái ngói đỏ hai tầng và cặp rồng vàng chầu nguyệt trên nóc.'
+      name: 'Bến Nhà Rồng',
+      desc: 'Công trình giao thoa Á – Âu (1863) soi bóng bên sông Sài Gòn, nổi bật với hàng hiên vòm, mái ngói đỏ hai tầng và cặp rồng vàng chầu nguyệt trên nóc.'
+    },
+    nhathoducba: {
+      name: 'Nhà thờ Đức Bà',
+      desc: 'Vương cung thánh đường xây bằng gạch đỏ Marseille từ cuối thế kỷ XIX, nổi bật với hai tháp chuông mái chóp cao vút và ô cửa hoa hồng đối xứng.'
+    },
+    ubnd: {
+      name: 'UBND Thành phố',
+      desc: 'Trụ sở Ủy ban nhân dân Thành phố (1898–1909) mang kiến trúc Beaux-Arts đối xứng, tường vàng kem, mái ngói đỏ và tháp đồng hồ trung tâm uy nghi.'
+    },
+    denbenduoc: {
+      name: 'Đền Bến Dược',
+      desc: 'Đền Tưởng niệm Liệt sĩ Bến Dược tại vùng đất thép Củ Chi, trang nghiêm với tháp tưởng niệm 9 tầng vươn cao bên gian chánh điện mái ngói cong truyền thống.'
+    },
+    dinhdoclap: {
+      name: 'Dinh Độc Lập',
+      desc: 'Biểu tượng lịch sử giữa lòng Thành phố Bác với kiến trúc hiện đại, hệ lam chắn nắng hình đốt trúc trắng ngà và hồ phun nước đối xứng phía trước.'
     },
     langbac: {
       name: 'Lăng Chủ tịch Hồ Chí Minh',
@@ -559,6 +576,726 @@ window.CHAM_3D = (function () {
     return group;
   }
 
+  /* ------------------------------------------------------------------------
+     Nhà thờ Đức Bà — Marseille red-brick basilica, twin bell towers with
+     tall dark spires & bronze crosses, rose window, arched portals & square
+     ------------------------------------------------------------------------ */
+  function createNhaThoDucBa(THREE) {
+    const group = new THREE.Group();
+
+    const matPlaza = new THREE.MeshStandardMaterial({ color: 0xc8baa4, roughness: 0.86 });
+    const matLawn = new THREE.MeshStandardMaterial({ color: 0x4d6b46, roughness: 0.92 });
+    const matBrick = new THREE.MeshStandardMaterial({ color: 0xa1442c, roughness: 0.72 });
+    const matBrickDark = new THREE.MeshStandardMaterial({ color: 0x7d321f, roughness: 0.76 });
+    const matStone = new THREE.MeshStandardMaterial({ color: 0xe6d6bc, roughness: 0.62 });
+    const matSpire = new THREE.MeshStandardMaterial({ color: 0x3b3835, roughness: 0.48, metalness: 0.35 });
+    const matRoof = new THREE.MeshStandardMaterial({ color: 0x5d392d, roughness: 0.68 });
+    const matGlass = new THREE.MeshStandardMaterial({ color: 0x2b2421, roughness: 0.35, metalness: 0.25 });
+    const matGold = new THREE.MeshStandardMaterial({ color: 0xd9b25f, roughness: 0.28, metalness: 0.72 });
+    const matMarble = new THREE.MeshStandardMaterial({ color: 0xefe9de, roughness: 0.5 });
+
+    // Stone square plaza
+    const plaza = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.24, 9.2), matPlaza);
+    plaza.position.y = -0.58;
+    group.add(plaza);
+
+    // Side park strips + rounded heritage trees
+    [-4.3, 4.3].forEach((x) => {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, 7.6), matLawn);
+      strip.position.set(x, -0.42, -0.1);
+      group.add(strip);
+
+      [-2.1, 1.3].forEach((tz) => {
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.75, 8), matRoof);
+        trunk.position.set(x, -0.02, tz);
+        group.add(trunk);
+
+        const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(0.46, 0), matLawn);
+        crown.scale.set(1, 1.05, 1);
+        crown.position.set(x, 0.58, tz);
+        group.add(crown);
+      });
+    });
+
+    // Main nave body behind twin towers
+    const nave = new THREE.Mesh(new THREE.BoxGeometry(3.25, 2.25, 4.45), matBrick);
+    nave.position.set(0, 0.68, -1.15);
+    group.add(nave);
+
+    // Low side aisles
+    [-2.05, 2.05].forEach((x) => {
+      const aisle = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.35, 4.15), matBrickDark);
+      aisle.position.set(x, 0.23, -1.1);
+      group.add(aisle);
+
+      const aisleRoof = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.16, 4.25), matRoof);
+      aisleRoof.position.set(x, 0.96, -1.1);
+      aisleRoof.rotation.z = x < 0 ? 0.28 : -0.28;
+      group.add(aisleRoof);
+
+      // Buttresses & side stained-glass windows
+      [-2.4, -1.4, -0.4, 0.45].forEach((wz) => {
+        const buttress = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.45, 0.22), matStone);
+        buttress.position.set(x + (x < 0 ? -0.42 : 0.42), 0.26, wz);
+        group.add(buttress);
+
+        const win = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.34), matGlass);
+        win.position.set(x + (x < 0 ? -0.48 : 0.48), 0.32, wz + 0.48);
+        group.add(win);
+      });
+    });
+
+    // Nave pitched roof (prism approximated with 4-sided cone)
+    const naveRoof = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 2.38, 1.18, 4), matRoof);
+    naveRoof.rotation.y = Math.PI / 4;
+    naveRoof.scale.set(0.98, 1, 1.38);
+    naveRoof.position.set(0, 2.36, -1.15);
+    group.add(naveRoof);
+
+    // Semi-circular apse at the back
+    const apse = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.22, 1.95, 16), matBrickDark);
+    apse.position.set(0, 0.52, -3.35);
+    group.add(apse);
+
+    const apseCap = new THREE.Mesh(new THREE.ConeGeometry(1.26, 0.85, 16), matRoof);
+    apseCap.position.set(0, 1.9, -3.35);
+    group.add(apseCap);
+
+    // Front central gable facade connecting twin towers
+    const facadeCenter = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.55, 0.95), matBrick);
+    facadeCenter.position.set(0, 0.82, 1.12);
+    group.add(facadeCenter);
+
+    const pediment = new THREE.Mesh(new THREE.ConeGeometry(1.38, 0.95, 4), matBrickDark);
+    pediment.rotation.y = Math.PI / 4;
+    pediment.scale.set(1.08, 1, 0.52);
+    pediment.position.set(0, 2.52, 1.12);
+    group.add(pediment);
+
+    // Main arched entrance portal & steps
+    const stepBase = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.2, 1.05), matStone);
+    stepBase.position.set(0, -0.36, 1.72);
+    group.add(stepBase);
+
+    [-1.45, 0, 1.45].forEach((px, idx) => {
+      const h = idx === 1 ? 1.05 : 0.78;
+      const w = idx === 1 ? 0.68 : 0.46;
+      const archFrame = new THREE.Mesh(new THREE.BoxGeometry(w + 0.16, h + 0.14, 0.14), matStone);
+      archFrame.position.set(px, 0.08 + (idx === 1 ? 0.08 : 0), 1.62);
+      group.add(archFrame);
+
+      const door = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.16), matGlass);
+      door.position.set(px, 0.04 + (idx === 1 ? 0.08 : 0), 1.63);
+      group.add(door);
+    });
+
+    // Rose window & clock dial above main portal
+    const roseRim = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.055, 10, 24), matStone);
+    roseRim.position.set(0, 1.56, 1.62);
+    group.add(roseRim);
+
+    const roseGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.06, 20), matGlass);
+    roseGlass.rotation.x = Math.PI / 2;
+    roseGlass.position.set(0, 1.56, 1.6);
+    group.add(roseGlass);
+
+    for (let i = 0; i < 4; i++) {
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.76, 0.07), matGold);
+      spoke.position.set(0, 1.56, 1.63);
+      spoke.rotation.z = (i * Math.PI) / 4;
+      group.add(spoke);
+    }
+
+    const clockDial = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.07, 18), matMarble);
+    clockDial.rotation.x = Math.PI / 2;
+    clockDial.position.set(0, 2.38, 1.6);
+    group.add(clockDial);
+
+    const clockRim = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.035, 8, 18), matGold);
+    clockRim.position.set(0, 2.38, 1.62);
+    group.add(clockRim);
+
+    // Iconic Twin Bell Towers
+    [-1.48, 1.48].forEach((tx) => {
+      const lower = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.95, 1.12), matBrick);
+      lower.position.set(tx, 0.52, 1.12);
+      group.add(lower);
+
+      const band1 = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.12, 1.26), matStone);
+      band1.position.set(tx, 1.5, 1.12);
+      group.add(band1);
+
+      const mid = new THREE.Mesh(new THREE.BoxGeometry(1.02, 1.32, 1.02), matBrick);
+      mid.position.set(tx, 2.22, 1.12);
+      group.add(mid);
+
+      // Louvered bell openings on 4 sides
+      const louverFB = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.76, 1.06), matGlass);
+      louverFB.position.set(tx, 2.24, 1.12);
+      group.add(louverFB);
+
+      const louverLR = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.76, 0.38), matGlass);
+      louverLR.position.set(tx, 2.24, 1.12);
+      group.add(louverLR);
+
+      const band2 = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.13, 1.18), matStone);
+      band2.position.set(tx, 2.9, 1.12);
+      group.add(band2);
+
+      // Tall pyramidal spire
+      const spire = new THREE.Mesh(new THREE.ConeGeometry(0.68, 1.72, 4), matSpire);
+      spire.rotation.y = Math.PI / 4;
+      spire.position.set(tx, 3.82, 1.12);
+      group.add(spire);
+
+      // Bronze cross at each spire tip
+      const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.42, 0.045), matGold);
+      crossV.position.set(tx, 4.78, 1.12);
+      group.add(crossV);
+
+      const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.045, 0.045), matGold);
+      crossH.position.set(tx, 4.84, 1.12);
+      group.add(crossH);
+    });
+
+    // Front statue pedestal (Đức Mẹ Hòa Bình)
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.3, 0.56, 8), matStone);
+    plinth.position.set(0, -0.18, 3.25);
+    group.add(plinth);
+
+    const figure = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.12, 0.52, 10), matMarble);
+    figure.position.set(0, 0.34, 3.25);
+    group.add(figure);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), matMarble);
+    head.position.set(0, 0.65, 3.25);
+    group.add(head);
+
+    return group;
+  }
+
+  /* ------------------------------------------------------------------------
+     UBND Thành phố — Symmetric cream-yellow Beaux-Arts palace, arched
+     arcade, terracotta hipped roofs, central clocktower & flagpole
+     ------------------------------------------------------------------------ */
+  function createUBND(THREE) {
+    const group = new THREE.Group();
+
+    const matPlaza = new THREE.MeshStandardMaterial({ color: 0xcbc0ae, roughness: 0.85 });
+    const matLawn = new THREE.MeshStandardMaterial({ color: 0x4f6d48, roughness: 0.92 });
+    const matHedge = new THREE.MeshStandardMaterial({ color: 0x3a5436, roughness: 0.9 });
+    const matWall = new THREE.MeshStandardMaterial({ color: 0xf4e3b5, roughness: 0.68 });
+    const matCream = new THREE.MeshStandardMaterial({ color: 0xfff3d4, roughness: 0.6 });
+    const matPlinth = new THREE.MeshStandardMaterial({ color: 0xb7a790, roughness: 0.8 });
+    const matRoof = new THREE.MeshStandardMaterial({ color: 0x973326, roughness: 0.62 });
+    const matSlate = new THREE.MeshStandardMaterial({ color: 0x494542, roughness: 0.48, metalness: 0.32 });
+    const matWindow = new THREE.MeshStandardMaterial({ color: 0x3a2c22, roughness: 0.42 });
+    const matGold = new THREE.MeshStandardMaterial({ color: 0xd9b25f, roughness: 0.28, metalness: 0.72 });
+    const matFlag = new THREE.MeshStandardMaterial({ color: 0x9e1f1a, roughness: 0.65, side: THREE.DoubleSide });
+
+    // Forecourt plaza
+    const plaza = new THREE.Mesh(new THREE.BoxGeometry(11.8, 0.24, 8.2), matPlaza);
+    plaza.position.y = -0.58;
+    group.add(plaza);
+
+    // Front symmetric garden beds
+    [-3.15, 3.15].forEach((gx) => {
+      const curb = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.08, 1.5), matCream);
+      curb.position.set(gx, -0.44, 2.55);
+      group.add(curb);
+
+      const bed = new THREE.Mesh(new THREE.BoxGeometry(2.96, 0.11, 1.28), matLawn);
+      bed.position.set(gx, -0.4, 2.55);
+      group.add(bed);
+
+      const hedge = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.22, 0.36), matHedge);
+      hedge.position.set(gx, -0.26, 2.55);
+      group.add(hedge);
+    });
+
+    // Main horizontal stone base plinth
+    const basePlinth = new THREE.Mesh(new THREE.BoxGeometry(9.2, 0.36, 3.1), matPlinth);
+    basePlinth.position.set(0, -0.28, -0.45);
+    group.add(basePlinth);
+
+    // Left & right symmetric palace wings
+    [-2.75, 2.75].forEach((wx) => {
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(3.35, 1.72, 2.45), matWall);
+      wing.position.set(wx, 0.76, -0.45);
+      group.add(wing);
+
+      const midBand = new THREE.Mesh(new THREE.BoxGeometry(3.48, 0.1, 2.58), matCream);
+      midBand.position.set(wx, 0.78, -0.45);
+      group.add(midBand);
+
+      const cornice = new THREE.Mesh(new THREE.BoxGeometry(3.52, 0.14, 2.62), matCream);
+      cornice.position.set(wx, 1.62, -0.45);
+      group.add(cornice);
+
+      // Wing windows (ground & upper)
+      [-1.08, -0.36, 0.36, 1.08].forEach((ox) => {
+        const wLow = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.56, 0.08), matWindow);
+        wLow.position.set(wx + ox, 0.32, 0.78);
+        group.add(wLow);
+
+        const wUp = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.54, 0.08), matWindow);
+        wUp.position.set(wx + ox, 1.22, 0.78);
+        group.add(wUp);
+
+        const pilaster = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.66, 0.1), matCream);
+        pilaster.position.set(wx + ox + 0.34, 0.76, 0.8);
+        group.add(pilaster);
+      });
+
+      // Terracotta hipped wing roof
+      const wingRoof = new THREE.Mesh(new THREE.ConeGeometry(2.15, 0.72, 4), matRoof);
+      wingRoof.rotation.y = Math.PI / 4;
+      wingRoof.scale.set(1.26, 1, 0.92);
+      wingRoof.position.set(wx, 2.02, -0.45);
+      group.add(wingRoof);
+    });
+
+    // Raised corner end pavilions
+    [-4.3, 4.3].forEach((cx) => {
+      const pav = new THREE.Mesh(new THREE.BoxGeometry(1.18, 2.02, 2.68), matWall);
+      pav.position.set(cx, 0.9, -0.45);
+      group.add(pav);
+
+      const pavTrim = new THREE.Mesh(new THREE.BoxGeometry(1.32, 0.13, 2.82), matCream);
+      pavTrim.position.set(cx, 1.92, -0.45);
+      group.add(pavTrim);
+
+      const pavRoof = new THREE.Mesh(new THREE.ConeGeometry(1.06, 0.78, 4), matRoof);
+      pavRoof.rotation.y = Math.PI / 4;
+      pavRoof.scale.set(0.95, 1, 1.5);
+      pavRoof.position.set(cx, 2.34, -0.45);
+      group.add(pavRoof);
+    });
+
+    // Grand central pavilion
+    const center = new THREE.Mesh(new THREE.BoxGeometry(2.65, 2.18, 2.86), matWall);
+    center.position.set(0, 0.98, -0.35);
+    group.add(center);
+
+    const centerMid = new THREE.Mesh(new THREE.BoxGeometry(2.82, 0.12, 3.04), matCream);
+    centerMid.position.set(0, 0.94, -0.35);
+    group.add(centerMid);
+
+    const centerTop = new THREE.Mesh(new THREE.BoxGeometry(2.86, 0.16, 3.08), matCream);
+    centerTop.position.set(0, 2.08, -0.35);
+    group.add(centerTop);
+
+    // Front ceremonial stairs
+    for (let i = 0; i < 4; i++) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(2.2 - i * 0.12, 0.09, 0.34), matCream);
+      st.position.set(0, -0.38 + i * 0.09, 1.38 - i * 0.22);
+      group.add(st);
+    }
+
+    // 3 arched central entrance portals & upper balcony arches
+    [-0.78, 0, 0.78].forEach((ax) => {
+      const archDoor = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.78, 0.1), matWindow);
+      archDoor.position.set(ax, 0.38, 1.09);
+      group.add(archDoor);
+
+      const archTop = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.68, 0.1), matWindow);
+      archTop.position.set(ax, 1.48, 1.09);
+      group.add(archTop);
+    });
+
+    // Front central pediment & balcony
+    const balcony = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.12, 0.42), matCream);
+    balcony.position.set(0, 1.04, 1.18);
+    group.add(balcony);
+
+    // Central clocktower / belfry
+    const towerBase = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.98, 1.52), matWall);
+    towerBase.position.set(0, 2.64, -0.25);
+    group.add(towerBase);
+
+    const towerCornice = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.14, 1.72), matCream);
+    towerCornice.position.set(0, 3.16, -0.25);
+    group.add(towerCornice);
+
+    // Classic front clock dial on central tower
+    const clockRim = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.04, 8, 22), matGold);
+    clockRim.position.set(0, 2.7, 0.54);
+    group.add(clockRim);
+
+    const clockFace = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.05, 22), matCream);
+    clockFace.rotation.x = Math.PI / 2;
+    clockFace.position.set(0, 2.7, 0.52);
+    group.add(clockFace);
+
+    // Mansard cupola dome
+    const cupola = new THREE.Mesh(new THREE.ConeGeometry(1.18, 0.92, 4), matSlate);
+    cupola.rotation.y = Math.PI / 4;
+    cupola.position.set(0, 3.68, -0.25);
+    group.add(cupola);
+
+    const lanternCap = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.26, 0.42), matCream);
+    lanternCap.position.set(0, 4.18, -0.25);
+    group.add(lanternCap);
+
+    // Central flagpole with national flag
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.038, 1.1, 8), matGold);
+    pole.position.set(0, 4.82, -0.25);
+    group.add(pole);
+
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.48), matFlag);
+    flag.position.set(0.39, 5.12, -0.25);
+    group.add(flag);
+
+    const star = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.014, 5), matGold);
+    star.rotation.x = Math.PI / 2;
+    star.position.set(0.39, 5.12, -0.242);
+    group.add(star);
+
+    return group;
+  }
+
+  /* ------------------------------------------------------------------------
+     Đền Bến Dược — Củ Chi memorial temple hall with curved red-tiled roofs,
+     crimson timber pillars, bronze incense urn & iconic 9-tier Memorial Tower
+     ------------------------------------------------------------------------ */
+  function createDenBenDuoc(THREE) {
+    const group = new THREE.Group();
+
+    const matGround = new THREE.MeshStandardMaterial({ color: 0xbcae97, roughness: 0.88 });
+    const matGranite = new THREE.MeshStandardMaterial({ color: 0x8a7d6c, roughness: 0.78 });
+    const matStone = new THREE.MeshStandardMaterial({ color: 0xe3d2b6, roughness: 0.66 });
+    const matWall = new THREE.MeshStandardMaterial({ color: 0xead8b5, roughness: 0.7 });
+    const matCrimson = new THREE.MeshStandardMaterial({ color: 0x7e201a, roughness: 0.56 });
+    const matRoof = new THREE.MeshStandardMaterial({ color: 0x9b2f21, roughness: 0.62 });
+    const matRoofDark = new THREE.MeshStandardMaterial({ color: 0x722016, roughness: 0.66 });
+    const matGold = new THREE.MeshStandardMaterial({ color: 0xd9b25f, roughness: 0.3, metalness: 0.7 });
+    const matFoliage = new THREE.MeshStandardMaterial({ color: 0x45623c, roughness: 0.9 });
+    const matTrunk = new THREE.MeshStandardMaterial({ color: 0x5c412d, roughness: 0.88 });
+
+    // Broad warm sandstone courtyard
+    const ground = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.24, 9.2), matGround);
+    ground.position.y = -0.58;
+    group.add(ground);
+
+    // Subtle Củ Chi garden greenery framing flanks
+    [[-4.4, -2.5], [-4.5, 1.4], [4.55, 2.1], [-3.2, -3.5]].forEach(([tx, tz]) => {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 0.85, 8), matTrunk);
+      trunk.position.set(tx, -0.06, tz);
+      group.add(trunk);
+
+      const foliage = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.25, 7), matFoliage);
+      foliage.position.set(tx, 0.72, tz);
+      group.add(foliage);
+    });
+
+    // Main Temple Hall (Chánh điện) shifted slightly left so tower reads cleanly
+    const hallX = -1.25;
+    const hallZ = -0.35;
+
+    const hallPlatform = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.42, 4.1), matGranite);
+    hallPlatform.position.set(hallX, -0.26, hallZ);
+    group.add(hallPlatform);
+
+    // Front granite steps
+    for (let i = 0; i < 4; i++) {
+      const step = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.1, 0.3), matStone);
+      step.position.set(hallX, -0.4 + i * 0.1, hallZ + 2.28 - i * 0.2);
+      group.add(step);
+    }
+
+    // Incense burner urn (đỉnh đồng) in front courtyard
+    const urnBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.18, 12), matGranite);
+    urnBase.position.set(hallX, -0.36, hallZ + 2.95);
+    group.add(urnBase);
+
+    const urn = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.36, 12), matGold);
+    urn.position.set(hallX, -0.08, hallZ + 2.95);
+    group.add(urn);
+
+    // Inner sanctuary walls
+    const hallBody = new THREE.Mesh(new THREE.BoxGeometry(3.85, 1.48, 2.75), matWall);
+    hallBody.position.set(hallX, 0.68, hallZ - 0.1);
+    group.add(hallBody);
+
+    // Sanctuary crimson doors
+    [-0.65, 0, 0.65].forEach((dx) => {
+      const door = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.96, 0.08), matCrimson);
+      door.position.set(hallX + dx, 0.42, hallZ + 1.29);
+      group.add(door);
+    });
+
+    // Front colonnade of crimson timber pillars
+    [-1.95, -1.17, -0.39, 0.39, 1.17, 1.95].forEach((px) => {
+      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.095, 1.46, 12), matCrimson);
+      col.position.set(hallX + px, 0.68, hallZ + 1.56);
+      group.add(col);
+
+      const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.14, 0.12, 12), matStone);
+      foot.position.set(hallX + px, 0.01, hallZ + 1.56);
+      group.add(foot);
+    });
+
+    // Lower double-tiered curved terracotta roof skirt
+    const roofLow = new THREE.Mesh(new THREE.ConeGeometry(3.45, 0.7, 4), matRoofDark);
+    roofLow.rotation.y = Math.PI / 4;
+    roofLow.scale.set(1.24, 1, 0.92);
+    roofLow.position.set(hallX, 1.66, hallZ + 0.02);
+    group.add(roofLow);
+
+    // Clerestory frieze
+    const clerestory = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.36, 1.95), matCrimson);
+    clerestory.position.set(hallX, 1.98, hallZ - 0.04);
+    group.add(clerestory);
+
+    // Upper sweeping pitched roof
+    const roofUp = new THREE.Mesh(new THREE.ConeGeometry(2.65, 0.96, 4), matRoof);
+    roofUp.rotation.y = Math.PI / 4;
+    roofUp.scale.set(1.22, 1, 0.88);
+    roofUp.position.set(hallX, 2.52, hallZ - 0.04);
+    group.add(roofUp);
+
+    // Ridge beam + upturned gold finials
+    const ridge = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.12, 0.14), matGold);
+    ridge.position.set(hallX, 2.94, hallZ - 0.04);
+    group.add(ridge);
+
+    [-1.16, 1.16].forEach((rx) => {
+      const finial = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.24, 6), matGold);
+      finial.position.set(hallX + rx, 3.04, hallZ - 0.04);
+      finial.rotation.z = rx < 0 ? 0.35 : -0.35;
+      group.add(finial);
+    });
+
+    // Iconic 9-tier Bến Dược Memorial Tower (offset right-rear)
+    const towX = 3.1;
+    const towZ = -0.85;
+
+    const towBase = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.42, 2.2), matGranite);
+    towBase.position.set(towX, -0.25, towZ);
+    group.add(towBase);
+
+    let curY = -0.02;
+    for (let tier = 0; tier < 9; tier++) {
+      const t = tier / 8;
+      const bodyW = 1.48 - t * 0.82;
+      const bodyH = 0.44 - t * 0.06;
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(bodyW, bodyH, bodyW), matStone);
+      body.position.set(towX, curY + bodyH / 2, towZ);
+      group.add(body);
+
+      // Subtle arched window recess on front & right faces
+      if (tier < 8) {
+        const nicheF = new THREE.Mesh(
+          new THREE.BoxGeometry(bodyW * 0.28, bodyH * 0.56, bodyW + 0.04),
+          matCrimson
+        );
+        nicheF.position.set(towX, curY + bodyH * 0.48, towZ);
+        group.add(nicheF);
+
+        const nicheS = new THREE.Mesh(
+          new THREE.BoxGeometry(bodyW + 0.04, bodyH * 0.56, bodyW * 0.28),
+          matCrimson
+        );
+        nicheS.position.set(towX, curY + bodyH * 0.48, towZ);
+        group.add(nicheS);
+      }
+
+      // Projecting red-tiled mini eave after each tier
+      const eave = new THREE.Mesh(
+        new THREE.ConeGeometry(bodyW * 0.94, 0.22, 4),
+        tier % 2 === 0 ? matRoof : matRoofDark
+      );
+      eave.rotation.y = Math.PI / 4;
+      eave.position.set(towX, curY + bodyH + 0.07, towZ);
+      group.add(eave);
+
+      curY += bodyH + 0.1;
+    }
+
+    // Tower top bronze finial spire
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.72, 8), matGold);
+    spire.position.set(towX, curY + 0.42, towZ);
+    group.add(spire);
+
+    // Front ceremonial entrance gate pillars (Tam quan hint)
+    [-2.05, -0.45].forEach((gx) => {
+      const gatePillar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.35, 0.28), matCrimson);
+      gatePillar.position.set(gx, 0.22, 3.25);
+      group.add(gatePillar);
+
+      const cap = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.24, 4), matRoof);
+      cap.rotation.y = Math.PI / 4;
+      cap.position.set(gx, 0.98, 3.25);
+      group.add(cap);
+    });
+
+    return group;
+  }
+
+  /* ------------------------------------------------------------------------
+     Dinh Độc Lập — Crisp white modernist architecture, iconic bamboo-joint
+     ("đốt trúc") brise-soleil facade screen, reflecting fountain & front lawn
+     ------------------------------------------------------------------------ */
+  function createDinhDocLap(THREE) {
+    const group = new THREE.Group();
+
+    const matLawn = new THREE.MeshStandardMaterial({ color: 0x4c6f46, roughness: 0.92 });
+    const matDrive = new THREE.MeshStandardMaterial({ color: 0xd0c6b4, roughness: 0.86 });
+    const matConcrete = new THREE.MeshStandardMaterial({ color: 0xf1ece2, roughness: 0.56 });
+    const matConcreteShade = new THREE.MeshStandardMaterial({ color: 0xdcd4c6, roughness: 0.64 });
+    const matGlass = new THREE.MeshStandardMaterial({ color: 0x354045, roughness: 0.34, metalness: 0.35 });
+    const matWater = new THREE.MeshStandardMaterial({ color: 0x61919c, roughness: 0.22, metalness: 0.26 });
+    const matCarpet = new THREE.MeshStandardMaterial({ color: 0x8f241d, roughness: 0.78 });
+    const matGold = new THREE.MeshStandardMaterial({ color: 0xd9b25f, roughness: 0.3, metalness: 0.7 });
+    const matFlag = new THREE.MeshStandardMaterial({ color: 0x9e1f1a, roughness: 0.65, side: THREE.DoubleSide });
+    const matTree = new THREE.MeshStandardMaterial({ color: 0x3c5b38, roughness: 0.9 });
+    const matTrunk = new THREE.MeshStandardMaterial({ color: 0x5c4632, roughness: 0.88 });
+
+    // Front lawn ground plane
+    const lawn = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.24, 9.2), matLawn);
+    lawn.position.y = -0.58;
+    group.add(lawn);
+
+    // Cream driveway forecourt arc around reflecting fountain
+    const court = new THREE.Mesh(new THREE.CylinderGeometry(3.55, 3.65, 0.08, 40), matDrive);
+    court.scale.set(1.22, 1, 0.68);
+    court.position.set(0, -0.44, 1.85);
+    group.add(court);
+
+    // Reflecting fountain pool centered in front
+    const poolRim = new THREE.Mesh(new THREE.CylinderGeometry(1.58, 1.66, 0.16, 36), matConcreteShade);
+    poolRim.scale.set(1.38, 1, 0.72);
+    poolRim.position.set(0, -0.34, 2.05);
+    group.add(poolRim);
+
+    const poolWater = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 1.42, 0.12, 36), matWater);
+    poolWater.scale.set(1.38, 1, 0.72);
+    poolWater.position.set(0, -0.3, 2.05);
+    group.add(poolWater);
+
+    const jetRing = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.035, 8, 24), matConcrete);
+    jetRing.rotation.x = Math.PI / 2;
+    jetRing.position.set(0, -0.22, 2.05);
+    group.add(jetRing);
+
+    // Subtle flanking lawn trees
+    [[-4.6, 1.2], [-4.5, -1.6], [4.6, 1.2], [4.5, -1.6]].forEach(([tx, tz]) => {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.78, 8), matTrunk);
+      trunk.position.set(tx, -0.06, tz);
+      group.add(trunk);
+
+      const canopy = new THREE.Mesh(new THREE.DodecahedronGeometry(0.48, 0), matTree);
+      canopy.scale.set(1.05, 0.9, 1.05);
+      canopy.position.set(tx, 0.54, tz);
+      group.add(canopy);
+    });
+
+    // Ground podium & flanking side wings
+    const podium = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.28, 3.85), matConcreteShade);
+    podium.position.set(0, -0.32, -1.05);
+    group.add(podium);
+
+    // Recessed glazed ground floor volume
+    const groundCore = new THREE.Mesh(new THREE.BoxGeometry(6.9, 0.92, 2.85), matGlass);
+    groundCore.position.set(0, 0.28, -1.05);
+    group.add(groundCore);
+
+    // Ground entrance steps + red ceremonial carpet runner
+    for (let i = 0; i < 3; i++) {
+      const st = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.08, 0.34), matConcrete);
+      st.position.set(0, -0.38 + i * 0.08, 0.98 - i * 0.22);
+      group.add(st);
+    }
+
+    const carpet = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.03, 1.15), matCarpet);
+    carpet.position.set(0, -0.17, 0.62);
+    group.add(carpet);
+
+    // Sweeping cantilevered ground entrance canopy
+    const canopySlab = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.14, 1.15), matConcrete);
+    canopySlab.position.set(0, 0.74, 0.62);
+    group.add(canopySlab);
+
+    [-1.12, 1.12].forEach((cx) => {
+      const col = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.96, 0.14), matConcrete);
+      col.position.set(cx, 0.24, 1.02);
+      group.add(col);
+    });
+
+    // First-floor deck slab separating base from screen facade
+    const deck1 = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.18, 3.7), matConcrete);
+    deck1.position.set(0, 0.84, -0.95);
+    group.add(deck1);
+
+    // Main upper glass core recessed behind bamboo screen
+    const upperCore = new THREE.Mesh(new THREE.BoxGeometry(7.35, 1.38, 2.85), matGlass);
+    upperCore.position.set(0, 1.62, -1.05);
+    group.add(upperCore);
+
+    // Iconic bamboo-joint ("đốt trúc") brise-soleil facade screen
+    const numFins = 19;
+    const finSpan = 7.4;
+    for (let i = 0; i < numFins; i++) {
+      const fx = -finSpan / 2 + (i * finSpan) / (numFins - 1);
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.11, 1.48, 0.34), matConcrete);
+      fin.position.set(fx, 1.62, 0.56);
+      group.add(fin);
+
+      // Subtle flared joints evoking sculpted bamboo nodes
+      [1.22, 1.98].forEach((ny) => {
+        const node = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.12, 0.38), matConcreteShade);
+        node.position.set(fx, ny, 0.56);
+        group.add(node);
+      });
+    }
+
+    // Horizontal upper balcony band framing the bamboo screen
+    const midScreenRail = new THREE.Mesh(new THREE.BoxGeometry(7.85, 0.1, 0.4), matConcrete);
+    midScreenRail.position.set(0, 1.56, 0.56);
+    group.add(midScreenRail);
+
+    // Wide overhanging modernist roof slab
+    const roofSlab = new THREE.Mesh(new THREE.BoxGeometry(8.55, 0.22, 3.95), matConcrete);
+    roofSlab.position.set(0, 2.42, -0.95);
+    group.add(roofSlab);
+
+    const roofFascia = new THREE.Mesh(new THREE.BoxGeometry(8.62, 0.09, 4.02), matConcreteShade);
+    roofFascia.position.set(0, 2.52, -0.95);
+    group.add(roofFascia);
+
+    // Stepped upper penthouse / ceremonial terrace volume ("Tứ phương vô sự")
+    const pentCore = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.58, 2.1), matGlass);
+    pentCore.position.set(0, 2.86, -1.05);
+    group.add(pentCore);
+
+    [-1.4, -0.7, 0, 0.7, 1.4].forEach((px) => {
+      const pCol = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.62, 0.12), matConcrete);
+      pCol.position.set(px, 2.86, 0.08);
+      group.add(pCol);
+    });
+
+    const pentRoof = new THREE.Mesh(new THREE.BoxGeometry(3.85, 0.16, 2.55), matConcrete);
+    pentRoof.position.set(0, 3.22, -0.95);
+    group.add(pentRoof);
+
+    // Slender central rooftop flagpole with Vietnam flag
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.04, 1.18, 8), matGold);
+    mast.position.set(0, 3.88, -0.95);
+    group.add(mast);
+
+    const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.74, 0.48), matFlag);
+    flag.position.set(0.38, 4.2, -0.95);
+    group.add(flag);
+
+    const star = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.014, 5), matGold);
+    star.rotation.x = Math.PI / 2;
+    star.position.set(0.38, 4.2, -0.942);
+    group.add(star);
+
+    return group;
+  }
+
   function renderFallback(container, modelKey, message) {
     const title = escapeHtml((MODEL_META[modelKey] && MODEL_META[modelKey].name) || 'Mô hình 3D');
     container.innerHTML = `
@@ -668,7 +1405,11 @@ window.CHAM_3D = (function () {
         currentGroup = null;
       }
       currentModelKey = nextKey;
-      if (nextKey === 'langbac') currentGroup = createLangBac(THREE);
+      if (nextKey === 'nhathoducba') currentGroup = createNhaThoDucBa(THREE);
+      else if (nextKey === 'ubnd') currentGroup = createUBND(THREE);
+      else if (nextKey === 'denbenduoc') currentGroup = createDenBenDuoc(THREE);
+      else if (nextKey === 'dinhdoclap') currentGroup = createDinhDocLap(THREE);
+      else if (nextKey === 'langbac') currentGroup = createLangBac(THREE);
       else if (nextKey === 'benthanh') currentGroup = createBenThanh(THREE);
       else currentGroup = createBenNhaRong(THREE);
 

@@ -15,13 +15,28 @@
 
   let active3DController = null;
   let activeLightboxNav = null;
-  let heroSlideTimer = null;
   let bandSpyObserver = null;
   let toastTimer = null;
   let revealSweepTimer = null;
   let revealObserver = null;
+  let twObserver = null;
+  let revealScrollCleanup = null;
+  let cleanupWelcomeScroll = null;
+  const typewriterTimers = new Set();
   let activeSpeakBtn = null;
+  let logoVoiceAudio = null;
   let lastFocusedEl = null;
+
+  function stopLogoVoice() {
+    if (!logoVoiceAudio) return;
+    try {
+      logoVoiceAudio.pause();
+      logoVoiceAudio.currentTime = 0;
+    } catch (_) {
+      // Ignore media reset errors
+    }
+    logoVoiceAudio = null;
+  }
 
   /* ========================================================================
      0. SECURITY, ICON & UTILITY HELPERS
@@ -121,13 +136,6 @@
     window.__map3DController = null;
   }
 
-  function stopHeroSlideshow() {
-    if (heroSlideTimer) {
-      clearInterval(heroSlideTimer);
-      heroSlideTimer = null;
-    }
-  }
-
   function cleanupScrollReveal() {
     if (revealSweepTimer) {
       clearTimeout(revealSweepTimer);
@@ -137,6 +145,20 @@
       revealObserver.disconnect();
       revealObserver = null;
     }
+    if (twObserver) {
+      twObserver.disconnect();
+      twObserver = null;
+    }
+    if (revealScrollCleanup) {
+      revealScrollCleanup();
+      revealScrollCleanup = null;
+    }
+    typewriterTimers.forEach((id) => clearTimeout(id));
+    typewriterTimers.clear();
+  }
+
+  function clamp01(v) {
+    return Math.min(1, Math.max(0, v));
   }
 
   function showToast(message) {
@@ -187,6 +209,7 @@
 
   function closeModal() {
     if (!modalBackdrop || !modalBackdrop.classList.contains('open')) return;
+    stopLogoVoice();
     modalBackdrop.classList.remove('open');
     modalBackdrop.setAttribute('aria-hidden', 'true');
     activeLightboxNav = null;
@@ -495,76 +518,213 @@
   /* ========================================================================
      5. HOME PAGE
      ======================================================================== */
-  const HERO_SLIDES = [
-    { src: 'assets/images/ben-nha-rong-dem.jpg', caption: 'Bến Nhà Rồng về đêm – Nơi khởi nguồn hành trình 1911' },
-    { src: 'assets/images/tuong-dai-bac-hcm.jpg', caption: 'Tượng đài Chủ tịch Hồ Chí Minh – Trung tâm TP.HCM' },
-    { src: 'assets/images/landmark-81.jpg', caption: 'Đường chân trời Thành phố mang tên Bác bên sông Sài Gòn' },
-    { src: 'assets/images/tuyen-ngon-1945.jpg', caption: 'Quảng trường Ba Đình – Ngày Độc lập 2/9/1945' }
-  ];
+  function openLogoStoryModal() {
+    const story = window.CHAM_DATA && window.CHAM_DATA.brand && window.CHAM_DATA.brand.logoStory;
+    if (!story) return;
+
+    stopLogoVoice();
+    stopSpeech();
+
+    const voiceBarHTML = story.audioSrc
+      ? `
+        <div class="logo-voice-bar" id="logo-voice-bar">
+          <button type="button" class="btn btn-bronze logo-voice-btn" id="logo-voice-btn" aria-pressed="false">
+            ${icon('volume', 15)}<span>Nghe đọc</span>
+          </button>
+          <button type="button" class="mini-action-btn logo-voice-replay" id="logo-voice-replay-btn" title="Nghe lại từ đầu">
+            ${icon('rotate', 13)}<span>Nghe lại</span>
+          </button>
+          <div class="logo-voice-meta">
+            <div class="logo-voice-track" aria-hidden="true"><span class="logo-voice-fill" id="logo-voice-fill"></span></div>
+            <span class="logo-voice-time" id="logo-voice-time">0:00</span>
+          </div>
+        </div>
+      `
+      : '';
+
+    openModal(`
+      <div class="logo-story-modal">
+        <div class="logo-story-header">
+          <img class="logo-story-logo" src="assets/images/cham-logo.png" alt="Biểu trưng CHẠM" width="112" height="109" />
+          <div>
+            <h2>${escapeHtml(story.title)}</h2>
+            <p>${escapeHtml(story.buttonLabel)}</p>
+          </div>
+        </div>
+        ${voiceBarHTML}
+        <p class="logo-story-lead">${escapeHtml(story.intro)}</p>
+        <div class="logo-story-list">
+          ${(story.pillars || []).map((item) => `
+            <div class="logo-story-item">
+              <strong>${escapeHtml(item.label)}</strong>
+              <p>${escapeHtml(item.desc)}</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `);
+
+    if (!story.audioSrc) return;
+
+    const audio = new Audio(story.audioSrc);
+    audio.preload = 'auto';
+    logoVoiceAudio = audio;
+
+    const playBtn = document.getElementById('logo-voice-btn');
+    const replayBtn = document.getElementById('logo-voice-replay-btn');
+    const fillEl = document.getElementById('logo-voice-fill');
+    const timeEl = document.getElementById('logo-voice-time');
+
+    function fmtTime(sec) {
+      const s = Number.isFinite(sec) && sec > 0 ? Math.floor(sec) : 0;
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function syncVoiceUI(isPlaying) {
+      if (playBtn) {
+        playBtn.classList.toggle('is-playing', isPlaying);
+        playBtn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+        setButtonIconLabel(playBtn, isPlaying ? 'pause' : 'volume', isPlaying ? 'Dừng đọc' : 'Nghe đọc', 15);
+      }
+    }
+
+    function syncProgress() {
+      const cur = audio.currentTime || 0;
+      const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+      if (fillEl) fillEl.style.width = dur ? `${Math.min(100, (cur / dur) * 100).toFixed(1)}%` : '0%';
+      if (timeEl) timeEl.textContent = dur ? `${fmtTime(cur)} / ${fmtTime(dur)}` : fmtTime(cur);
+    }
+
+    audio.addEventListener('play', () => syncVoiceUI(true));
+    audio.addEventListener('pause', () => syncVoiceUI(false));
+    audio.addEventListener('ended', () => {
+      syncVoiceUI(false);
+      syncProgress();
+    });
+    audio.addEventListener('loadedmetadata', syncProgress);
+    audio.addEventListener('timeupdate', syncProgress);
+
+    if (playBtn) {
+      playBtn.addEventListener('click', () => {
+        if (audio.paused) {
+          if (audio.ended || (Number.isFinite(audio.duration) && audio.currentTime >= audio.duration - 0.1)) {
+            audio.currentTime = 0;
+          }
+          audio.play().catch(() => syncVoiceUI(false));
+        } else {
+          audio.pause();
+        }
+      });
+    }
+
+    if (replayBtn) {
+      replayBtn.addEventListener('click', () => {
+        audio.currentTime = 0;
+        syncProgress();
+        audio.play().catch(() => syncVoiceUI(false));
+      });
+    }
+
+    // Auto-play narration immediately when opening Logo Story (user gesture)
+    audio.play().catch(() => syncVoiceUI(false));
+  }
 
   function renderHome() {
     const { brand, homeIntro, exploreCards, homeGallery } = window.CHAM_DATA;
     const galleryItems = homeGallery || [];
-    const firstSlide = HERO_SLIDES[0];
-    const secondSlide = HERO_SLIDES[1] || firstSlide;
+    const logoStory = brand.logoStory || {};
+    const emblemLabel = logoStory.buttonLabel || 'Biểu trưng CHẠM: Sách mở tri thức – Sen vàng di sản – Bến Nhà Rồng lịch sử – Điểm chạm số';
+
+    const poemLinesHTML = String(brand.poem || '')
+      .split('\n')
+      .map((line, i) => `<span class="hero-poem-line" style="animation-delay:${i * 90}ms">${escapeHtml(line)}</span>`)
+      .join('');
 
     appMain.innerHTML = `
-      <!-- 1. SUNLIT DÓ-PAPER OPENING SPREAD -->
-      <section class="opening-edition">
-        <div class="container opening-grid">
-          <div class="opening-copy">
-            <div class="opening-lockup">
-              <img class="opening-logo-img" src="assets/images/cham-logo.png" alt="Biểu trưng CHẠM" width="84" height="75" />
-              <h1 class="opening-title">${escapeHtml(brand.name)}</h1>
-            </div>
-            <p class="opening-lead">${escapeHtml(brand.subtitle)}</p>
-            <div class="opening-poem">${escapeHtml(brand.poem)}</div>
-            <div class="opening-actions">
-              <a href="#loi-bac" class="btn btn-primary">Khám phá Không gian CHẠM</a>
-              <a href="#ban-do-diem-cham" class="link-editorial">Mở bản đồ Điểm chạm 3D</a>
-            </div>
-            <div class="opening-credit">Khởi xướng từ Trường THPT Nguyễn Chí Thanh • TP. Hồ Chí Minh</div>
+      <!-- 1. SUNLIT DÓ-PAPER HERO -> SINGLE-LOGO SCROLL WELCOME -->
+      <section class="opening-edition opening-scroll-stage" id="home-opening-stage">
+        <div class="opening-sticky" id="home-opening-sticky">
+          <div class="hero-bg-loop" aria-hidden="true">
+            <div class="hero-bg-slide hero-bg-slide-1" style="background-image:url('assets/images/hero-bg-1.jpg')"></div>
+            <div class="hero-bg-slide hero-bg-slide-2" style="background-image:url('assets/images/hero-bg-2.jpg')"></div>
+            <div class="hero-bg-slide hero-bg-slide-3" style="background-image:url('assets/images/hero-bg-3.jpg')"></div>
+            <div class="hero-bg-slide hero-bg-slide-4" style="background-image:url('assets/images/hero-bg-4.jpg')"></div>
+            <div class="hero-bg-veil"></div>
           </div>
-
-          <div class="opening-stage">
-            <div class="opening-plates">
-              <figure class="opening-plate-main">
-                <img id="hero-main-img" src="${escapeHtml(firstSlide.src)}" alt="${escapeHtml(firstSlide.caption)}" />
-              </figure>
-              <button type="button" class="opening-plate-side" id="hero-side-plate" aria-label="Xem ảnh tiếp theo: ${escapeHtml(secondSlide.caption)}">
-                <img id="hero-side-img" src="${escapeHtml(secondSlide.src)}" alt="${escapeHtml(secondSlide.caption)}" />
-              </button>
-            </div>
-            <div class="opening-caption-bar">
-              <span class="opening-slide-label" id="hero-slide-label">${escapeHtml(firstSlide.caption)}</span>
-              <div class="opening-slide-controls">
-                <button type="button" class="opening-slide-btn" id="hero-slide-prev" aria-label="Ảnh trước">${icon('chevronLeft', 15)}</button>
-                <span class="opening-slide-counter" id="hero-slide-counter">1 / ${HERO_SLIDES.length}</span>
-                <button type="button" class="opening-slide-btn" id="hero-slide-next" aria-label="Ảnh tiếp theo">${icon('chevronRight', 15)}</button>
+          <div class="opening-welcome-aura" id="hero-welcome-aura" aria-hidden="true"></div>
+          <div class="opening-welcome-rings" id="hero-welcome-rings" aria-hidden="true">
+            <span class="welcome-ring welcome-ring-outer"></span>
+            <span class="welcome-ring welcome-ring-inner"></span>
+          </div>
+          <div class="container opening-grid" id="hero-opening-grid">
+            <div class="opening-copy" id="hero-copy-col">
+              ${brand.kicker ? `<p class="opening-kicker">${escapeHtml(brand.kicker)}</p>` : ''}
+              <div class="opening-lockup">
+                <img class="opening-logo-img" src="assets/images/cham-logo.png" alt="" width="66" height="64" aria-hidden="true" />
+                <h1 class="opening-title">${escapeHtml(brand.name)}</h1>
+              </div>
+              ${brand.slogan ? `<p class="opening-slogan">${escapeHtml(brand.slogan)}</p>` : ''}
+              <div class="opening-poem">${poemLinesHTML}</div>
+              <div class="opening-actions">
+                <a href="#loi-bac" class="btn btn-opening-gold">Khám phá Không gian CHẠM</a>
+                <a href="#khong-gian-truong-em" class="btn btn-opening-gold">Không Gian Văn Hóa Trường Em</a>
+                <a href="#ban-do-diem-cham" class="btn btn-opening-gold">Mở bản đồ Điểm chạm 3D</a>
+                <a href="#ket-noi" class="btn btn-opening-gold">Kết Nối</a>
               </div>
             </div>
+
+            <div class="opening-emblem-stage" id="hero-emblem-col">
+              <div class="opening-emblem-slot" id="hero-emblem-slot">
+                <button type="button" class="opening-emblem-btn" id="hero-logo-btn" aria-label="Mở bài thuyết minh Biểu trưng CHẠM">
+                  <span class="opening-emblem-inner">
+                    <span class="emblem-finger-cue" id="hero-finger-cue" aria-hidden="true">Thuyết Minh Logo</span>
+                    <span class="emblem-ripple emblem-ripple-1" aria-hidden="true"></span>
+                    <span class="emblem-ripple emblem-ripple-2" aria-hidden="true"></span>
+                    <img class="opening-logo-hero" src="assets/images/cham-logo.png" alt="Biểu trưng CHẠM" width="640" height="623" />
+                    <span class="emblem-sheen" aria-hidden="true"></span>
+                  </span>
+                </button>
+              </div>
+              <button type="button" class="opening-emblem-trigger" id="hero-logo-story-btn">${escapeHtml(emblemLabel)}</button>
+            </div>
+          </div>
+
+          <div class="opening-welcome-copy" id="hero-welcome-copy">
+            <p class="welcome-kicker">TỪ ĐIỂM CHẠM SỐ ĐẾN NHỊP THỞ THÀNH PHỐ BÁC</p>
+            <h2 class="welcome-greeting" aria-label="Chào Mừng Bạn Đến Với CHẠM">
+              <span class="tw-ghost" aria-hidden="true">Chào Mừng Bạn Đến Với CHẠM</span>
+              <span class="tw-live" aria-hidden="true"><span id="welcome-greeting-typed"></span><span class="tw-caret is-done" id="welcome-caret"></span></span>
+            </h2>
+            <p class="welcome-sub">Hành trình khám phá Không gian văn hóa Hồ Chí Minh của tuổi trẻ Thành phố Bác</p>
+            <a href="#home-explore-section" class="welcome-scroll-cue" id="welcome-scroll-cue">
+              <span>Khám Phá Không Gian CHẠM</span>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </a>
           </div>
         </div>
+        <div class="opening-flow-runway" id="hero-flow-runway" aria-hidden="true"></div>
       </section>
 
-      <!-- 2. BỐN PHÂN KHU TRỌNG TÂM (Asymmetric 2×2 Open Editorial Catalog) -->
-      <section class="section-block band-alt">
+      <!-- 2. KHÁM PHÁ KHÔNG GIAN CHẠM (2×3 Panoramic Exhibition Plates) -->
+      <section class="section-block band-alt" id="home-explore-section">
         <div class="container">
           <div class="section-header">
-            <h2>Bốn phân khu trọng tâm</h2>
-            <p class="section-lead">Kết nối tư tưởng Hồ Chí Minh, kho học liệu Ngữ văn 12, bản sắc Thành phố mang tên Bác và bản đồ điểm chạm 3D.</p>
+            <h2 data-typewriter>Khám Phá Không Gian CHẠM</h2>
+            <p class="section-lead" data-reveal="up">Năm không gian liên hoàn dẫn dắt học sinh học tập, cảm thụ và vận dụng sáng tạo tư tưởng, văn hóa Hồ Chí Minh trong nhịp sống số của Thành phố Bác.</p>
           </div>
 
-          <div class="chapters-grid">
+          <div class="chapters-panoramic-grid">
             ${(exploreCards || []).map((c) => `
-              <a href="#${escapeHtml(c.id)}" class="chapter-item">
-                <div class="chapter-media">
+              <a href="#${escapeHtml(c.id)}" class="chapter-banner-card" data-reveal="scale">
+                <div class="chapter-banner-media">
                   <img src="${escapeHtml(c.imgSrc)}" alt="${escapeHtml(c.title)}" loading="lazy" />
                 </div>
-                <div class="chapter-body">
-                  <h3>${escapeHtml(c.title)}</h3>
-                  <p>${escapeHtml(c.desc)}</p>
-                  <span class="link-editorial">${escapeHtml(c.cta)}</span>
+                <div class="chapter-banner-foot">
+                  <div class="chapter-banner-info">
+                    <h3>${escapeHtml(c.title)}</h3>
+                    <p>${escapeHtml(c.desc)}</p>
+                  </div>
+                  <span class="link-editorial chapter-banner-cta">${escapeHtml(c.cta)}</span>
                 </div>
               </a>
             `).join('')}
@@ -576,40 +736,45 @@
       <section class="section-block">
         <div class="container">
           <div class="manifesto-grid">
-            <div class="manifesto-prose">
-              <h2>${escapeHtml(homeIntro.title)}</h2>
+            <div class="manifesto-prose" data-reveal="left">
+              <h2 data-typewriter>${escapeHtml(homeIntro.title)}</h2>
               ${(homeIntro.paragraphs || []).map((p, i) => `
                 <p class="${i === 0 ? 'editorial-dropcap' : ''}">${escapeHtml(p)}</p>
               `).join('')}
               <p class="manifesto-slogan">${escapeHtml(brand.slogan)}</p>
               <div class="manifesto-links">
                 <a href="#hoc-tho-van" class="link-editorial">Kho học liệu Ngữ văn 12</a>
-                <a href="#khong-gian-truong-em" class="link-editorial">Không gian trường em</a>
+                <a href="#khong-gian-truong-em" class="link-editorial">Trường Em</a>
                 <a href="#ket-noi" class="link-editorial">Kết nối &amp; Gửi bài</a>
               </div>
             </div>
-            <div class="editorial-notes-list">
-              ${(homeIntro.highlights || []).map((h) => `
-                <div class="editorial-note">
-                  <strong>${escapeHtml(h.title)}</strong>
-                  <p>${escapeHtml(h.desc)}</p>
-                </div>
-              `).join('')}
+            <div class="manifesto-aside">
+              <div class="editorial-notes-list">
+                ${(homeIntro.highlights || []).map((h) => `
+                  <div class="editorial-note" data-reveal="right">
+                    <strong>${escapeHtml(h.title)}</strong>
+                    <p>${escapeHtml(h.desc)}</p>
+                  </div>
+                `).join('')}
+              </div>
+              <figure class="manifesto-art-card" id="intro-art-card" data-reveal="scale" role="button" tabindex="0" aria-label="Phóng to tranh minh họa Không gian học tập số CHẠM">
+                <img src="assets/images/intro-van-tho-bac.jpg" alt="Không gian học tập số CHẠM – Vần thơ của Bác vần thơ thép, mà vẫn mênh mông, bát ngát tình" loading="lazy" />
+              </figure>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 4. KHOẢNH KHẮC DI SẢN & THÀNH PHỐ BÁC (Asymmetric Photo Mosaic) -->
+      <!-- 4. KHÔNG GIAN DI SẢN 3D – DẤU ẤN THÀNH PHỐ BÁC (Asymmetric Photo Mosaic) -->
       <section class="section-block band-alt">
         <div class="container">
           <div class="section-header">
-            <h2>Khoảnh khắc di sản &amp; Thành phố Bác</h2>
-            <p class="section-lead">Tư liệu ảnh về những công trình lịch sử, kiến trúc di sản và diện mạo hiện đại của Thành phố Hồ Chí Minh.</p>
+            <h2 data-typewriter>KHÔNG GIAN DI SẢN 3D – DẤU ẤN THÀNH PHỐ BÁC</h2>
+            <p class="section-lead" data-reveal="up">Những mô hình thủ công về Bến Nhà Rồng, Nhà thờ Đức Bà, Ủy ban nhân dân Thành phố, Đền Bến Dược và Dinh Độc Lập do chính học sinh Trường THPT Nguyễn Chí Thanh tự tay thực hiện, nay được quét 3D để lưu giữ và tương tác trực tiếp trên không gian số – nơi sự tỉ mỉ của bàn tay gặp gỡ nhịp điệu của công nghệ.</p>
           </div>
           <div class="photo-mosaic">
             ${galleryItems.map((g, idx) => `
-              <figure class="mosaic-tile ${escapeHtml(g.cls || '')}" role="button" tabindex="0" data-mosaic-idx="${idx}" aria-label="Xem ảnh ${escapeHtml(g.title)}">
+              <figure class="mosaic-tile ${escapeHtml(g.cls || '')}" data-reveal="scale" role="button" tabindex="0" data-mosaic-idx="${idx}" aria-label="Xem ảnh ${escapeHtml(g.title)}">
                 <img src="${escapeHtml(g.imgSrc)}" alt="${escapeHtml(g.title)}" loading="lazy" />
                 <figcaption class="mosaic-overlay">
                   <span class="mosaic-meta">${escapeHtml(g.tag)}</span>
@@ -621,28 +786,85 @@
         </div>
       </section>
 
-      <!-- 5. MÔ HÌNH 3D BẾN NHÀ RỒNG (Dark Bronze-Umber Chamber) -->
+      <!-- 5. MÔ HÌNH 3D DI SẢN THÀNH PHỐ BÁC (Dark Bronze-Umber Chamber) -->
       <section class="section-block chamber-band">
         <div class="container">
           <div class="chamber-header">
-            <h2>Mô hình 3D Bến Nhà Rồng</h2>
-            <p>Không gian trưng bày mô hình 3D tương tác – nơi khởi nguồn hành trình tìm đường cứu nước (5/6/1911), cùng Lăng Bác và Chợ Bến Thành.</p>
+            <h2 data-typewriter>Mô hình 3D di sản Thành phố Bác</h2>
+            <p data-reveal="up">Những mô hình thủ công về Bến Nhà Rồng, Nhà thờ Đức Bà, Ủy ban nhân dân Thành phố, Đền Bến Dược và Dinh Độc Lập do chính học sinh Trường THPT Nguyễn Chí Thanh tự tay thực hiện, nay được quét 3D để lưu giữ và tương tác trực tiếp trên không gian số – nơi sự tỉ mỉ của bàn tay gặp gỡ nhịp điệu của công nghệ.</p>
           </div>
-          ${render3DViewerHTML('home', ['nharong', 'langbac', 'benthanh'], 'nharong')}
+          <div data-reveal="up">
+            ${render3DViewerHTML('home', ['nharong', 'nhathoducba', 'ubnd', 'denbenduoc', 'dinhdoclap'], 'nharong')}
+          </div>
         </div>
       </section>
 
-      <!-- 6. KÊNH CHÍNH THỨC CỦA CHẠM (4-Column Hairline Directory) -->
+      <!-- 6. KẾT NỐI CÁC KÊNH CỦA CHẠM (4-Column Hairline Directory) -->
       <section class="section-block">
         <div class="container">
           <div class="section-header">
-            <h2>Kênh chính thức của CHẠM</h2>
-            <p class="section-lead">Theo dõi, lắng nghe podcast và xem video sáng tạo của dự án CHẠM trên các nền tảng chính thức.</p>
+            <h2 data-typewriter>KẾT NỐI CÁC KÊNH CỦA CHẠM</h2>
+            <p class="section-lead" data-reveal="up">Lan tỏa những câu chuyện, giai điệu và dấu ấn sáng tạo của CHẠM trên hành trình kết nối đa nền tảng.</p>
           </div>
           ${renderChannelsGridHTML()}
         </div>
       </section>
     `;
+
+    ['hero-logo-btn', 'hero-logo-story-btn'].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener('click', openLogoStoryModal);
+    });
+
+    const welcomeCue = document.getElementById('welcome-scroll-cue');
+    if (welcomeCue) {
+      welcomeCue.addEventListener('click', (e) => {
+        const target = document.getElementById('home-explore-section');
+        if (!target) return;
+        e.preventDefault();
+        target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      });
+    }
+
+    const heroLogoBtn = document.getElementById('hero-logo-btn');
+    const canHoverTilt = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+    if (heroLogoBtn && canHoverTilt && !prefersReducedMotion()) {
+      heroLogoBtn.addEventListener('pointermove', (e) => {
+        const rect = heroLogoBtn.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = (e.clientX - rect.left) / rect.width - 0.5;
+        const py = (e.clientY - rect.top) / rect.height - 0.5;
+        heroLogoBtn.style.setProperty('--tilt-y', `${(px * 12).toFixed(2)}deg`);
+        heroLogoBtn.style.setProperty('--tilt-x', `${(-py * 12).toFixed(2)}deg`);
+      });
+      heroLogoBtn.addEventListener('pointerleave', () => {
+        heroLogoBtn.style.setProperty('--tilt-x', '0deg');
+        heroLogoBtn.style.setProperty('--tilt-y', '0deg');
+      });
+    }
+
+    const introArtCard = document.getElementById('intro-art-card');
+    if (introArtCard) {
+      const openIntroArt = () =>
+        openPhotoLightbox(
+          [
+            {
+              tag: 'Không gian học tập số CHẠM',
+              title: '“Vần thơ của Bác vần thơ thép – Mà vẫn mênh mông, bát ngát tình”',
+              desc: 'Minh họa không gian học tập Ngữ văn và sáng tạo đa phương tiện của học sinh THPT Thành phố Bác.',
+              imgSrc: 'assets/images/intro-van-tho-bac.jpg'
+            }
+          ],
+          0
+        );
+      introArtCard.addEventListener('click', openIntroArt);
+      introArtCard.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openIntroArt();
+        }
+      });
+    }
 
     appMain.querySelectorAll('.mosaic-tile').forEach((tile) => {
       const idx = Number(tile.getAttribute('data-mosaic-idx'));
@@ -656,81 +878,424 @@
     });
 
     wire3DViewer('home', 'nharong');
+    initHomeWelcomeScroll();
+  }
 
-    // Opening Exhibition Plates Switcher (respects prefers-reduced-motion & pauses on hover)
-    stopHeroSlideshow();
-    let slideIdx = 0;
-    let slidePaused = false;
-    const reduced = prefersReducedMotion();
-    const stageEl = appMain.querySelector('.opening-stage');
-    const mainImg = document.getElementById('hero-main-img');
-    const sideBtn = document.getElementById('hero-side-plate');
-    const sideImg = document.getElementById('hero-side-img');
-    const labelEl = document.getElementById('hero-slide-label');
-    const counterEl = document.getElementById('hero-slide-counter');
-    const prevBtn = document.getElementById('hero-slide-prev');
-    const nextBtn = document.getElementById('hero-slide-next');
+  function initHomeWelcomeScroll() {
+    if (cleanupWelcomeScroll) {
+      cleanupWelcomeScroll();
+      cleanupWelcomeScroll = null;
+    }
+    const stage = document.getElementById('home-opening-stage');
+    if (!stage) return;
 
-    function setSlide(i) {
-      slideIdx = ((i % HERO_SLIDES.length) + HERO_SLIDES.length) % HERO_SLIDES.length;
-      const nextIdx = (slideIdx + 1) % HERO_SLIDES.length;
-      const cur = HERO_SLIDES[slideIdx];
-      const nxt = HERO_SLIDES[nextIdx];
-      if (mainImg) {
-        mainImg.src = cur.src;
-        mainImg.alt = cur.caption;
-      }
-      if (sideImg) {
-        sideImg.src = nxt.src;
-        sideImg.alt = nxt.caption;
-      }
-      if (sideBtn) {
-        sideBtn.setAttribute('aria-label', `Xem ảnh tiếp theo: ${nxt.caption}`);
-      }
-      if (labelEl) labelEl.textContent = cur.caption;
-      if (counterEl) counterEl.textContent = `${slideIdx + 1} / ${HERO_SLIDES.length}`;
+    const sticky = document.getElementById('home-opening-sticky');
+    const copyCol = document.getElementById('hero-copy-col');
+    const emblemSlot = document.getElementById('hero-emblem-slot');
+    const heroLogoBtn = document.getElementById('hero-logo-btn');
+    const fingerCue = document.getElementById('hero-finger-cue');
+    const storyBtn = document.getElementById('hero-logo-story-btn');
+    const welcomeAura = document.getElementById('hero-welcome-aura');
+    const welcomeRings = document.getElementById('hero-welcome-rings');
+    const welcomeCopy = document.getElementById('hero-welcome-copy');
+    const sub = welcomeCopy ? welcomeCopy.querySelector('.welcome-sub') : null;
+    const cue = document.getElementById('welcome-scroll-cue');
+    const typedEl = document.getElementById('welcome-greeting-typed');
+    const caret = document.getElementById('welcome-caret');
+    const runway = document.getElementById('hero-flow-runway');
+    const exploreSection = document.getElementById('home-explore-section');
+    const exploreInner = exploreSection ? exploreSection.querySelector('.container') : null;
+    const headerEl = document.querySelector('.site-header');
+    const phrase = 'Chào Mừng Bạn Đến Với CHẠM';
+
+    const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+    const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+
+    function resetBtnInline() {
+      if (!heroLogoBtn) return;
+      heroLogoBtn.style.position = '';
+      heroLogoBtn.style.left = '';
+      heroLogoBtn.style.top = '';
+      heroLogoBtn.style.width = '';
+      heroLogoBtn.style.zIndex = '';
+      heroLogoBtn.style.margin = '';
+      heroLogoBtn.style.transformOrigin = '';
+      heroLogoBtn.style.transform = '';
+      heroLogoBtn.style.opacity = '';
+      heroLogoBtn.style.pointerEvents = '';
     }
 
-    function restartTimer() {
-      stopHeroSlideshow();
-      if (reduced) return;
-      heroSlideTimer = setInterval(() => {
-        if (!labelEl || !labelEl.isConnected) {
-          stopHeroSlideshow();
-          return;
+    function resetExploreInline() {
+      if (exploreInner) {
+        exploreInner.style.transform = '';
+        exploreInner.style.opacity = '';
+      }
+      if (exploreSection) {
+        exploreSection.style.transform = '';
+        exploreSection.style.opacity = '';
+      }
+    }
+
+    function resetCopyInline() {
+      if (copyCol) {
+        copyCol.style.opacity = '';
+        copyCol.style.transform = '';
+        copyCol.style.pointerEvents = '';
+      }
+      if (storyBtn) {
+        storyBtn.style.opacity = '';
+        storyBtn.style.transform = '';
+        storyBtn.style.pointerEvents = '';
+      }
+      if (fingerCue) fingerCue.style.opacity = '';
+      if (emblemSlot) {
+        emblemSlot.style.minHeight = '';
+        emblemSlot.style.width = '';
+      }
+      if (welcomeAura) {
+        welcomeAura.style.opacity = '';
+        welcomeAura.style.transform = '';
+      }
+      if (welcomeRings) {
+        welcomeRings.style.opacity = '';
+        welcomeRings.style.transform = '';
+      }
+      if (welcomeCopy) {
+        welcomeCopy.style.top = '';
+        welcomeCopy.style.opacity = '';
+        welcomeCopy.style.transform = '';
+        welcomeCopy.style.pointerEvents = '';
+      }
+      if (sub) sub.style.opacity = '';
+      if (cue) {
+        cue.style.opacity = '';
+        cue.style.pointerEvents = '';
+      }
+      resetExploreInline();
+      stage.classList.remove('is-centered', 'is-mobile-welcome-active');
+    }
+
+    if (prefersReducedMotion()) {
+      stage.classList.add('is-reduced');
+      if (typedEl) typedEl.textContent = phrase;
+      if (caret) caret.classList.add('is-done');
+      resetBtnInline();
+      resetExploreInline();
+      return;
+    }
+
+    let isStickyDesktop = false;
+    let rafId = null;
+    let targetP = 0;
+    let smoothP = 0;
+    let targetApproach = 0;
+    let smoothApproach = 0;
+    let targetRunBottom = 0;
+    let metrics = {
+      moveX: 0,
+      moveY: 0,
+      targetScale: 0.82,
+      slotNaturalH: 0,
+      btnNaturalW: 0,
+      btnNaturalH: 0
+    };
+
+    function measure() {
+      if (!stage.isConnected || !heroLogoBtn) return;
+      isStickyDesktop = window.innerWidth >= 960 && window.innerHeight >= 650;
+      stage.classList.toggle('is-flow-mode', !isStickyDesktop);
+      resetBtnInline();
+      resetCopyInline();
+
+      const btnRect = heroLogoBtn.getBoundingClientRect();
+      metrics.btnNaturalW = btnRect.width;
+      metrics.btnNaturalH = btnRect.height;
+
+      if (isStickyDesktop && sticky) {
+        const stickyRect = sticky.getBoundingClientRect();
+        const targetCenterX = stickyRect.left + stickyRect.width / 2;
+        const targetCenterY = stickyRect.top + Math.min(stickyRect.height * 0.34, 280);
+        metrics.moveX = targetCenterX - (btnRect.left + btnRect.width / 2);
+        metrics.moveY = targetCenterY - (btnRect.top + btnRect.height / 2);
+        metrics.targetScale = Math.min(0.76, Math.max(0.56, 272 / Math.max(220, btnRect.width)));
+        if (welcomeCopy) {
+          welcomeCopy.style.top = `${Math.round(targetCenterY - stickyRect.top + (btnRect.height * metrics.targetScale) / 2 + 12)}px`;
         }
-        if (!slidePaused) setSlide(slideIdx + 1);
-      }, 6000);
+      } else if (emblemSlot) {
+        const slotRect = emblemSlot.getBoundingClientRect();
+        metrics.slotNaturalH = slotRect.height || btnRect.height;
+      }
     }
 
-    if (prevBtn) {
-      prevBtn.addEventListener('click', () => {
-        setSlide(slideIdx - 1);
-        restartTimer();
-      });
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener('click', () => {
-        setSlide(slideIdx + 1);
-        restartTimer();
-      });
-    }
-    if (sideBtn) {
-      sideBtn.addEventListener('click', () => {
-        setSlide(slideIdx + 1);
-        restartTimer();
-      });
-    }
-    if (stageEl) {
-      stageEl.addEventListener('mouseenter', () => { slidePaused = true; });
-      stageEl.addEventListener('mouseleave', () => { slidePaused = false; });
+    function readTargets() {
+      const headerH = headerEl ? headerEl.getBoundingClientRect().height : 64;
+      const vh = Math.max(1, window.innerHeight - headerH);
+      if (isStickyDesktop) {
+        const stageRect = stage.getBoundingClientRect();
+        targetP = clamp01((headerH - stageRect.top) / Math.max(1, stageRect.height - vh));
+        targetApproach = targetP;
+        targetRunBottom = stageRect.bottom;
+      } else if (runway) {
+        const runRect = runway.getBoundingClientRect();
+        targetP = clamp01((headerH - runRect.top) / Math.max(1, runRect.height - vh));
+        targetApproach = clamp01((window.innerHeight - runRect.top) / Math.max(1, vh * 0.72));
+        targetRunBottom = runRect.bottom;
+      }
     }
 
-    restartTimer();
+    function renderDesktop(p) {
+      const copyFade = 1 - easeInOutSine(clamp01(p / 0.24));
+      const glide = easeInOutSine(clamp01(p / 0.34));
+
+      if (copyCol) {
+        copyCol.style.opacity = copyFade.toFixed(3);
+        copyCol.style.transform = `translate3d(0, ${(-22 * (1 - copyFade)).toFixed(1)}px, 0)`;
+        copyCol.style.pointerEvents = copyFade < 0.2 ? 'none' : '';
+      }
+      if (storyBtn) {
+        storyBtn.style.opacity = copyFade.toFixed(3);
+        storyBtn.style.transform = `translate3d(0, ${(-22 * (1 - copyFade)).toFixed(1)}px, 0)`;
+        storyBtn.style.pointerEvents = copyFade < 0.2 ? 'none' : '';
+      }
+      if (fingerCue) {
+        fingerCue.style.opacity = (1 - easeInOutSine(clamp01(p / 0.16))).toFixed(3);
+      }
+
+      // Full dissolve out from p=0.74 -> 0.96 so welcome reaches exact opacity 0
+      const handoff = easeInOutSine(clamp01((p - 0.74) / 0.22));
+      const handoffY = -36 * handoff;
+      const handoffOpacity = 1 - handoff;
+      const handoffScale = 1 - 0.07 * handoff;
+
+      const auraPresence = easeOutCubic(clamp01((p - 0.14) / 0.18)) * handoffOpacity;
+      const auraScale = 0.86 + 0.18 * easeOutCubic(clamp01((p - 0.14) / 0.34)) - 0.06 * handoff;
+      if (welcomeAura) {
+        welcomeAura.style.opacity = auraPresence.toFixed(3);
+        welcomeAura.style.transform = `translate(-50%, -50%) scale(${auraScale.toFixed(3)})`;
+      }
+      if (welcomeRings) {
+        welcomeRings.style.opacity = auraPresence.toFixed(3);
+        welcomeRings.style.transform = `translate(-50%, -50%) scale(${auraScale.toFixed(3)})`;
+      }
+
+      if (heroLogoBtn) {
+        const tx = metrics.moveX * glide;
+        const ty = metrics.moveY * glide + handoffY;
+        const sc = (1 + (metrics.targetScale - 1) * glide) * handoffScale;
+        heroLogoBtn.style.transform =
+          glide < 0.001 && handoff < 0.001
+            ? ''
+            : `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+        heroLogoBtn.style.opacity = handoffOpacity.toFixed(3);
+        heroLogoBtn.style.pointerEvents = handoffOpacity < 0.15 ? 'none' : '';
+      }
+
+      if (welcomeCopy) {
+        const welcomeIn = easeOutCubic(clamp01((p - 0.2) / 0.14));
+        const welcomeVis = welcomeIn * handoffOpacity;
+        const wSlide = (1 - welcomeIn) * 18 + handoffY;
+        welcomeCopy.style.opacity = welcomeVis.toFixed(3);
+        welcomeCopy.style.transform = `translate3d(-50%, ${wSlide.toFixed(2)}px, 0)`;
+        welcomeCopy.style.pointerEvents = welcomeVis > 0.25 ? 'auto' : 'none';
+      }
+
+      const typeP = clamp01((p - 0.24) / 0.38);
+      if (typedEl) typedEl.textContent = phrase.slice(0, Math.round(typeP * phrase.length));
+      if (caret) caret.classList.toggle('is-done', typeP <= 0 || typeP >= 1);
+
+      if (sub) sub.style.opacity = easeOutCubic(clamp01((p - 0.5) / 0.16)).toFixed(3);
+      if (cue) {
+        const cueOp = easeOutCubic(clamp01((p - 0.58) / 0.12));
+        cue.style.opacity = cueOp.toFixed(3);
+        cue.style.pointerEvents = cueOp > 0.25 && handoffOpacity > 0.25 ? 'auto' : 'none';
+      }
+
+      // Smooth cross-dissolve transition into Section 2 (#home-explore-section)
+      if (exploreInner) {
+        if (p > 0.05 && p < 0.995) {
+          const sec2In = easeOutCubic(clamp01((p - 0.72) / 0.26));
+          exploreInner.style.transform = `translate3d(0, ${((1 - sec2In) * 32).toFixed(1)}px, 0)`;
+          exploreInner.style.opacity = (0.45 + 0.55 * sec2In).toFixed(3);
+        } else {
+          resetExploreInline();
+        }
+      }
+
+      stage.classList.toggle('is-centered', p >= 0.2 && p < 0.94);
+    }
+
+    function renderMobile(p, approach) {
+      if (!runway || !emblemSlot || !heroLogoBtn) return;
+      const headerH = headerEl ? headerEl.getBoundingClientRect().height : 58;
+      const vh = Math.max(1, window.innerHeight - headerH);
+
+      if (approach <= 0.02 || targetRunBottom <= headerH) {
+        resetBtnInline();
+        emblemSlot.style.minHeight = '';
+        emblemSlot.style.width = '';
+        if (fingerCue) fingerCue.style.opacity = '1';
+        if (welcomeAura) {
+          welcomeAura.style.opacity = '0';
+          welcomeAura.style.transform = '';
+        }
+        if (welcomeRings) {
+          welcomeRings.style.opacity = '0';
+          welcomeRings.style.transform = '';
+        }
+        if (welcomeCopy) {
+          welcomeCopy.style.opacity = '0';
+          welcomeCopy.style.pointerEvents = 'none';
+        }
+        if (typedEl) typedEl.textContent = '';
+        if (caret) caret.classList.add('is-done');
+        stage.classList.remove('is-centered', 'is-mobile-welcome-active');
+        return;
+      }
+
+      emblemSlot.style.minHeight = `${Math.round(metrics.slotNaturalH || metrics.btnNaturalH)}px`;
+      emblemSlot.style.width = '100%';
+
+      const slotRect = emblemSlot.getBoundingClientRect();
+      const slotCenterX = slotRect.left + slotRect.width / 2;
+      const slotCenterY = slotRect.top + slotRect.height / 2;
+      const btnH = metrics.btnNaturalH || heroLogoBtn.getBoundingClientRect().height || 220;
+      const btnW = metrics.btnNaturalW || heroLogoBtn.getBoundingClientRect().width || 220;
+      const targetX = window.innerWidth / 2;
+      const mScale = window.innerWidth <= 350 ? 0.68 : 0.78;
+      const targetY = headerH + Math.min(vh * 0.25, (btnH * mScale) / 2 + 26);
+
+      const glide = easeInOutSine(clamp01(approach * 0.62 + clamp01(p / 0.28) * 0.38));
+      const handoff = easeInOutSine(clamp01((p - 0.74) / 0.22));
+      const handoffY = -30 * handoff;
+      const handoffOpacity = 1 - handoff;
+      const handoffScale = 1 - 0.06 * handoff;
+
+      const auraPresence = easeOutCubic(clamp01(approach * 0.9)) * handoffOpacity;
+      if (welcomeAura) {
+        welcomeAura.style.opacity = auraPresence.toFixed(3);
+      }
+      if (welcomeRings) {
+        const ringScale = 0.88 + 0.14 * glide - 0.06 * handoff;
+        welcomeRings.style.opacity = auraPresence.toFixed(3);
+        welcomeRings.style.transform = `translate(-50%, -50%) scale(${ringScale.toFixed(3)})`;
+      }
+
+      const dx = (slotCenterX - targetX) * (1 - glide);
+      const curY = (slotCenterY - btnH / 2) * (1 - glide) + (targetY - btnH / 2) * glide + handoffY;
+      const sc = (1 + (mScale - 1) * glide) * handoffScale;
+
+      heroLogoBtn.style.position = 'fixed';
+      heroLogoBtn.style.left = '50%';
+      heroLogoBtn.style.top = '0';
+      heroLogoBtn.style.width = `${Math.round(btnW)}px`;
+      heroLogoBtn.style.zIndex = '40';
+      heroLogoBtn.style.margin = '0';
+      heroLogoBtn.style.transformOrigin = 'center center';
+      heroLogoBtn.style.transform = `translate3d(calc(-50% + ${dx.toFixed(2)}px), ${curY.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+      heroLogoBtn.style.opacity = handoffOpacity.toFixed(3);
+      heroLogoBtn.style.pointerEvents = handoffOpacity < 0.15 ? 'none' : '';
+
+      if (fingerCue) fingerCue.style.opacity = (1 - easeInOutSine(clamp01(glide * 1.4))).toFixed(3);
+
+      if (welcomeCopy) {
+        const welcomeTop = Math.round(targetY + (btnH * mScale) / 2 + 12);
+        const welcomeIn = easeOutCubic(clamp01((p - 0.08) / 0.14));
+        const welcomeVis = welcomeIn * handoffOpacity;
+        const wSlide = (1 - welcomeIn) * 14 + handoffY;
+        welcomeCopy.style.top = `${welcomeTop}px`;
+        welcomeCopy.style.opacity = welcomeVis.toFixed(3);
+        welcomeCopy.style.transform = `translate3d(-50%, ${wSlide.toFixed(2)}px, 0)`;
+        welcomeCopy.style.pointerEvents = welcomeVis > 0.25 ? 'auto' : 'none';
+      }
+
+      const typeP = clamp01((p - 0.12) / 0.44);
+      if (typedEl) typedEl.textContent = phrase.slice(0, Math.round(typeP * phrase.length));
+      if (caret) caret.classList.toggle('is-done', typeP <= 0 || typeP >= 1);
+
+      if (sub) sub.style.opacity = easeOutCubic(clamp01((p - 0.5) / 0.16)).toFixed(3);
+      if (cue) {
+        const cueOp = easeOutCubic(clamp01((p - 0.58) / 0.14));
+        cue.style.opacity = cueOp.toFixed(3);
+        cue.style.pointerEvents = cueOp > 0.25 && handoffOpacity > 0.25 ? 'auto' : 'none';
+      }
+
+      stage.classList.toggle('is-centered', handoffOpacity > 0.05);
+      stage.classList.toggle('is-mobile-welcome-active', handoffOpacity > 0.02);
+    }
+
+    function renderFrame() {
+      if (isStickyDesktop) renderDesktop(smoothP);
+      else renderMobile(smoothP, smoothApproach);
+    }
+
+    function tick() {
+      rafId = null;
+      if (!stage.isConnected) return;
+      readTargets();
+      const baseLerp = isStickyDesktop ? 0.11 : 0.13;
+      const dP = targetP - smoothP;
+      const dA = targetApproach - smoothApproach;
+      const lerpP = Math.abs(dP) > 0.35 ? 0.22 : baseLerp;
+      const lerpA = Math.abs(dA) > 0.35 ? 0.22 : baseLerp;
+
+      if (Math.abs(dP) < 0.0005 && Math.abs(dA) < 0.0005) {
+        smoothP = targetP;
+        smoothApproach = targetApproach;
+        renderFrame();
+        return;
+      }
+
+      smoothP += dP * lerpP;
+      smoothApproach += dA * lerpA;
+      renderFrame();
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function scheduleUpdate() {
+      readTargets();
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function snapAndRender() {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      measure();
+      readTargets();
+      smoothP = targetP;
+      smoothApproach = targetApproach;
+      renderFrame();
+    }
+
+    snapAndRender();
+
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', snapAndRender, { passive: true });
+    window.addEventListener('load', snapAndRender, { once: true });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (stage.isConnected) snapAndRender();
+      });
+    }
+
+    cleanupWelcomeScroll = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', snapAndRender);
+      window.removeEventListener('load', snapAndRender);
+      resetBtnInline();
+      resetCopyInline();
+      stage.classList.remove('is-flow-mode', 'is-reduced');
+    };
   }
 
   /* ========================================================================
-     6. UNIFIED 7-BAND RENDERER (Dải 1 -> Dải 7)
+     6. UNIFIED CONTENT RENDERER
      ======================================================================== */
   function renderUnifiedBandPage(sectionKey, viewerPrefix) {
     const data = window.CHAM_DATA[sectionKey];
@@ -1036,9 +1601,9 @@
           <div class="container">
             <div class="band-header">
               <div class="band-title-wrap">
-                <span class="band-badge">${escapeHtml(band.num)}</span>
+                ${band.num ? `<span class="band-badge">${escapeHtml(band.num)}</span>` : ''}
                 <div>
-                  <h2 class="band-title">${escapeHtml(band.title)}</h2>
+                  <h2 class="band-title" data-typewriter>${escapeHtml(band.title)}</h2>
                   <p class="band-subtitle">${escapeHtml(band.subtitle)}</p>
                 </div>
               </div>
@@ -1081,18 +1646,18 @@
     };
 
     appMain.innerHTML = `
-      <section class="page-masthead">
-        <div class="container masthead-grid ${data.heroBg ? '' : 'no-media'}">
-          <div class="masthead-copy">
-            <div class="breadcrumb"><a href="#home">Trang chủ</a><span>/</span><span>${escapeHtml(data.title)}</span></div>
-            <h1>${escapeHtml(data.title)}</h1>
-            <p>${escapeHtml(data.subtitle)}</p>
-          </div>
+      <section class="page-masthead masthead-panoramic">
+        <div class="container">
+          <div class="breadcrumb"><a href="#home">Trang chủ</a><span>/</span><span>${escapeHtml(data.title)}</span></div>
           ${data.heroBg ? `
-            <figure class="masthead-figure">
+            <figure class="masthead-banner-frame">
               <img src="${escapeHtml(data.heroBg)}" alt="${escapeHtml(data.title)}" />
             </figure>
           ` : ''}
+          <div class="masthead-copy">
+            <h1>${escapeHtml(data.title)}</h1>
+            <p>${escapeHtml(data.subtitle)}</p>
+          </div>
         </div>
       </section>
 
@@ -1101,7 +1666,7 @@
           <div class="band-nav-list">
             ${data.bands.map((b) => {
               const shortLabel = BAND_SHORT_LABELS[b.id] || b.title;
-              return `<button type="button" class="band-chip" data-scroll-to="${escapeHtml(b.id)}" title="${escapeHtml(b.title)}" aria-label="${escapeHtml(`${b.num}: ${b.title}`)}"><span class="band-chip-num">${escapeHtml(b.num)}</span><span>${escapeHtml(shortLabel)}</span></button>`;
+              return `<button type="button" class="band-chip" data-scroll-to="${escapeHtml(b.id)}" title="${escapeHtml(b.title)}" aria-label="${escapeHtml(b.title)}"><span>${escapeHtml(shortLabel)}</span></button>`;
             }).join('')}
           </div>
         </div>
@@ -1222,16 +1787,16 @@
     const mapIntro = window.CHAM_DATA && window.CHAM_DATA.mapIntro;
 
     appMain.innerHTML = `
-      <section class="page-masthead">
-        <div class="container masthead-grid">
+      <section class="page-masthead masthead-panoramic">
+        <div class="container">
+          <div class="breadcrumb"><a href="#home">Trang chủ</a><span>/</span><span>3D Địa Danh HCM</span></div>
+          <figure class="masthead-banner-frame">
+            <img src="assets/images/banner-mo-hinh-3d.jpg" alt="Mô hình 3D – Dấu ấn di sản" />
+          </figure>
           <div class="masthead-copy">
-            <div class="breadcrumb"><a href="#home">Trang chủ</a><span>/</span><span>Điểm chạm Thành phố Bác</span></div>
-            <h1>Bản đồ Điểm chạm Thành phố Bác</h1>
+            <h1>3D Địa Danh HCM – Bản đồ Điểm chạm Thành phố Bác</h1>
             <p>Khám phá tri thức lịch sử, văn hóa và Không gian văn hóa Hồ Chí Minh tại 5 điểm chạm tiêu biểu trên bản đồ TP.HCM mở rộng (từ 01/07/2025): Phường Xóm Chiếu, Phường Tân Bình, Phường Sài Gòn, Phường Bến Thành và Xã Củ Chi – An Nhơn Tây.</p>
           </div>
-          <figure class="masthead-figure">
-            <img src="assets/images/ben-thanh.jpg" alt="Chợ Bến Thành – Điểm chạm Thành phố Bác" />
-          </figure>
         </div>
       </section>
 
@@ -1274,7 +1839,7 @@
               </div>
             </div>
           </div>
-          ${render3DViewerHTML('map', ['nharong', 'benthanh', 'langbac'], 'nharong')}
+          ${render3DViewerHTML('map', ['nharong', 'nhathoducba', 'ubnd', 'denbenduoc', 'dinhdoclap'], 'nharong')}
         </div>
       </section>
     `;
@@ -1286,32 +1851,31 @@
   }
 
   /* ========================================================================
-     8. CONNECT PAGE (5 Dải + Quiz with Progress Bar + Direct DOM Submit)
+     8. CONNECT PAGE (5 Sections + Quiz with Progress Bar + Direct DOM Submit)
      ======================================================================== */
   function renderConnectPage() {
     const storedReflections = storageGet('cham_reflections', null) || window.CHAM_DATA.initialReflections || [];
     const storedSubmissions = storageGet('cham_submissions', []);
 
     appMain.innerHTML = `
-      <section class="page-masthead">
-        <div class="container masthead-grid">
+      <section class="page-masthead masthead-panoramic">
+        <div class="container">
+          <div class="breadcrumb"><a href="#home">Trang chủ</a><span>/</span><span>Kết nối &amp; Gửi bài</span></div>
+          <figure class="masthead-banner-frame">
+            <img src="assets/images/banner-ket-noi.jpg" alt="Kết nối sức mạnh tuổi trẻ" />
+          </figure>
           <div class="masthead-copy">
-            <div class="breadcrumb"><a href="#home">Trang chủ</a><span>/</span><span>Kết nối &amp; Gửi bài</span></div>
             <h1>Kết nối &amp; Gửi bài</h1>
             <p>Nơi giao lưu cảm nhận, thử sức trò chơi trí tuệ và gửi tác phẩm sáng tạo của học sinh THPT Thành phố Hồ Chí Minh.</p>
           </div>
-          <figure class="masthead-figure">
-            <img src="assets/images/buu-dien-sai-gon.jpg" alt="Bưu điện Trung tâm Sài Gòn" />
-          </figure>
         </div>
       </section>
 
-      <!-- Dải 1: Giới thiệu -->
+      <!-- Phần 1: Giới thiệu -->
       <section class="band-section">
         <div class="container">
           <div class="band-header">
             <div class="band-title-wrap">
-              <span class="band-badge">Dải 1</span>
               <div>
                 <h2 class="band-title">Giới thiệu chuyên mục Kết nối</h2>
                 <p class="band-subtitle">Cộng đồng học sinh THPT cùng chung tay xây dựng Không gian văn hóa số</p>
@@ -1323,12 +1887,11 @@
         </div>
       </section>
 
-      <!-- Dải 2: Thư / Cảm nhận / Chia sẻ -->
+      <!-- Phần 2: Thư / Cảm nhận / Chia sẻ -->
       <section class="band-section band-alt">
         <div class="container">
           <div class="band-header">
             <div class="band-title-wrap">
-              <span class="band-badge">Dải 2</span>
               <div>
                 <h2 class="band-title">Thư / Cảm nhận / Chia sẻ</h2>
                 <p class="band-subtitle">Những dòng tâm tình từ học sinh và thầy cô tham gia dự án CHẠM</p>
@@ -1346,12 +1909,11 @@
         </div>
       </section>
 
-      <!-- Dải 3: Trò chơi trí tuệ -->
+      <!-- Phần 3: Trò chơi trí tuệ -->
       <section class="band-section">
         <div class="container">
           <div class="band-header">
             <div class="band-title-wrap">
-              <span class="band-badge">Dải 3</span>
               <div>
                 <h2 class="band-title">Trò chơi trí tuệ: Hành trình theo chân Bác</h2>
                 <p class="band-subtitle">Trả lời 5 câu hỏi trắc nghiệm để thử sức hiểu biết lịch sử và văn hóa TP.HCM</p>
@@ -1362,12 +1924,11 @@
         </div>
       </section>
 
-      <!-- Dải 4: Gửi bài -->
+      <!-- Phần 4: Gửi bài -->
       <section class="band-section band-alt">
         <div class="container">
           <div class="band-header">
             <div class="band-title-wrap">
-              <span class="band-badge">Dải 4</span>
               <div>
                 <h2 class="band-title">Gửi bài sáng tác &amp; Chia sẻ cảm nhận</h2>
                 <p class="band-subtitle">Đóng góp thơ, văn, tranh vẽ, podcast hoặc cảm nhận cho Không gian CHẠM</p>
@@ -1424,12 +1985,11 @@
         </div>
       </section>
 
-      <!-- Dải 5: Hậu trường -->
+      <!-- Phần 5: Hậu trường -->
       <section class="band-section">
         <div class="container">
           <div class="band-header">
             <div class="band-title-wrap">
-              <span class="band-badge">Dải 5</span>
               <div>
                 <h2 class="band-title">Hậu trường thực hiện dự án</h2>
                 <p class="band-subtitle">Hành trình kiến tạo CHẠM của thầy và trò Trường THPT Nguyễn Chí Thanh</p>
@@ -1443,7 +2003,7 @@
             </div>
             <div class="editorial-entry">
               <h3>Sáng tạo nội dung</h3>
-              <p>Thu âm podcast, vẽ tranh truyền thống, dựng mô hình 3D Bến Nhà Rồng – Lăng Bác – Chợ Bến Thành và số hóa 5 tác phẩm Ngữ văn 12.</p>
+              <p>Thu âm podcast, vẽ tranh truyền thống, dựng 5 mô hình 3D di sản (Bến Nhà Rồng, Nhà thờ Đức Bà, UBND Thành phố, Đền Bến Dược, Dinh Độc Lập) và số hóa 5 tác phẩm Ngữ văn 12.</p>
             </div>
             <div class="editorial-entry">
               <h3>Lan tỏa</h3>
@@ -1743,7 +2303,7 @@
   function toggleNightMode() {
     const isNight = document.body.classList.toggle('night-mode');
     storageSet('cham_night_mode', isNight ? '1' : '0');
-    showToast(isNight ? 'Đã bật chế độ đọc đêm' : 'Đã về nền giấy gió');
+    showToast(isNight ? 'Đã bật chế độ đọc đêm' : 'Đã về nền giấy dó');
   }
   ['theme-toggle-btn', 'mobile-theme-toggle-btn'].forEach((id) => {
     const el = document.getElementById(id);
@@ -1771,9 +2331,11 @@
       return;
     }
     if (activeSpeakBtn === btn) {
-      stopSpeech();
+      stopLogoVoice();
+    stopSpeech();
       return;
     }
+    stopLogoVoice();
     stopSpeech();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'vi-VN';
@@ -1986,10 +2548,10 @@
     const items = [];
     const data = window.CHAM_DATA || {};
     const sectionMap = [
-      { key: 'loiBac', hash: 'loi-bac', label: 'Lời Bác sáng đời ta' },
-      { key: 'hocThoVan', hash: 'hoc-tho-van', label: 'Học thơ văn Bác Hồ' },
-      { key: 'tuHaoTphcm', hash: 'tu-hao-tphcm', label: 'Tự hào TP mang tên Bác' },
-      { key: 'khongGianTruongEm', hash: 'khong-gian-truong-em', label: 'Không gian trường em' }
+      { key: 'loiBac', hash: 'loi-bac', label: 'Lời Bác Sáng Đời Ta' },
+      { key: 'hocThoVan', hash: 'hoc-tho-van', label: 'Học Thơ Văn Bác Hồ' },
+      { key: 'tuHaoTphcm', hash: 'tu-hao-tphcm', label: 'Tự Hào Thành Phố Mang Tên Bác' },
+      { key: 'khongGianTruongEm', hash: 'khong-gian-truong-em', label: 'Không Gian Văn Hóa Trường Em' }
     ];
 
     function push(entry) {
@@ -1999,6 +2561,34 @@
       });
     }
 
+    // Prioritize interactive 3D heritage models and logo story above long section snippets
+    if (data.brand && data.brand.logoStory) {
+      const ls = data.brand.logoStory;
+      push({
+        hash: 'home',
+        bandId: null,
+        action: 'logo-story',
+        meta: 'Biểu trưng CHẠM • Thuyết minh logo',
+        title: ls.title,
+        snippet: `${ls.buttonLabel} ${ls.intro} ${(ls.pillars || []).map((p) => `${p.label}: ${p.desc}`).join(' ')}`
+      });
+    }
+
+    const meta3D = (window.CHAM_3D && window.CHAM_3D.MODEL_META) || {};
+    ['nharong', 'nhathoducba', 'ubnd', 'denbenduoc', 'dinhdoclap'].forEach((modelKey) => {
+      const m = meta3D[modelKey];
+      if (!m) return;
+      push({
+        hash: 'home',
+        bandId: null,
+        action: '3d-model',
+        modelKey,
+        meta: 'Mô hình 3D di sản TP.HCM',
+        title: m.name,
+        snippet: m.desc || ''
+      });
+    });
+
     sectionMap.forEach(({ key, hash, label }) => {
       const sec = data[key];
       if (!sec || !sec.bands) return;
@@ -2006,7 +2596,7 @@
         push({
           hash,
           bandId: b.id,
-          meta: `${label} • ${b.num}`,
+          meta: b.num ? `${label} • ${b.num}` : label,
           title: b.title,
           snippet: b.subtitle || ''
         });
@@ -2198,6 +2788,35 @@
       btn.addEventListener('click', () => {
         const picked = visible[i];
         closeSearch();
+        if (picked.action === 'logo-story') {
+          if ((window.location.hash || '#home') !== '#home') {
+            window.location.hash = '#home';
+            setTimeout(openLogoStoryModal, 100);
+          } else {
+            openLogoStoryModal();
+          }
+          return;
+        }
+        if (picked.action === '3d-model' && picked.modelKey) {
+          const activateHomeModel = () => {
+            const shell = document.getElementById('home-3d-shell');
+            if (shell) {
+              shell.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+            }
+            const tabBtn = document.querySelector(`#home-3d-tabs .viewer-tab-btn[data-model="${picked.modelKey}"]`);
+            if (tabBtn) tabBtn.click();
+            const meta = window.CHAM_3D && window.CHAM_3D.MODEL_META && window.CHAM_3D.MODEL_META[picked.modelKey];
+            const infoEl = document.getElementById('home-3d-info-text');
+            if (meta && infoEl) infoEl.textContent = `${meta.name} — ${meta.desc}`;
+          };
+          if ((window.location.hash || '#home') !== '#home') {
+            window.location.hash = '#home';
+            setTimeout(activateHomeModel, 160);
+          } else {
+            activateHomeModel();
+          }
+          return;
+        }
         const targetHash = `#${picked.hash}`;
         const alreadyOnPage = (window.location.hash || '#home') === targetHash;
         window.location.hash = targetHash;
@@ -2318,7 +2937,222 @@
 
   function initScrollReveal() {
     cleanupScrollReveal();
-    // Elements render immediately visible at opacity: 1 for crisp fast scrolling.
+    const reduced = prefersReducedMotion();
+    const siteFooter = document.querySelector('.site-footer');
+
+    // Auto-annotate BOTH large blocks and small elements across #app-main & footer
+    // (strictly skipping Hero #home-opening-stage / .opening-edition & .page-masthead)
+    function isInsideStaticTop(el) {
+      return Boolean(el.closest('#home-opening-stage, .opening-edition, .page-masthead'));
+    }
+
+    function tagReveal(root, selector, kind) {
+      if (!root) return;
+      root.querySelectorAll(selector).forEach((el) => {
+        if (isInsideStaticTop(el)) return;
+        if (!el.hasAttribute('data-reveal')) {
+          el.setAttribute('data-reveal', kind);
+        }
+      });
+    }
+
+    // Large structural blocks
+    tagReveal(
+      appMain,
+      '.section-header, .chapter-banner-card, .manifesto-prose, .manifesto-art-card, .mosaic-tile, .viewer-3d-shell, .channel-card, .band-header, .art-plate, .media-card, .poem-box, .quiz-box, .form-panel, .map-board, .touchpoint-detail-card, .editorial-table-wrap, .journey-step, .urban-card, .citizen-pillar, .ebook-callout',
+      'up'
+    );
+    tagReveal(siteFooter, '.footer-grid > div', 'up');
+
+    // Smaller content details (subtle directional entrance/exit)
+    tagReveal(
+      appMain,
+      '.section-lead, .manifesto-prose p, .manifesto-slogan, .manifesto-links a, .editorial-note, .editorial-entry, .quote-item, .chapter-banner-info h3, .chapter-banner-info p, .chapter-banner-cta, .channel-head, .channel-desc, .channel-link-cta, .band-subtitle, .map-merger-item',
+      'up'
+    );
+    tagReveal(siteFooter, '.footer-links li, .footer-bottom span', 'up');
+
+    appMain.querySelectorAll('.band-title').forEach((el) => {
+      if (!el.hasAttribute('data-typewriter')) {
+        el.setAttribute('data-typewriter', '');
+      }
+    });
+
+    const twTargets = appMain.querySelectorAll('[data-typewriter]');
+    const revealTargets = Array.from(document.querySelectorAll('#app-main [data-reveal], .site-footer [data-reveal]')).filter(
+      (el) => !isInsideStaticTop(el)
+    );
+
+    // Prepare zero-CLS typewriter markup
+    const twItems = [];
+    twTargets.forEach((heading) => {
+      const fullText = (heading.getAttribute('data-tw-text') || heading.textContent || '').trim();
+      if (!fullText) return;
+      heading.setAttribute('data-tw-text', fullText);
+      heading.setAttribute('aria-label', fullText);
+      heading.innerHTML = `<span class="tw-wrap"><span class="tw-ghost" aria-hidden="true">${escapeHtml(fullText)}</span><span class="tw-live" aria-hidden="true"><span class="tw-text"></span><span class="tw-caret"></span></span></span>`;
+      const textEl = heading.querySelector('.tw-text');
+      const caretEl = heading.querySelector('.tw-caret');
+      twItems.push({ el: heading, textEl, caretEl, fullText, timers: new Set(), active: false });
+    });
+
+    function stopTypewriterItem(item) {
+      item.timers.forEach((t) => {
+        clearTimeout(t);
+        typewriterTimers.delete(t);
+      });
+      item.timers.clear();
+      item.active = false;
+      item.el.dataset.twActive = '0';
+      if (item.textEl) item.textEl.textContent = '';
+      if (item.caretEl) item.caretEl.classList.remove('is-done');
+    }
+
+    function runTypewriter(item) {
+      if (item.active || !item.textEl) return;
+      stopTypewriterItem(item);
+      item.active = true;
+      item.el.dataset.twActive = '1';
+      if (reduced) {
+        item.textEl.textContent = item.fullText;
+        if (item.caretEl) item.caretEl.classList.add('is-done');
+        return;
+      }
+      const speed = Math.max(11, Math.min(24, Math.floor(720 / Math.max(1, item.fullText.length))));
+      let pos = 0;
+      const step = (prevTimer) => {
+        if (prevTimer) {
+          item.timers.delete(prevTimer);
+          typewriterTimers.delete(prevTimer);
+        }
+        if (!item.el.isConnected || !item.active) return;
+        pos++;
+        item.textEl.textContent = item.fullText.slice(0, pos);
+        if (pos < item.fullText.length) {
+          let nextTimer = null;
+          nextTimer = setTimeout(() => step(nextTimer), speed);
+          item.timers.add(nextTimer);
+          typewriterTimers.add(nextTimer);
+        } else if (item.caretEl) {
+          let doneTimer = null;
+          doneTimer = setTimeout(() => {
+            item.timers.delete(doneTimer);
+            typewriterTimers.delete(doneTimer);
+            if (item.active && item.caretEl) item.caretEl.classList.add('is-done');
+          }, 500);
+          item.timers.add(doneTimer);
+          typewriterTimers.add(doneTimer);
+        }
+      };
+      step(null);
+    }
+
+    if (reduced) {
+      document.body.classList.remove('has-reveal-motion');
+      twItems.forEach((it) => runTypewriter(it));
+      revealTargets.forEach((el) => el.classList.add('is-revealed'));
+      return;
+    }
+
+    document.body.classList.add('has-reveal-motion');
+
+    // Stagger sibling reveal delays (capped at 250ms for crisp bidirectional feel)
+    revealTargets.forEach((el, idx) => {
+      const parent = el.parentElement;
+      const sibIndex = parent
+        ? Array.from(parent.children).filter((ch) => ch.hasAttribute && ch.hasAttribute('data-reveal')).indexOf(el)
+        : idx;
+      const delayIdx = sibIndex >= 0 ? sibIndex : idx;
+      el.style.setProperty('--reveal-delay', `${Math.min(250, (delayIdx % 6) * 50)}ms`);
+    });
+
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+
+    // Initial viewport pass so elements already visible render immediately
+    twItems.forEach((it) => {
+      const rect = it.el.getBoundingClientRect();
+      if (rect.top < vh && rect.bottom > 0) {
+        it.active = true;
+        it.el.dataset.twActive = '1';
+        if (it.textEl) it.textEl.textContent = it.fullText;
+        if (it.caretEl) it.caretEl.classList.add('is-done');
+      }
+    });
+    revealTargets.forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh && rect.bottom > 0) {
+        el.classList.add('is-revealed');
+        el.removeAttribute('data-reveal-from');
+      } else {
+        el.dataset.revealFrom = rect.top < 0 ? 'top' : 'bottom';
+      }
+    });
+
+    if ('IntersectionObserver' in window) {
+      twObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const match = twItems.find((it) => it.el === entry.target);
+            if (!match) return;
+            if (entry.isIntersecting) {
+              runTypewriter(match);
+            } else {
+              stopTypewriterItem(match);
+            }
+          });
+        },
+        { threshold: 0.15, rootMargin: '0px 0px -2% 0px' }
+      );
+      twItems.forEach((it) => twObserver.observe(it.el));
+
+      revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const el = entry.target;
+            if (entry.isIntersecting) {
+              el.classList.add('is-revealed');
+              el.removeAttribute('data-reveal-from');
+            } else {
+              el.classList.remove('is-revealed');
+              el.dataset.revealFrom = entry.boundingClientRect.top < 0 ? 'top' : 'bottom';
+            }
+          });
+        },
+        { threshold: 0.04, rootMargin: '0px 0px -2% 0px' }
+      );
+      revealTargets.forEach((el) => revealObserver.observe(el));
+    } else {
+      twItems.forEach((it) => runTypewriter(it));
+      revealTargets.forEach((el) => el.classList.add('is-revealed'));
+    }
+
+    // Light throttled scroll safety sweep ensures elements currently in view always stay revealed
+    let scrollRaf = null;
+    function checkVisibleOnScroll() {
+      scrollRaf = null;
+      const curVh = window.innerHeight || vh;
+      revealTargets.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < curVh * 0.98 && rect.bottom > curVh * 0.02) {
+          el.classList.add('is-revealed');
+          el.removeAttribute('data-reveal-from');
+        }
+      });
+    }
+    function onScrollCheck() {
+      if (scrollRaf !== null) return;
+      scrollRaf = requestAnimationFrame(checkVisibleOnScroll);
+    }
+    window.addEventListener('scroll', onScrollCheck, { passive: true });
+    revealScrollCleanup = () => {
+      if (scrollRaf !== null) {
+        cancelAnimationFrame(scrollRaf);
+        scrollRaf = null;
+      }
+      window.removeEventListener('scroll', onScrollCheck);
+    };
+
+    revealSweepTimer = setTimeout(checkVisibleOnScroll, 1000);
   }
 
   const progressBar = document.getElementById('reading-progress');
@@ -2370,7 +3204,12 @@
     closeReaderPopover();
     closeModal();
     cleanupActive3D();
-    stopHeroSlideshow();
+    cleanupScrollReveal();
+    if (cleanupWelcomeScroll) {
+      cleanupWelcomeScroll();
+      cleanupWelcomeScroll = null;
+    }
+    stopLogoVoice();
     stopSpeech();
 
     try {
