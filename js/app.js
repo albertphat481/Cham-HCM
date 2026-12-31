@@ -702,7 +702,6 @@
             </a>
           </div>
         </div>
-        <div class="opening-flow-runway" id="hero-flow-runway" aria-hidden="true"></div>
       </section>
 
       <!-- 2. KHÁM PHÁ KHÔNG GIAN CHẠM (2×3 Panoramic Exhibition Plates) -->
@@ -891,7 +890,7 @@
 
     const sticky = document.getElementById('home-opening-sticky');
     const copyCol = document.getElementById('hero-copy-col');
-    const emblemSlot = document.getElementById('hero-emblem-slot');
+    const copyNodes = copyCol ? Array.from(copyCol.children) : [];
     const heroLogoBtn = document.getElementById('hero-logo-btn');
     const fingerCue = document.getElementById('hero-finger-cue');
     const storyBtn = document.getElementById('hero-logo-story-btn');
@@ -902,7 +901,6 @@
     const cue = document.getElementById('welcome-scroll-cue');
     const typedEl = document.getElementById('welcome-greeting-typed');
     const caret = document.getElementById('welcome-caret');
-    const runway = document.getElementById('hero-flow-runway');
     const exploreSection = document.getElementById('home-explore-section');
     const exploreInner = exploreSection ? exploreSection.querySelector('.container') : null;
     const headerEl = document.querySelector('.site-header');
@@ -942,16 +940,17 @@
         copyCol.style.transform = '';
         copyCol.style.pointerEvents = '';
       }
+      copyNodes.forEach((node) => {
+        node.style.opacity = '';
+        node.style.transform = '';
+        node.style.pointerEvents = '';
+      });
       if (storyBtn) {
         storyBtn.style.opacity = '';
         storyBtn.style.transform = '';
         storyBtn.style.pointerEvents = '';
       }
       if (fingerCue) fingerCue.style.opacity = '';
-      if (emblemSlot) {
-        emblemSlot.style.minHeight = '';
-        emblemSlot.style.width = '';
-      }
       if (welcomeAura) {
         welcomeAura.style.opacity = '';
         welcomeAura.style.transform = '';
@@ -972,7 +971,7 @@
         cue.style.pointerEvents = '';
       }
       resetExploreInline();
-      stage.classList.remove('is-centered', 'is-mobile-welcome-active');
+      stage.classList.remove('is-centered', 'is-short-fallback');
     }
 
     if (prefersReducedMotion()) {
@@ -984,78 +983,85 @@
       return;
     }
 
-    let isStickyDesktop = false;
+    let isShortFallback = false;
     let rafId = null;
     let targetP = 0;
     let smoothP = 0;
-    let targetApproach = 0;
-    let smoothApproach = 0;
-    let targetRunBottom = 0;
+    let lastWinW = window.innerWidth;
+    let lastWinH = window.innerHeight;
     let metrics = {
       moveX: 0,
       moveY: 0,
-      targetScale: 0.82,
-      slotNaturalH: 0,
-      btnNaturalW: 0,
-      btnNaturalH: 0
+      targetScale: 0.82
     };
 
     function measure() {
       if (!stage.isConnected || !heroLogoBtn) return;
-      isStickyDesktop = window.innerWidth >= 960 && window.innerHeight >= 650;
-      stage.classList.toggle('is-flow-mode', !isStickyDesktop);
+      isShortFallback = window.innerHeight < 580;
       resetBtnInline();
       resetCopyInline();
+      stage.classList.toggle('is-short-fallback', isShortFallback);
 
+      if (isShortFallback) {
+        if (typedEl) typedEl.textContent = phrase;
+        if (caret) caret.classList.add('is-done');
+        return;
+      }
+
+      if (!sticky) return;
+      const isMobileLayout = window.innerWidth < 960;
       const btnRect = heroLogoBtn.getBoundingClientRect();
-      metrics.btnNaturalW = btnRect.width;
-      metrics.btnNaturalH = btnRect.height;
+      const stickyRect = sticky.getBoundingClientRect();
+      const targetCenterX = stickyRect.left + stickyRect.width / 2;
+      const targetCenterY = isMobileLayout
+        ? stickyRect.top + Math.min(stickyRect.height * 0.31, 215)
+        : stickyRect.top + Math.min(stickyRect.height * 0.34, 280);
+      const targetScale = isMobileLayout
+        ? Math.min(1.04, Math.max(0.84, 195 / Math.max(140, btnRect.width)))
+        : Math.min(0.76, Math.max(0.56, 272 / Math.max(220, btnRect.width)));
 
-      if (isStickyDesktop && sticky) {
-        const stickyRect = sticky.getBoundingClientRect();
-        const targetCenterX = stickyRect.left + stickyRect.width / 2;
-        const targetCenterY = stickyRect.top + Math.min(stickyRect.height * 0.34, 280);
-        metrics.moveX = targetCenterX - (btnRect.left + btnRect.width / 2);
-        metrics.moveY = targetCenterY - (btnRect.top + btnRect.height / 2);
-        metrics.targetScale = Math.min(0.76, Math.max(0.56, 272 / Math.max(220, btnRect.width)));
-        if (welcomeCopy) {
-          welcomeCopy.style.top = `${Math.round(targetCenterY - stickyRect.top + (btnRect.height * metrics.targetScale) / 2 + 12)}px`;
-        }
-      } else if (emblemSlot) {
-        const slotRect = emblemSlot.getBoundingClientRect();
-        metrics.slotNaturalH = slotRect.height || btnRect.height;
+      metrics.moveX = targetCenterX - (btnRect.left + btnRect.width / 2);
+      metrics.moveY = targetCenterY - (btnRect.top + btnRect.height / 2);
+      metrics.targetScale = targetScale;
+
+      if (welcomeCopy) {
+        const scaledHalfH = (btnRect.height * targetScale) / 2;
+        const logoBottomRel = targetCenterY - stickyRect.top + scaledHalfH;
+        const copyEstH = welcomeCopy.offsetHeight || 190;
+        const desiredTop = logoBottomRel + (isMobileLayout ? 14 : 12);
+        const maxTop = Math.max(logoBottomRel + 8, stickyRect.height - copyEstH - 12);
+        welcomeCopy.style.top = `${Math.round(Math.min(desiredTop, maxTop))}px`;
       }
     }
 
     function readTargets() {
+      if (isShortFallback) {
+        targetP = 0;
+        return;
+      }
       const headerH = headerEl ? headerEl.getBoundingClientRect().height : 64;
       const vh = Math.max(1, window.innerHeight - headerH);
-      if (isStickyDesktop) {
-        const stageRect = stage.getBoundingClientRect();
-        targetP = clamp01((headerH - stageRect.top) / Math.max(1, stageRect.height - vh));
-        targetApproach = targetP;
-        targetRunBottom = stageRect.bottom;
-      } else if (runway) {
-        const runRect = runway.getBoundingClientRect();
-        targetP = clamp01((headerH - runRect.top) / Math.max(1, runRect.height - vh));
-        targetApproach = clamp01((window.innerHeight - runRect.top) / Math.max(1, vh * 0.72));
-        targetRunBottom = runRect.bottom;
-      }
+      const stageRect = stage.getBoundingClientRect();
+      targetP = clamp01((headerH - stageRect.top) / Math.max(1, stageRect.height - vh));
     }
 
-    function renderDesktop(p) {
+    function renderSticky(p) {
+      if (isShortFallback) return;
       const copyFade = 1 - easeInOutSine(clamp01(p / 0.24));
       const glide = easeInOutSine(clamp01(p / 0.34));
+      const copyTransform = copyFade >= 0.999 ? '' : `translate3d(0, ${(-22 * (1 - copyFade)).toFixed(1)}px, 0)`;
+      const copyPointer = copyFade < 0.2 ? 'none' : '';
 
-      if (copyCol) {
-        copyCol.style.opacity = copyFade.toFixed(3);
-        copyCol.style.transform = `translate3d(0, ${(-22 * (1 - copyFade)).toFixed(1)}px, 0)`;
-        copyCol.style.pointerEvents = copyFade < 0.2 ? 'none' : '';
-      }
+      // Fade individual children so mobile <=959px display:contents wrapper still fades cleanly
+      copyNodes.forEach((node) => {
+        node.style.opacity = copyFade >= 0.999 ? '' : copyFade.toFixed(3);
+        node.style.transform = copyTransform;
+        node.style.pointerEvents = copyPointer;
+      });
       if (storyBtn) {
-        storyBtn.style.opacity = copyFade.toFixed(3);
-        storyBtn.style.transform = `translate3d(0, ${(-22 * (1 - copyFade)).toFixed(1)}px, 0)`;
-        storyBtn.style.pointerEvents = copyFade < 0.2 ? 'none' : '';
+        storyBtn.style.opacity = copyFade >= 0.999 ? '' : copyFade.toFixed(3);
+        storyBtn.style.transform = copyTransform;
+        storyBtn.style.pointerEvents = copyPointer;
       }
       if (fingerCue) {
         fingerCue.style.opacity = (1 - easeInOutSine(clamp01(p / 0.16))).toFixed(3);
@@ -1124,134 +1130,26 @@
       stage.classList.toggle('is-centered', p >= 0.2 && p < 0.94);
     }
 
-    function renderMobile(p, approach) {
-      if (!runway || !emblemSlot || !heroLogoBtn) return;
-      const headerH = headerEl ? headerEl.getBoundingClientRect().height : 58;
-      const vh = Math.max(1, window.innerHeight - headerH);
-
-      if (approach <= 0.02 || targetRunBottom <= headerH) {
-        resetBtnInline();
-        emblemSlot.style.minHeight = '';
-        emblemSlot.style.width = '';
-        if (fingerCue) fingerCue.style.opacity = '1';
-        if (welcomeAura) {
-          welcomeAura.style.opacity = '0';
-          welcomeAura.style.transform = '';
-        }
-        if (welcomeRings) {
-          welcomeRings.style.opacity = '0';
-          welcomeRings.style.transform = '';
-        }
-        if (welcomeCopy) {
-          welcomeCopy.style.opacity = '0';
-          welcomeCopy.style.pointerEvents = 'none';
-        }
-        if (typedEl) typedEl.textContent = '';
-        if (caret) caret.classList.add('is-done');
-        stage.classList.remove('is-centered', 'is-mobile-welcome-active');
-        return;
-      }
-
-      emblemSlot.style.minHeight = `${Math.round(metrics.slotNaturalH || metrics.btnNaturalH)}px`;
-      emblemSlot.style.width = '100%';
-
-      const slotRect = emblemSlot.getBoundingClientRect();
-      const slotCenterX = slotRect.left + slotRect.width / 2;
-      const slotCenterY = slotRect.top + slotRect.height / 2;
-      const btnH = metrics.btnNaturalH || heroLogoBtn.getBoundingClientRect().height || 220;
-      const btnW = metrics.btnNaturalW || heroLogoBtn.getBoundingClientRect().width || 220;
-      const targetX = window.innerWidth / 2;
-      const mScale = window.innerWidth <= 350 ? 0.68 : 0.78;
-      const targetY = headerH + Math.min(vh * 0.25, (btnH * mScale) / 2 + 26);
-
-      const glide = easeInOutSine(clamp01(approach * 0.62 + clamp01(p / 0.28) * 0.38));
-      const handoff = easeInOutSine(clamp01((p - 0.74) / 0.22));
-      const handoffY = -30 * handoff;
-      const handoffOpacity = 1 - handoff;
-      const handoffScale = 1 - 0.06 * handoff;
-
-      const auraPresence = easeOutCubic(clamp01(approach * 0.9)) * handoffOpacity;
-      if (welcomeAura) {
-        welcomeAura.style.opacity = auraPresence.toFixed(3);
-      }
-      if (welcomeRings) {
-        const ringScale = 0.88 + 0.14 * glide - 0.06 * handoff;
-        welcomeRings.style.opacity = auraPresence.toFixed(3);
-        welcomeRings.style.transform = `translate(-50%, -50%) scale(${ringScale.toFixed(3)})`;
-      }
-
-      const dx = (slotCenterX - targetX) * (1 - glide);
-      const curY = (slotCenterY - btnH / 2) * (1 - glide) + (targetY - btnH / 2) * glide + handoffY;
-      const sc = (1 + (mScale - 1) * glide) * handoffScale;
-
-      heroLogoBtn.style.position = 'fixed';
-      heroLogoBtn.style.left = '50%';
-      heroLogoBtn.style.top = '0';
-      heroLogoBtn.style.width = `${Math.round(btnW)}px`;
-      heroLogoBtn.style.zIndex = '40';
-      heroLogoBtn.style.margin = '0';
-      heroLogoBtn.style.transformOrigin = 'center center';
-      heroLogoBtn.style.transform = `translate3d(calc(-50% + ${dx.toFixed(2)}px), ${curY.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
-      heroLogoBtn.style.opacity = handoffOpacity.toFixed(3);
-      heroLogoBtn.style.pointerEvents = handoffOpacity < 0.15 ? 'none' : '';
-
-      if (fingerCue) fingerCue.style.opacity = (1 - easeInOutSine(clamp01(glide * 1.4))).toFixed(3);
-
-      if (welcomeCopy) {
-        const welcomeTop = Math.round(targetY + (btnH * mScale) / 2 + 12);
-        const welcomeIn = easeOutCubic(clamp01((p - 0.08) / 0.14));
-        const welcomeVis = welcomeIn * handoffOpacity;
-        const wSlide = (1 - welcomeIn) * 14 + handoffY;
-        welcomeCopy.style.top = `${welcomeTop}px`;
-        welcomeCopy.style.opacity = welcomeVis.toFixed(3);
-        welcomeCopy.style.transform = `translate3d(-50%, ${wSlide.toFixed(2)}px, 0)`;
-        welcomeCopy.style.pointerEvents = welcomeVis > 0.25 ? 'auto' : 'none';
-      }
-
-      const typeP = clamp01((p - 0.12) / 0.44);
-      if (typedEl) typedEl.textContent = phrase.slice(0, Math.round(typeP * phrase.length));
-      if (caret) caret.classList.toggle('is-done', typeP <= 0 || typeP >= 1);
-
-      if (sub) sub.style.opacity = easeOutCubic(clamp01((p - 0.5) / 0.16)).toFixed(3);
-      if (cue) {
-        const cueOp = easeOutCubic(clamp01((p - 0.58) / 0.14));
-        cue.style.opacity = cueOp.toFixed(3);
-        cue.style.pointerEvents = cueOp > 0.25 && handoffOpacity > 0.25 ? 'auto' : 'none';
-      }
-
-      stage.classList.toggle('is-centered', handoffOpacity > 0.05);
-      stage.classList.toggle('is-mobile-welcome-active', handoffOpacity > 0.02);
-    }
-
-    function renderFrame() {
-      if (isStickyDesktop) renderDesktop(smoothP);
-      else renderMobile(smoothP, smoothApproach);
-    }
-
     function tick() {
       rafId = null;
-      if (!stage.isConnected) return;
+      if (!stage.isConnected || isShortFallback) return;
       readTargets();
-      const baseLerp = isStickyDesktop ? 0.11 : 0.13;
       const dP = targetP - smoothP;
-      const dA = targetApproach - smoothApproach;
-      const lerpP = Math.abs(dP) > 0.35 ? 0.22 : baseLerp;
-      const lerpA = Math.abs(dA) > 0.35 ? 0.22 : baseLerp;
+      const lerpP = Math.abs(dP) > 0.35 ? 0.24 : 0.12;
 
-      if (Math.abs(dP) < 0.0005 && Math.abs(dA) < 0.0005) {
+      if (Math.abs(dP) < 0.0005) {
         smoothP = targetP;
-        smoothApproach = targetApproach;
-        renderFrame();
+        renderSticky(smoothP);
         return;
       }
 
       smoothP += dP * lerpP;
-      smoothApproach += dA * lerpA;
-      renderFrame();
+      renderSticky(smoothP);
       rafId = requestAnimationFrame(tick);
     }
 
     function scheduleUpdate() {
+      if (isShortFallback) return;
       readTargets();
       if (rafId !== null) return;
       rafId = requestAnimationFrame(tick);
@@ -1265,14 +1163,23 @@
       measure();
       readTargets();
       smoothP = targetP;
-      smoothApproach = targetApproach;
-      renderFrame();
+      renderSticky(smoothP);
+    }
+
+    function onResize() {
+      const nextW = window.innerWidth;
+      const nextH = window.innerHeight;
+      // Ignore mobile dynamic URL-bar height shifts so animation state never snaps/resets
+      if (Math.abs(nextW - lastWinW) < 2 && Math.abs(nextH - lastWinH) < 160) return;
+      lastWinW = nextW;
+      lastWinH = nextH;
+      snapAndRender();
     }
 
     snapAndRender();
 
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', snapAndRender, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('load', snapAndRender, { once: true });
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
@@ -1286,11 +1193,11 @@
         rafId = null;
       }
       window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', snapAndRender);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('load', snapAndRender);
       resetBtnInline();
       resetCopyInline();
-      stage.classList.remove('is-flow-mode', 'is-reduced');
+      stage.classList.remove('is-reduced');
     };
   }
 
@@ -2297,12 +2204,35 @@
   });
 
   // Night Mode Controls (Desktop + Mobile)
+  function syncThemeUI(isNight) {
+    let metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (!metaTheme) {
+      metaTheme = document.createElement('meta');
+      metaTheme.setAttribute('name', 'theme-color');
+      document.head.appendChild(metaTheme);
+    }
+    metaTheme.setAttribute('content', isNight ? '#15110E' : '#F6F0E4');
+
+    const label = isNight ? 'Chế độ nền giấy dó' : 'Chế độ đọc đêm';
+    ['theme-toggle-btn', 'mobile-theme-toggle-btn'].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', isNight ? 'true' : 'false');
+      btn.setAttribute('aria-label', label);
+      const textSpan = btn.querySelector('span:not(.reader-menu-item-icon)');
+      if (textSpan) textSpan.textContent = label;
+    });
+  }
+
   if (storageGetRaw('cham_night_mode', '0') === '1') {
     document.body.classList.add('night-mode');
   }
+  syncThemeUI(document.body.classList.contains('night-mode'));
+
   function toggleNightMode() {
     const isNight = document.body.classList.toggle('night-mode');
     storageSet('cham_night_mode', isNight ? '1' : '0');
+    syncThemeUI(isNight);
     showToast(isNight ? 'Đã bật chế độ đọc đêm' : 'Đã về nền giấy dó');
   }
   ['theme-toggle-btn', 'mobile-theme-toggle-btn'].forEach((id) => {
@@ -2950,6 +2880,8 @@
       if (!root) return;
       root.querySelectorAll(selector).forEach((el) => {
         if (isInsideStaticTop(el)) return;
+        // Skip descendants inside an already-tagged [data-reveal] ancestor to avoid double opacity fading
+        if (el.parentElement && el.parentElement.closest('[data-reveal]')) return;
         if (!el.hasAttribute('data-reveal')) {
           el.setAttribute('data-reveal', kind);
         }
@@ -3126,10 +3058,8 @@
       revealTargets.forEach((el) => el.classList.add('is-revealed'));
     }
 
-    // Light throttled scroll safety sweep ensures elements currently in view always stay revealed
-    let scrollRaf = null;
-    function checkVisibleOnScroll() {
-      scrollRaf = null;
+    // One-shot 800ms safety sweep for already-visible elements (no per-frame scroll layout thrash)
+    revealSweepTimer = setTimeout(() => {
       const curVh = window.innerHeight || vh;
       revealTargets.forEach((el) => {
         const rect = el.getBoundingClientRect();
@@ -3138,39 +3068,59 @@
           el.removeAttribute('data-reveal-from');
         }
       });
-    }
-    function onScrollCheck() {
-      if (scrollRaf !== null) return;
-      scrollRaf = requestAnimationFrame(checkVisibleOnScroll);
-    }
-    window.addEventListener('scroll', onScrollCheck, { passive: true });
-    revealScrollCleanup = () => {
-      if (scrollRaf !== null) {
-        cancelAnimationFrame(scrollRaf);
-        scrollRaf = null;
-      }
-      window.removeEventListener('scroll', onScrollCheck);
-    };
-
-    revealSweepTimer = setTimeout(checkVisibleOnScroll, 1000);
+    }, 800);
   }
 
   const progressBar = document.getElementById('reading-progress');
   const siteHeader = document.querySelector('.site-header');
   const backToTopBtn = document.getElementById('back-to-top-btn');
+  let cachedDocHeight = 0;
+  let globalScrollRaf = null;
+  let globalWinW = window.innerWidth;
+  let globalWinH = window.innerHeight;
 
+  function refreshDocHeight() {
+    cachedDocHeight = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  }
+
+  function updateGlobalScrollUI() {
+    globalScrollRaf = null;
+    const scrollTop = window.scrollY || document.documentElement.scrollTop;
+    const scale = cachedDocHeight > 0 ? Math.min(1, Math.max(0, scrollTop / cachedDocHeight)) : 0;
+    if (progressBar) progressBar.style.transform = `scaleX(${scale.toFixed(4)})`;
+    if (siteHeader) siteHeader.classList.toggle('scrolled', scrollTop > 16);
+    if (backToTopBtn) backToTopBtn.classList.toggle('show', scrollTop > 280);
+  }
+
+  function onGlobalScroll() {
+    if (globalScrollRaf !== null) return;
+    globalScrollRaf = requestAnimationFrame(updateGlobalScrollUI);
+  }
+
+  window.addEventListener('scroll', onGlobalScroll, { passive: true });
   window.addEventListener(
-    'scroll',
+    'resize',
     () => {
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
-      if (progressBar) progressBar.style.width = `${pct}%`;
-      if (siteHeader) siteHeader.classList.toggle('scrolled', scrollTop > 16);
-      if (backToTopBtn) backToTopBtn.classList.toggle('show', scrollTop > 280);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (Math.abs(w - globalWinW) < 2 && Math.abs(h - globalWinH) < 160) return;
+      globalWinW = w;
+      globalWinH = h;
+      refreshDocHeight();
+      onGlobalScroll();
     },
     { passive: true }
   );
+  window.addEventListener('load', () => {
+    refreshDocHeight();
+    updateGlobalScrollUI();
+  });
+  if (typeof ResizeObserver !== 'undefined' && appMain) {
+    new ResizeObserver(() => {
+      refreshDocHeight();
+      onGlobalScroll();
+    }).observe(appMain);
+  }
 
   if (backToTopBtn) {
     backToTopBtn.addEventListener('click', () => {
@@ -3235,6 +3185,8 @@
     initScrollReveal();
     initCopyQuoteButtons();
     initBandScrollSpy();
+    refreshDocHeight();
+    updateGlobalScrollUI();
   }
 
   window.addEventListener('hashchange', route);

@@ -60,7 +60,11 @@ window.CHAM_3D = (function () {
 
   function isTouchFirstDevice() {
     const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-    return Boolean(coarse || window.innerWidth < 768);
+    return Boolean(coarse || (navigator.maxTouchPoints > 0 && window.innerWidth < 1024) || window.innerWidth < 768);
+  }
+
+  function getTargetPixelRatio() {
+    return Math.min(window.devicePixelRatio || 1, isTouchFirstDevice() ? 1.5 : 2);
   }
 
   function prefersReducedMotion() {
@@ -1341,7 +1345,7 @@ window.CHAM_3D = (function () {
     }
 
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getTargetPixelRatio());
     if (THREE.SRGBColorSpace) {
       renderer.outputColorSpace = THREE.SRGBColorSpace;
     }
@@ -1458,10 +1462,7 @@ window.CHAM_3D = (function () {
 
     const onContextLost = (e) => {
       e.preventDefault();
-      if (animId !== null) {
-        cancelAnimationFrame(animId);
-        animId = null;
-      }
+      stopLoop();
       renderFallback(
         container,
         currentModelKey,
@@ -1477,67 +1478,28 @@ window.CHAM_3D = (function () {
 
     let animId = null;
     let disposed = false;
+    let isVisible = true;
+    let needsRender = false;
+    let lastFrameTime = null;
     let resizeObserver = null;
+    let intersectionObserver = null;
 
-    function updateSize() {
-      if (disposed) return;
-      if (!container.isConnected) {
-        dispose();
-        return;
-      }
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      if (w > 0 && h > 0) {
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-      }
+    function canAnimate() {
+      return !disposed && isVisible && !document.hidden;
     }
 
-    if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(updateSize);
-      resizeObserver.observe(container);
-    }
-    window.addEventListener('resize', updateSize);
-
-    function dispose() {
-      if (disposed) return;
-      disposed = true;
+    function stopLoop() {
       if (animId !== null) {
         cancelAnimationFrame(animId);
         animId = null;
       }
-      if (resizeObserver) {
-        resizeObserver.disconnect();
-        resizeObserver = null;
-      }
-      dom.removeEventListener('pointerdown', onPointerDown);
-      window.removeEventListener('pointermove', onPointerMove);
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
-      dom.removeEventListener('webglcontextlost', onContextLost);
-      window.removeEventListener('resize', updateSize);
-      if (currentGroup) {
-        scene.remove(currentGroup);
-        disposeGroup(currentGroup);
-        currentGroup = null;
-      }
-      renderer.dispose();
-      if (dom.parentNode === container) {
-        container.removeChild(dom);
-      }
+      lastFrameTime = null;
     }
 
-    function animate() {
+    function renderFrame(dtScale) {
       if (disposed) return;
-      if (!container.isConnected) {
-        dispose();
-        return;
-      }
-      animId = requestAnimationFrame(animate);
-
       if (autoRotate && !isDragging) {
-        targetRotY += 0.0038;
+        targetRotY += 0.0038 * dtScale;
       }
 
       const damping = reducedMotion ? 1 : 0.12;
@@ -1554,13 +1516,137 @@ window.CHAM_3D = (function () {
       camera.lookAt(0, LOOK_AT_Y, 0);
 
       renderer.render(scene, camera);
+      needsRender = false;
     }
 
-    animate();
+    function renderImmediate() {
+      if (canAnimate()) {
+        if (currentGroup) {
+          currentGroup.rotation.y = rotY;
+          currentGroup.rotation.x = rotX;
+        }
+        camera.position.set(BASE_CAM.x * zoom, BASE_CAM.y * zoom, BASE_CAM.z * zoom);
+        camera.lookAt(0, LOOK_AT_Y, 0);
+        renderer.render(scene, camera);
+        needsRender = false;
+      } else {
+        needsRender = true;
+      }
+    }
+
+    function startLoop() {
+      if (!canAnimate() || animId !== null) return;
+      if (needsRender) {
+        renderImmediate();
+      }
+      lastFrameTime = null;
+      animId = requestAnimationFrame(animate);
+    }
+
+    function syncPlayback() {
+      if (canAnimate()) {
+        startLoop();
+      } else {
+        stopLoop();
+      }
+    }
+
+    const onVisibilityChange = () => {
+      syncPlayback();
+    };
+
+    function updateSize() {
+      if (disposed) return;
+      if (!container.isConnected) {
+        dispose();
+        return;
+      }
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w > 0 && h > 0) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(getTargetPixelRatio());
+        renderer.setSize(w, h);
+        renderImmediate();
+      }
+    }
+
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(updateSize);
+      resizeObserver.observe(container);
+    }
+    if (typeof IntersectionObserver !== 'undefined') {
+      intersectionObserver = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[entries.length - 1];
+          if (!entry) return;
+          isVisible = Boolean(entry.isIntersecting);
+          syncPlayback();
+        },
+        { threshold: 0.01 }
+      );
+      intersectionObserver.observe(container);
+    }
+    window.addEventListener('resize', updateSize);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    function dispose() {
+      if (disposed) return;
+      disposed = true;
+      stopLoop();
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+      }
+      if (intersectionObserver) {
+        intersectionObserver.disconnect();
+        intersectionObserver = null;
+      }
+      dom.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      dom.removeEventListener('webglcontextlost', onContextLost);
+      window.removeEventListener('resize', updateSize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      if (currentGroup) {
+        scene.remove(currentGroup);
+        disposeGroup(currentGroup);
+        currentGroup = null;
+      }
+      renderer.dispose();
+      if (dom.parentNode === container) {
+        container.removeChild(dom);
+      }
+    }
+
+    function animate(now) {
+      if (disposed) return;
+      if (!container.isConnected) {
+        dispose();
+        return;
+      }
+      if (!canAnimate()) {
+        stopLoop();
+        return;
+      }
+      const dtScale =
+        lastFrameTime === null ? 1 : Math.min(2.5, Math.max(0.25, (now - lastFrameTime) / 16.6667));
+      lastFrameTime = now;
+
+      renderFrame(dtScale);
+      animId = requestAnimationFrame(animate);
+    }
+
+    // Initial render + start loop if visible and tab is active
+    renderImmediate();
+    startLoop();
 
     return {
       switchModel(key) {
         loadModel(key);
+        renderImmediate();
       },
       toggleAutoRotate() {
         autoRotate = !autoRotate;
@@ -1571,10 +1657,18 @@ window.CHAM_3D = (function () {
       },
       zoomIn() {
         targetZoom = Math.max(MIN_ZOOM, +(targetZoom - 0.14).toFixed(3));
+        if (reducedMotion || animId === null) {
+          zoom = targetZoom;
+          renderImmediate();
+        }
         return targetZoom;
       },
       zoomOut() {
         targetZoom = Math.min(MAX_ZOOM, +(targetZoom + 0.14).toFixed(3));
+        if (reducedMotion || animId === null) {
+          zoom = targetZoom;
+          renderImmediate();
+        }
         return targetZoom;
       },
       setInteractive(enabled) {
@@ -1593,10 +1687,11 @@ window.CHAM_3D = (function () {
         targetRotY = DEFAULT_ROT_Y;
         targetRotX = DEFAULT_ROT_X;
         targetZoom = 1;
-        if (reducedMotion) {
+        if (reducedMotion || animId === null) {
           rotY = targetRotY;
           rotX = targetRotX;
           zoom = targetZoom;
+          renderImmediate();
         }
       },
       dispose
