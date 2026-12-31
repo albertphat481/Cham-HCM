@@ -213,16 +213,24 @@ button {
 }
 
 /* Reading Progress Hairline */
+a,
+button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .reading-progress {
   position: fixed;
   top: 0;
   left: 0;
-  width: 0%;
+  width: 100%;
   height: 2px;
   background: var(--vermilion);
   z-index: 260;
   pointer-events: none;
-  transition: width 0.08s linear;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
 }
 
 /* ==========================================================================
@@ -1198,6 +1206,17 @@ body.night-mode .opening-emblem-btn:hover .emblem-ripple {
   outline-offset: 2px;
 }
 
+body.night-mode .opening-emblem-trigger {
+  color: #E8CA86;
+  border-bottom-color: rgba(223, 186, 111, 0.44);
+}
+
+body.night-mode .opening-emblem-trigger:hover {
+  color: #FAF4E8;
+  border-bottom-color: #E2BE74;
+  background: rgba(223, 186, 111, 0.1);
+}
+
 body.night-mode .opening-edition .btn-primary {
   background: var(--bronze-light);
   border-color: var(--bronze-light);
@@ -1228,6 +1247,7 @@ body.night-mode .opening-logo-hero {
 .opening-scroll-stage {
   position: relative;
   height: 195vh;
+  height: 195svh;
   padding: 0;
   background: linear-gradient(180deg, var(--paper-bg) 0%, #F4ECDC 52%, var(--paper-alt) 100%);
   border-bottom: none;
@@ -1237,26 +1257,36 @@ body.night-mode .opening-scroll-stage {
   background: linear-gradient(180deg, var(--paper-bg) 0%, #191410 52%, var(--paper-alt) 100%);
 }
 
-.opening-scroll-stage.is-flow-mode {
+.opening-scroll-stage.is-short-fallback {
   height: auto;
-  padding: 30px 0 0;
+  min-height: 0;
+  padding: 24px 0 28px;
 }
 
 .opening-sticky {
   position: sticky;
   top: var(--header-h);
   height: calc(100svh - var(--header-h));
+  min-height: calc(100svh - var(--header-h));
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
 }
 
-.opening-scroll-stage.is-flow-mode .opening-sticky {
-  position: relative;
+.opening-scroll-stage.is-short-fallback .opening-sticky {
+  position: static;
   height: auto;
+  min-height: 0;
   display: block;
-  overflow: hidden;
+  overflow: visible;
+}
+
+.opening-scroll-stage.is-short-fallback .opening-welcome-aura,
+.opening-scroll-stage.is-short-fallback .opening-welcome-rings,
+.opening-scroll-stage.is-short-fallback .opening-welcome-copy,
+.opening-scroll-stage.is-short-fallback .welcome-scroll-cue {
+  display: none !important;
 }
 
 .hero-bg-loop {
@@ -1265,6 +1295,15 @@ body.night-mode .opening-scroll-stage {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  transition: opacity 0.45s var(--ease);
+}
+
+.opening-scroll-stage.is-centered .hero-bg-loop {
+  opacity: 0.34;
+}
+
+body.night-mode .opening-scroll-stage.is-centered .hero-bg-loop {
+  opacity: 0.26;
 }
 
 .hero-bg-slide {
@@ -1324,16 +1363,6 @@ body.night-mode .hero-bg-veil {
   background:
     linear-gradient(90deg, rgba(21, 17, 14, 0.74) 0%, rgba(21, 17, 14, 0.52) 55%, rgba(21, 17, 14, 0.58) 100%),
     linear-gradient(180deg, rgba(21, 17, 14, 0.58) 0%, rgba(21, 17, 14, 0.24) 45%, var(--paper-alt) 100%);
-}
-
-.opening-flow-runway {
-  display: none;
-}
-
-.opening-scroll-stage.is-flow-mode .opening-flow-runway {
-  display: block;
-  height: 105vh;
-  pointer-events: none;
 }
 
 .opening-emblem-slot {
@@ -1418,33 +1447,6 @@ body.night-mode .welcome-ring-inner {
   border-color: rgba(223, 186, 111, 0.28);
 }
 
-.opening-scroll-stage.is-flow-mode .opening-welcome-aura {
-  position: fixed;
-  inset: var(--header-h) 0 0 0;
-  left: auto;
-  top: auto;
-  width: auto;
-  aspect-ratio: auto;
-  border-radius: 0;
-  transform: none;
-  pointer-events: none;
-  z-index: 35;
-  background: radial-gradient(circle at 50% 34%, rgba(246, 240, 228, 0.96) 0%, rgba(246, 240, 228, 0.88) 46%, rgba(246, 240, 228, 0.72) 100%);
-  opacity: 0;
-}
-
-.opening-scroll-stage.is-flow-mode .opening-welcome-rings {
-  position: fixed;
-  left: 50%;
-  top: calc(var(--header-h) + 32svh);
-  width: min(86vw, 340px);
-  z-index: 36;
-}
-
-body.night-mode .opening-scroll-stage.is-flow-mode .opening-welcome-aura {
-  background: radial-gradient(circle at 50% 34%, rgba(25, 20, 16, 0.96) 0%, rgba(25, 20, 16, 0.88) 46%, rgba(25, 20, 16, 0.74) 100%);
-}
-
 .opening-welcome-copy {
   position: absolute;
   left: 50%;
@@ -1460,14 +1462,6 @@ body.night-mode .opening-scroll-stage.is-flow-mode .opening-welcome-aura {
   opacity: 0;
   pointer-events: none;
   will-change: transform, opacity;
-}
-
-.opening-scroll-stage.is-flow-mode .opening-welcome-copy {
-  position: fixed;
-  left: 50%;
-  top: calc(var(--header-h) + 52svh);
-  width: min(92vw, 520px);
-  z-index: 41;
 }
 
 .welcome-kicker {
@@ -1490,6 +1484,10 @@ body.night-mode .opening-scroll-stage.is-flow-mode .opening-welcome-aura {
   font-weight: 600;
   line-height: 1.2;
   color: var(--ink-primary);
+}
+
+.welcome-greeting .tw-live {
+  text-align: center;
 }
 
 .welcome-sub {
@@ -1703,6 +1701,17 @@ body.has-reveal-motion [data-reveal].is-revealed {
   color: #FAF4E8;
 }
 
+body.night-mode .logo-voice-btn.is-playing {
+  background: #B8382F;
+  border-color: #D4564D;
+  color: #FAF4E8;
+}
+
+body.night-mode .logo-voice-bar {
+  background: #211912;
+  border-color: rgba(210, 168, 92, 0.28);
+}
+
 .logo-voice-replay {
   min-height: 40px;
   padding: 6px 10px;
@@ -1885,6 +1894,10 @@ body.night-mode .logo-voice-bar {
   overflow: hidden;
   background: #F4EAD3;
   border-bottom: 1px solid var(--line-subtle);
+}
+
+body.night-mode .chapter-banner-media {
+  background: #1E1813;
 }
 
 .chapter-banner-media img {
@@ -2510,6 +2523,10 @@ body.night-mode .manifesto-art-card {
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   background: #F4EAD3;
+}
+
+body.night-mode .masthead-banner-frame {
+  background: #1E1813;
 }
 
 .masthead-banner-frame img {
@@ -4334,9 +4351,73 @@ textarea.form-control {
   transform: translate(-50%, 0);
 }
 
-/* ==========================================================================
-   DARK BRONZE-UMBER FOOTER
-   ========================================================================== */
+/* 60fps off-screen rendering optimization (no sticky descendants inside) */
+.section-block:not(.opening-edition),
+.band-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
+/* Comprehensive warm-lacquer night-mode surface & contrast polish */
+body.night-mode .modal-dialog,
+body.night-mode .search-panel,
+body.night-mode .mobile-drawer,
+body.night-mode .reader-popover {
+  background: #201A14;
+  border-color: rgba(210, 168, 92, 0.3);
+  color: #EFE6D8;
+}
+
+body.night-mode .form-control,
+body.night-mode .quiz-opt-btn {
+  background: #1B1611;
+  border-color: rgba(210, 168, 92, 0.28);
+  color: #EFE6D8;
+}
+
+body.night-mode .form-control::placeholder {
+  color: #9E8F7B;
+}
+
+body.night-mode .form-control:focus {
+  border-color: #E2BE74;
+}
+
+body.night-mode .quiz-opt-btn:hover:not(:disabled) {
+  background: rgba(223, 186, 111, 0.12);
+  border-color: #E2BE74;
+}
+
+body.night-mode .touchpoint-detail-card {
+  background: #201A14;
+  border-color: rgba(210, 168, 92, 0.28);
+  color: #EFE6D8;
+}
+
+body.night-mode .map-board {
+  color: #EFE6D8;
+}
+
+body.night-mode .editorial-table thead th {
+  color: #C9B99F;
+  border-top-color: rgba(226, 190, 116, 0.56);
+  border-bottom-color: rgba(210, 168, 92, 0.3);
+}
+
+body.night-mode .editorial-table tbody td {
+  color: #D7CBB6;
+  border-bottom-color: rgba(210, 168, 92, 0.16);
+}
+
+body.night-mode .editorial-table tbody td strong {
+  color: #F4EBDC;
+}
+
+body.night-mode .editorial-table tbody tr:hover {
+  background: rgba(210, 168, 92, 0.08);
+}
+
+/* Dark Bronze-Umber Footer */
 .site-footer {
   background: var(--chamber-bg);
   color: var(--chamber-ink);
@@ -4501,12 +4582,70 @@ textarea.form-control {
   }
 
   .opening-edition {
-    padding: 30px 0 36px;
+    padding: 0;
+  }
+
+  .opening-sticky {
+    padding: 10px 0;
+  }
+
+  .hero-bg-slide {
+    filter: saturate(0.94);
+  }
+
+  body.night-mode .hero-bg-slide {
+    filter: saturate(0.86) brightness(0.86);
+  }
+
+  .opening-welcome-rings {
+    width: min(62vw, 236px);
+    top: 29%;
+  }
+
+  .opening-welcome-aura {
+    width: min(76vw, 310px);
+    top: 29%;
+  }
+
+  .opening-welcome-copy {
+    width: min(90vw, 400px);
+    gap: 8px;
+  }
+
+  .welcome-kicker {
+    font-size: 0.68rem;
+    letter-spacing: 0.07em;
+    line-height: 1.4;
+    max-width: 28ch;
+    text-wrap: balance;
+  }
+
+  .welcome-greeting {
+    font-size: clamp(1.48rem, 5.8vw, 2.05rem);
+    line-height: 1.24;
+    max-width: 20ch;
+    text-wrap: balance;
+  }
+
+  .welcome-sub {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    max-width: 34ch;
+    color: var(--ink-primary);
+    opacity: 0.84;
+    text-wrap: balance;
+  }
+
+  .welcome-scroll-cue {
+    margin-top: 8px;
+    font-size: 0.82rem;
+    padding: 7px 16px;
+    min-height: 40px;
   }
 
   .opening-grid {
     grid-template-columns: 1fr;
-    gap: 18px;
+    gap: 8px;
   }
 
   .opening-copy {
@@ -4515,87 +4654,113 @@ textarea.form-control {
 
   .opening-kicker {
     order: 1;
+    font-size: 0.68rem;
+    line-height: 1.3;
     text-align: center;
     margin: 0 auto;
   }
 
   .opening-lockup {
     order: 2;
+    gap: 10px;
     justify-content: center;
     margin: 0 auto;
   }
 
+  .opening-logo-img {
+    height: 36px;
+  }
+
   .opening-title {
-    font-size: 3.1rem;
+    font-size: clamp(2.15rem, 6.4vw, 2.75rem);
+    line-height: 0.96;
     text-align: center;
     margin-bottom: 0;
   }
 
   .opening-lead {
     order: 2;
-    font-size: 0.98rem;
+    font-size: 0.86rem;
+    line-height: 1.32;
     text-align: center;
-    margin: 0 auto 2px;
+    margin: 0 auto;
   }
 
   .opening-slogan {
     order: 3;
+    font-size: clamp(0.94rem, 2.8vw, 1.12rem);
+    line-height: 1.26;
     text-align: center;
-    margin: 0 auto 4px;
+    margin: 0 auto 2px;
   }
 
   .opening-emblem-stage {
     order: 4;
     width: 100%;
-    gap: 10px;
+    gap: 4px;
   }
 
   .opening-emblem-btn {
-    padding: 26px 12px 10px;
+    padding: 18px 8px 4px;
   }
 
   .opening-emblem-inner {
-    width: clamp(235px, 64vw, 285px);
+    width: clamp(122px, 22svh, 196px);
+  }
+
+  .emblem-finger-cue {
+    top: -6px;
+    font-size: 0.64rem;
+    padding: 2px 8px;
   }
 
   .opening-emblem-trigger {
     width: 100%;
-    max-width: 360px;
-    font-size: 0.82rem;
-    padding: 8px 10px;
+    max-width: 340px;
+    min-height: 36px;
+    font-size: 0.72rem;
+    line-height: 1.3;
+    padding: 4px 8px;
     text-align: center;
   }
 
   .opening-poem {
     order: 5;
     width: 100%;
-    max-width: 340px;
-    font-size: 1.04rem;
-    line-height: 1.58;
-    margin: 4px auto 6px;
+    max-width: 330px;
+    font-size: clamp(0.86rem, 2.4vw, 0.98rem);
+    line-height: 1.38;
+    padding-left: 10px;
+    margin: 2px auto;
   }
 
   .opening-actions {
     order: 6;
-    grid-template-columns: 1fr;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
-    max-width: 360px;
-    margin: 0 auto;
+    max-width: 420px;
+    margin: 2px auto 0;
     align-items: stretch;
-    gap: 10px;
+    gap: 8px;
   }
 
   .opening-actions .btn-opening-gold,
   .opening-actions .btn-primary {
     width: 100%;
-    min-height: 46px;
+    min-height: 44px;
+    padding: 8px 8px;
+    font-size: 0.78rem;
+    line-height: 1.24;
+    white-space: normal;
     justify-content: center;
     text-align: center;
   }
 
   .opening-credit {
     order: 7;
-    margin-top: 4px;
+    margin-top: 2px;
+    font-size: 0.74rem;
     text-align: center;
   }
 
@@ -4777,10 +4942,6 @@ textarea.form-control {
   height: auto !important;
   display: block !important;
   overflow: visible !important;
-}
-
-.opening-scroll-stage.is-reduced .opening-flow-runway {
-  display: none !important;
 }
 
 .opening-scroll-stage.is-reduced .opening-welcome-copy {
@@ -4971,7 +5132,14 @@ textarea.form-control {
   }
 
   .opening-title {
-    font-size: 2.55rem;
+    font-size: 2.05rem;
+  }
+
+  .opening-actions .btn-opening-gold,
+  .opening-actions .btn-primary {
+    font-size: 0.74rem;
+    padding: 9px 6px;
+    min-height: 42px;
   }
 
   .welcome-greeting {
@@ -5063,10 +5231,6 @@ textarea.form-control {
     height: auto !important;
     display: block !important;
     overflow: visible !important;
-  }
-
-  .opening-flow-runway {
-    display: none !important;
   }
 
   .opening-welcome-copy {
