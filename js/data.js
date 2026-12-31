@@ -1,14 +1,39 @@
 /* ==========================================================================
-   CHẠM - Dữ liệu nội dung toàn bộ các phân khu & dải nội dung
+   CHẠM - Dữ liệu nội dung toàn bộ các phân khu nội dung
    ========================================================================== */
 
 window.CHAM_DATA = {
   brand: {
     name: 'CHẠM',
+    kicker: 'DỰ ÁN VĂN HÓA SỐ – TRƯỜNG THPT NGUYỄN CHÍ THANH – TP.HCM',
     subtitle: 'Không gian văn hóa Hồ Chí Minh của học sinh THPT Thành phố Bác',
-    slogan: 'Chạm công nghệ – Sáng hồn văn hóa – Tiếp bước Người',
-    poem: `Chạm trang công nghệ rạng ngời,\nChạm miền văn hóa sáng ngời lời Cha.\nChạm tình yêu mến bao la,\nChạm lòng tự hào, chung tay dựng xây.`,
-    credit: 'Dự án học sinh THPT Thành phố Hồ Chí Minh • Khởi xướng từ Trường THPT Nguyễn Chí Thanh'
+    slogan: 'Từ điểm chạm số đến nhịp thở Thành phố Bác',
+    poem: `Chạm công nghệ, mở chân trời\nChạm miền văn hóa, vang lời Bác trao\nChạm Thành phố Bác, tự hào\nChạm trang sách trẻ, dạt dào ước mơ`,
+    credit: 'Dự án học sinh THPT Thành phố Hồ Chí Minh • Khởi xướng từ Trường THPT Nguyễn Chí Thanh',
+    logoStory: {
+      audioSrc: 'assets/audio/thuyet-minh-logo.wav',
+      buttonLabel: 'Biểu trưng CHẠM: Sách mở tri thức – Sen vàng di sản – Bến Nhà Rồng lịch sử – Điểm chạm số',
+      title: 'Bài thuyết minh Biểu trưng CHẠM',
+      intro: 'Biểu trưng CHẠM là sự kết tinh hài hòa giữa cội nguồn lịch sử, chiều sâu tri thức và nhịp sống số của tuổi trẻ Thành phố Bác. Ở tầng nền là cuốn sách mở – biểu tượng của học đường, tự học và hành trình bồi đắp văn hóa đọc của học sinh THPT. Vươn lên từ trang sách là đóa sen vàng đồng thanh cao, nâng đỡ hình ảnh Bến Nhà Rồng – cột mốc thiêng liêng gợi nhắc hành trình ra đi tìm đường cứu nước và dấu ấn lịch sử gắn liền với Sài Gòn – Thành phố Hồ Chí Minh. Trên đỉnh biểu trưng, bàn tay chạm vào vòng sóng lan tỏa tượng trưng cho tư duy công nghệ, sự chủ động khám phá và khát vọng tiếp nối di sản bằng những sáng tạo mang dấu ấn thế hệ mới.',
+      pillars: [
+        {
+          label: 'Cuốn sách mở',
+          desc: 'Không gian học đường, nền tảng Ngữ văn và tinh thần tự khám phá của học sinh.'
+        },
+        {
+          label: 'Hoa sen vàng đồng',
+          desc: 'Cốt cách văn hóa Việt, sự trang trọng và bền bỉ theo thời gian.'
+        },
+        {
+          label: 'Bến Nhà Rồng',
+          desc: 'Cội nguồn lịch sử và niềm tự hào về Thành phố mang tên Bác.'
+        },
+        {
+          label: 'Ngón tay chạm & vòng sóng kết nối',
+          desc: 'Công nghệ mở lối, sự tương tác đa nền tảng và sức lan tỏa của thế hệ trẻ.'
+        }
+      ]
+    }
   },
 
   channels: [
@@ -39,54 +64,68 @@ window.CHAM_DATA = {
     {
       id: 'facebook',
       name: 'Facebook',
-      handle: 'CHẠM – Không gian văn hóa',
+      handle: 'CHẠM HCM',
       desc: 'Cập nhật tin tức, bài viết cộng đồng & kết nối học sinh THPT',
-      url: 'https://www.facebook.com/profile.php?id=61597921445107',
+      url: 'https://www.facebook.com/share/1END68n2YC/?mibextid=wwXIfr',
       color: '#1877f2'
     }
   ],
 
   homeIntro: {
-    title: 'Giới thiệu Website CHẠM',
+    title: 'CHẠM Giới Thiệu',
     paragraphs: [
-      'CHẠM là Không gian văn hóa Hồ Chí Minh trên nền tảng số do học sinh Trường THPT Nguyễn Chí Thanh khởi xướng, mở rộng kết nối đến học sinh THPT toàn Thành phố Hồ Chí Minh.',
-      'Giữa sắc vàng đồng trầm ấm và nền giấy dó trang nhã, từng lời dạy của Bác, từng áng thơ văn và dấu ấn lịch sử Thành phố được gợi mở bằng tư liệu chuẩn xác, mô hình 3D, bản đồ tương tác, học liệu Ngữ văn 12, podcast và tranh minh họa AI.'
+      'CHẠM – Không gian văn hóa Hồ Chí Minh của học sinh THPT Thành phố Bác là dự án sáng tạo do thầy trò Trường THPT Nguyễn Chí Thanh – TP.HCM khởi xướng, nơi chiều sâu di sản gặp gỡ nhịp điệu của công nghệ số. Trên nền vàng đồng trầm ấm hòa cùng sắc giấy dó trang nhã, tư tưởng, đạo đức và phong cách Hồ Chí Minh không khép lại ở những trang sách cũ, mà mở ra như một dòng chảy sống động qua tư liệu, mô hình 3D, podcast, âm nhạc và những rung cảm nguyên bản của người trẻ.',
+      'Mang theo tinh thần “Từ điểm chạm số đến nhịp thở Thành phố Bác”, CHẠM sắp đặt trải nghiệm thành các chặng nội dung liền mạch – từ lời dẫn, học liệu, tranh – poster – infographic, mô hình 3D, đa phương tiện đến góc sáng tác và sưu tầm – dẫn bước người học qua Lời Bác sáng đời ta, Học thơ văn Bác Hồ, Tự hào Thành phố mang tên Bác, Điểm chạm Thành phố Bác (bản đồ tương tác 3D gắn với Xóm Chiếu, Tân Bình, Sài Gòn, Bến Thành, Củ Chi) và Kết nối & Gửi bài. Ở đó, kho học liệu số Ngữ văn 12 nuôi dưỡng năng lực tự học, đồng thời trở thành không gian để học sinh gìn giữ căn cước văn hóa, rèn bản lĩnh số và viết tiếp niềm tự hào về Thành phố mang tên Bác.'
     ],
     highlights: [
-      { title: 'Vẻ đẹp giấy dó – vàng đồng', desc: 'Tinh thần biên tập chậm rãi, trang trọng, gợi nhắc trang sách quý và chiều sâu di sản dân tộc.' },
-      { title: 'Mạch nội dung 7 dải liền mạch', desc: 'Đi từ giới thiệu, học liệu, tranh ảnh và mô hình 3D đến âm thanh, sáng tác và tư liệu sưu tầm.' },
-      { title: 'Gần gũi qua tương tác số', desc: 'Tự tay xoay mô hình Bến Nhà Rồng, Lăng Bác, Chợ Bến Thành và khám phá bản đồ 5 địa bàn TP.HCM.' }
+      { title: 'Cổ điển mà trang nhã', desc: 'Vàng đồng và giấy dó không chỉ định hình mỹ cảm, mà gợi lại nếp trân trọng trang sách, gìn giữ khí chất văn hóa qua thời gian.' },
+      { title: 'Bố cục liền mạch thống nhất', desc: 'Mỗi phân khu là một hành trình trọn vẹn – từ lời dẫn, học liệu, thị giác, không gian 3D, đa phương tiện đến sáng tác và lưu giữ.' },
+      { title: 'Chạm để thấu hiểu', desc: 'Trải nghiệm mô hình 3D và bản đồ điểm chạm để mỗi địa danh TP.HCM không chỉ được gọi tên, mà được sống cùng người trẻ.' }
     ]
   },
 
   exploreCards: [
     {
       id: 'loi-bac',
-      imgSrc: 'assets/images/chan-dung-bac-1946.jpg',
-      title: 'Lời Bác sáng đời ta',
+      imgSrc: 'assets/images/banner-loi-bac.jpg',
+      title: 'Lời Bác Sáng Đời Ta',
       desc: 'Lời dạy của Người dành cho học sinh, tư liệu lịch sử, hành trình 30 năm cứu nước, mô hình 3D và podcast.',
       cta: 'Khám phá phân khu'
     },
     {
       id: 'hoc-tho-van',
-      imgSrc: 'assets/images/tuyen-ngon-1945.jpg',
-      title: 'Học thơ văn Bác Hồ',
+      imgSrc: 'assets/images/banner-hoc-tho-van.jpg',
+      title: 'Học Thơ Văn Bác Hồ',
       desc: 'Kho học liệu số Ngữ văn 12 gồm Tuyên ngôn độc lập, Mộ, Cảnh khuya, Va-ren và Phan Bội Châu, Ngắm trăng.',
       cta: 'Mở kho học liệu'
     },
     {
       id: 'tu-hao-tphcm',
-      imgSrc: 'assets/images/tuong-dai-bac-hcm.jpg',
-      title: 'Tự hào Thành phố mang tên Bác',
+      imgSrc: 'assets/images/banner-tu-hao-tphcm.jpg',
+      title: 'Tự Hào Thành Phố Mang Tên Bác',
       desc: 'Không gian văn hóa Hồ Chí Minh tại TP.HCM qua tư liệu, poster, infographic, mô hình 3D và sáng tác học đường.',
       cta: 'Xem triển lãm số'
     },
     {
+      id: 'khong-gian-truong-em',
+      imgSrc: 'assets/images/banner-truong-em.jpg',
+      title: 'Không Gian Văn Hóa Trường Em',
+      desc: 'Không gian văn hóa Hồ Chí Minh học đường và Câu lạc bộ Văn nghệ Xung kích Trường THPT Nguyễn Chí Thanh.',
+      cta: 'Khám phá Trường Em'
+    },
+    {
       id: 'ban-do-diem-cham',
-      imgSrc: 'assets/images/ben-thanh.jpg',
-      title: 'Bản đồ Điểm chạm 3D',
-      desc: 'Khám phá tri thức văn hóa – lịch sử tại Xóm Chiếu, Tân Bình, Sài Gòn, Bến Thành và Củ Chi.',
-      cta: 'Mở bản đồ tương tác'
+      imgSrc: 'assets/images/banner-mo-hinh-3d.jpg',
+      title: 'Mô Hình 3D',
+      desc: 'Tương tác 5 mô hình 3D di sản (Bến Nhà Rồng, Nhà thờ Đức Bà, UBND Thành phố, Đền Bến Dược, Dinh Độc Lập) cùng bản đồ 5 điểm chạm TP.HCM.',
+      cta: 'Mở mô hình 3D & Bản đồ'
+    },
+    {
+      id: 'ket-noi',
+      imgSrc: 'assets/images/banner-ket-noi.jpg',
+      title: 'Kết Nối',
+      desc: 'Giao lưu cảm nhận, trò chơi trắc nghiệm trí tuệ, gửi bài sáng tác và hậu trường dự án CHẠM.',
+      cta: 'Kết nối & Gửi bài'
     }
   ],
 
@@ -143,16 +182,14 @@ window.CHAM_DATA = {
   ],
 
   /* ========================================================================
-     B. PHÂN KHU LỜI BÁC SÁNG ĐỜI TA (7 DẢI)
+     B. PHÂN KHU LỜI BÁC SÁNG ĐỜI TA
      ======================================================================== */
   loiBac: {
-    title: 'Lời Bác sáng đời ta',
-    heroBg: 'assets/images/chan-dung-bac-1946.jpg',
+    title: 'Lời Bác Sáng Đời Ta',
+    heroBg: 'assets/images/banner-loi-bac.jpg',
     subtitle: 'Học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh trong học đường THPT',
     bands: [
-      {
-        num: 'Dải 1',
-        id: 'lb-d1',
+      {        id: 'lb-d1',
         title: 'Lời giới thiệu phân khu',
         subtitle: 'Ánh sáng tư tưởng Hồ Chí Minh soi đường thế hệ trẻ',
         type: 'intro',
@@ -164,9 +201,7 @@ window.CHAM_DATA = {
           ]
         }
       },
-      {
-        num: 'Dải 2',
-        id: 'lb-d2',
+      {        id: 'lb-d2',
         title: 'Học liệu: Lời dạy của Bác & Sách về Bác',
         subtitle: 'Những lời dạy đối với học sinh và tủ sách giới thiệu',
         type: 'study-quotes',
@@ -202,9 +237,7 @@ window.CHAM_DATA = {
           }
         ]
       },
-      {
-        num: 'Dải 3',
-        id: 'lb-d3',
+      {        id: 'lb-d3',
         title: 'Hình ảnh tư liệu, Tranh vẽ & Hành trình cứu nước',
         subtitle: 'Ảnh tư liệu lịch sử, tranh vẽ học sinh NCT và infographic 30 năm tìm đường cứu nước',
         type: 'gallery',
@@ -283,18 +316,14 @@ window.CHAM_DATA = {
           ]
         }
       },
-      {
-        num: 'Dải 4',
-        id: 'lb-d4',
+      {        id: 'lb-d4',
         title: 'Mô hình 3D: Lăng Chủ tịch & Bến Nhà Rồng',
         subtitle: 'Xoay, thu phóng và khám phá kiến trúc di tích lịch sử trong không gian Web 3D',
         type: '3d-viewer',
         defaultModel: 'nharong',
         models: ['nharong', 'langbac']
       },
-      {
-        num: 'Dải 5',
-        id: 'lb-d5',
+      {        id: 'lb-d5',
         title: 'Video / MV / Podcast',
         subtitle: 'Podcast kể chuyện, tuyển tập bài hát học sinh NCT & dân ca về Bác',
         type: 'media',
@@ -334,9 +363,7 @@ window.CHAM_DATA = {
           }
         ]
       },
-      {
-        num: 'Dải 6',
-        id: 'lb-d6',
+      {        id: 'lb-d6',
         title: 'Góc sáng tác (Thơ / Văn / Dân ca)',
         subtitle: 'Sáng tác của học sinh theo lý tưởng Bác Hồ',
         type: 'creative',
@@ -358,9 +385,7 @@ window.CHAM_DATA = {
           }
         ]
       },
-      {
-        num: 'Dải 7',
-        id: 'lb-d7',
+      {        id: 'lb-d7',
         title: 'Góc sưu tầm',
         subtitle: 'Những sáng tác nghệ thuật tiêu biểu về Chủ tịch Hồ Chí Minh',
         type: 'collection',
@@ -374,16 +399,14 @@ window.CHAM_DATA = {
   },
 
   /* ========================================================================
-     C. PHÂN KHU HỌC THƠ VĂN BÁC HỒ - KHO HỌC LIỆU SỐ NGỮ VĂN 12 (7 DẢI)
+     C. PHÂN KHU HỌC THƠ VĂN BÁC HỒ - KHO HỌC LIỆU SỐ NGỮ VĂN 12
      ======================================================================== */
   hocThoVan: {
-    title: 'Học thơ văn Bác Hồ',
-    heroBg: 'assets/images/tuyen-ngon-1945.jpg',
+    title: 'Học Thơ Văn Bác Hồ',
+    heroBg: 'assets/images/banner-hoc-tho-van.jpg',
     subtitle: 'Kho học liệu số Ngữ văn 12 – Kết hợp phân tích văn bản, Ebook tương tác và tranh minh họa AI',
     bands: [
-      {
-        num: 'Dải 1',
-        id: 'hv-d1',
+      {        id: 'hv-d1',
         title: 'Giới thiệu phân khu & Ebook Ngữ văn 12',
         subtitle: 'Phong cách nghệ thuật Hồ Chí Minh và bảng tổng hợp 5 tác phẩm trọng tâm',
         type: 'ebook-intro',
@@ -437,9 +460,7 @@ window.CHAM_DATA = {
           ]
         }
       },
-      {
-        num: 'Dải 2',
-        id: 'hv-d2',
+      {        id: 'hv-d2',
         title: 'Học liệu bài “Tuyên ngôn độc lập” (1945)',
         subtitle: 'Áng văn chính luận mẫu mực – Khai sinh nước Việt Nam Dân chủ Cộng hòa',
         type: 'literature-card',
@@ -456,9 +477,7 @@ window.CHAM_DATA = {
           quote: '“Nước Việt Nam có quyền hưởng tự do và độc lập, và sự thật đã thành một nước tự do độc lập.”'
         }
       },
-      {
-        num: 'Dải 3',
-        id: 'hv-d3',
+      {        id: 'hv-d3',
         title: 'Học liệu bài “Mộ” (Chiều tối)',
         subtitle: 'Rút trong tập “Nhật ký trong tù” (1942 – 1943)',
         type: 'poem-study',
@@ -471,9 +490,7 @@ window.CHAM_DATA = {
           aiArtLabel: 'Minh họa bằng tranh AI màu nước trên nền giấy dó'
         }
       },
-      {
-        num: 'Dải 4',
-        id: 'hv-d4',
+      {        id: 'hv-d4',
         title: 'Học liệu bài “Cảnh khuya”',
         subtitle: 'Sáng tác năm 1947 tại chiến khu Việt Bắc',
         type: 'poem-study',
@@ -485,9 +502,7 @@ window.CHAM_DATA = {
           aiArtLabel: 'Minh họa bằng tranh AI màu nước trên nền giấy dó'
         }
       },
-      {
-        num: 'Dải 5',
-        id: 'hv-d5',
+      {        id: 'hv-d5',
         title: 'Học liệu bài “Những trò lố hay là Va-ren và Phan Bội Châu”',
         subtitle: 'Truyện ngắn viết bằng tiếng Pháp, đăng báo Người cùng khổ (1925)',
         type: 'literature-card',
@@ -502,9 +517,7 @@ window.CHAM_DATA = {
           quote: '“Phan Bội Châu im lặng, dửng dưng” – sự im lặng ấy chính là bản án đanh thép nhất đối với trò hề chính trị của Va-ren.'
         }
       },
-      {
-        num: 'Dải 6',
-        id: 'hv-d6',
+      {        id: 'hv-d6',
         title: 'Học liệu bài “Ngắm trăng” (Vọng nguyệt)',
         subtitle: 'Rút trong tập “Nhật ký trong tù” (1942 – 1943)',
         type: 'poem-study',
@@ -517,9 +530,7 @@ window.CHAM_DATA = {
           aiArtLabel: 'Minh họa bằng tranh AI màu nước trên nền giấy dó'
         }
       },
-      {
-        num: 'Dải 7',
-        id: 'hv-d7',
+      {        id: 'hv-d7',
         title: 'Sưu tầm tư liệu & Hình ảnh gắn với thơ văn Bác Hồ',
         subtitle: 'Tư liệu lịch sử và không gian di tích gắn liền với sáng tác của Người',
         type: 'gallery',
@@ -548,16 +559,14 @@ window.CHAM_DATA = {
   },
 
   /* ========================================================================
-     D. PHÂN KHU TỰ HÀO THÀNH PHỐ MANG TÊN BÁC (7 DẢI)
+     D. PHÂN KHU TỰ HÀO THÀNH PHỐ MANG TÊN BÁC
      ======================================================================== */
   tuHaoTphcm: {
-    title: 'Tự hào Thành phố mang tên Bác',
-    heroBg: 'assets/images/landmark-81.jpg',
+    title: 'Tự Hào Thành Phố Mang Tên Bác',
+    heroBg: 'assets/images/banner-tu-hao-tphcm.jpg',
     subtitle: 'Xây dựng Không gian văn hóa Hồ Chí Minh gắn với bản sắc, sáng tạo và trách nhiệm công dân số tại TP.HCM',
     bands: [
-      {
-        num: 'Dải 1',
-        id: 'th-d1',
+      {        id: 'th-d1',
         title: 'Lời giới thiệu phân khu',
         subtitle: 'Thành phố Hồ Chí Minh – Văn minh, hiện đại, nghĩa tình',
         type: 'intro',
@@ -569,9 +578,7 @@ window.CHAM_DATA = {
           ]
         }
       },
-      {
-        num: 'Dải 2',
-        id: 'th-d2',
+      {        id: 'th-d2',
         title: 'Tài liệu tham khảo về Không gian văn hóa Hồ Chí Minh',
         subtitle: 'Nguồn tư liệu chính thống phục vụ học tập và nghiên cứu',
         type: 'study-quotes',
@@ -618,9 +625,7 @@ window.CHAM_DATA = {
           ]
         }
       },
-      {
-        num: 'Dải 3',
-        id: 'th-d3',
+      {        id: 'th-d3',
         title: 'Tranh AI, Poster & Infographic chủ đề dự án',
         subtitle: 'Tranh AI tương lai TP.HCM, tranh vẽ – mô hình học sinh, Poster “Bốn điểm nghẽn đô thị” & Infographic “Công dân số văn minh”',
         type: 'gallery',
@@ -640,7 +645,7 @@ window.CHAM_DATA = {
           {
             tag: 'Mô hình học sinh & Di sản',
             title: 'Chợ Bến Thành – Dấu ấn hơn một thế kỷ của Sài Gòn',
-            desc: 'Ảnh thực tế tháp đồng hồ cửa Nam biểu tượng – công trình được học sinh lựa chọn dựng lại thành mô hình 3D tương tác ở Dải 4.',
+            desc: 'Ảnh thực tế tháp đồng hồ cửa Nam biểu tượng – công trình được học sinh lựa chọn dựng lại thành mô hình 3D tương tác ngay trong phân khu này.',
             imgSrc: 'assets/images/ben-thanh.jpg'
           },
           {
@@ -736,18 +741,14 @@ window.CHAM_DATA = {
           ]
         }
       },
-      {
-        num: 'Dải 4',
-        id: 'th-d4',
+      {        id: 'th-d4',
         title: 'Mô hình 3D học sinh thực hiện trên không gian Web',
-        subtitle: 'Khám phá mô hình 3D Chợ Bến Thành & Không gian văn hóa số',
+        subtitle: 'Khám phá các mô hình 3D di sản Thành phố Hồ Chí Minh do học sinh thực hiện',
         type: '3d-viewer',
         defaultModel: 'benthanh',
-        models: ['benthanh', 'nharong']
+        models: ['benthanh', 'nharong', 'nhathoducba', 'ubnd', 'denbenduoc', 'dinhdoclap']
       },
-      {
-        num: 'Dải 5',
-        id: 'th-d5',
+      {        id: 'th-d5',
         title: 'Video / MV múa / Podcast & Ca khúc AI',
         subtitle: '7 nhóm sản phẩm âm nhạc, phóng sự phường xã và sáng tạo đa phương tiện',
         type: 'media',
@@ -831,9 +832,7 @@ window.CHAM_DATA = {
           }
         ]
       },
-      {
-        num: 'Dải 6',
-        id: 'th-d6',
+      {        id: 'th-d6',
         title: 'Góc sáng tác: Thơ & Đồ họa AI • Bài viết về Không gian văn hóa',
         subtitle: 'Cảm xúc tuổi trẻ trước diện mạo Thành phố Hồ Chí Minh',
         type: 'creative',
@@ -850,9 +849,7 @@ window.CHAM_DATA = {
           }
         ]
       },
-      {
-        num: 'Dải 7',
-        id: 'th-d7',
+      {        id: 'th-d7',
         title: 'Góc sưu tầm',
         subtitle: 'Các bài viết tiêu biểu về Thành phố mang tên Bác',
         type: 'collection',
@@ -867,16 +864,14 @@ window.CHAM_DATA = {
 
   /* ========================================================================
      D2. PHÂN KHU KHÔNG GIAN VĂN HÓA TRƯỜNG EM (THPT NGUYỄN CHÍ THANH)
-         & CÂU LẠC BỘ VĂN NGHỆ XUNG KÍCH (7 DẢI)
+         & CÂU LẠC BỘ VĂN NGHỆ XUNG KÍCH
      ======================================================================== */
   khongGianTruongEm: {
-    title: 'Không gian trường em – THPT Nguyễn Chí Thanh',
-    heroBg: 'assets/images/nha-hat-tphcm.jpg',
+    title: 'Không Gian Văn Hóa Trường Em – THPT Nguyễn Chí Thanh',
+    heroBg: 'assets/images/banner-truong-em.jpg',
     subtitle: 'Không gian văn hóa Hồ Chí Minh học đường & Câu lạc bộ Văn nghệ Xung kích (Số 1A Nguyễn Hiến Lê, Phường Tân Bình, TP.HCM)',
     bands: [
-      {
-        num: 'Dải 1',
-        id: 'te-d1',
+      {        id: 'te-d1',
         title: 'Lời giới thiệu Không gian văn hóa trường em',
         subtitle: 'Nơi khởi nguồn dự án CHẠM tại Trường THPT Nguyễn Chí Thanh',
         type: 'intro',
@@ -888,9 +883,7 @@ window.CHAM_DATA = {
           ]
         }
       },
-      {
-        num: 'Dải 2',
-        id: 'te-d2',
+      {        id: 'te-d2',
         title: 'CLB Văn nghệ Xung kích & Các CLB đồng hành',
         subtitle: 'Hệ sinh thái phong trào Đoàn trường – Sáng tạo nghệ thuật và truyền thông số',
         type: 'study-quotes',
@@ -918,9 +911,7 @@ window.CHAM_DATA = {
           }
         ]
       },
-      {
-        num: 'Dải 3',
-        id: 'te-d3',
+      {        id: 'te-d3',
         title: 'Hình ảnh Không gian văn hóa & Hoạt động học đường',
         subtitle: 'Dấu ấn sinh hoạt chính trị, thư viện số và sân khấu tuổi trẻ Nguyễn Chí Thanh',
         type: 'gallery',
@@ -945,18 +936,14 @@ window.CHAM_DATA = {
           }
         ]
       },
-      {
-        num: 'Dải 4',
-        id: 'te-d4',
+      {        id: 'te-d4',
         title: 'Mô hình 3D do học sinh Nguyễn Chí Thanh thiết kế',
-        subtitle: 'Sản phẩm kết hợp giữa CLB STEM và Không gian văn hóa trường em',
+        subtitle: '5 mô hình thủ công do học sinh Trường THPT Nguyễn Chí Thanh thực hiện và số hóa 3D',
         type: '3d-viewer',
         defaultModel: 'nharong',
-        models: ['nharong', 'langbac', 'benthanh']
+        models: ['nharong', 'nhathoducba', 'ubnd', 'denbenduoc', 'dinhdoclap']
       },
-      {
-        num: 'Dải 5',
-        id: 'te-d5',
+      {        id: 'te-d5',
         title: 'Tiết mục Văn nghệ Xung kích & Podcast học đường',
         subtitle: 'Âm vang sân khấu tuổi trẻ THPT Nguyễn Chí Thanh',
         type: 'media',
@@ -987,9 +974,7 @@ window.CHAM_DATA = {
           }
         ]
       },
-      {
-        num: 'Dải 6',
-        id: 'te-d6',
+      {        id: 'te-d6',
         title: 'Góc sáng tác: Kịch bản, Thơ ca & Ca khúc học đường',
         subtitle: 'Tiếng lòng của học sinh Nguyễn Chí Thanh gửi vào nghệ thuật',
         type: 'creative',
@@ -1006,9 +991,7 @@ window.CHAM_DATA = {
           }
         ]
       },
-      {
-        num: 'Dải 7',
-        id: 'te-d7',
+      {        id: 'te-d7',
         title: 'Góc sưu tầm & Kết nối CLB trường em',
         subtitle: 'Tư liệu truyền thống và thông tin tham gia sinh hoạt CLB',
         type: 'collection',
@@ -1096,7 +1079,7 @@ window.CHAM_DATA = {
         'Tri thức địa phương: Cửa ngõ hàng không Tân Sơn Nhất năng động, gắn với truyền thống đấu tranh kiên cường của quân dân Tân Bình.',
         'Hoạt động nổi bật: Sáng tác thơ văn, làm mô hình 3D di tích và lan tỏa văn hóa đọc.'
       ],
-      modelKey: 'langbac'
+      modelKey: 'nhathoducba'
     },
     {
       id: 'sai-gon',
@@ -1116,7 +1099,7 @@ window.CHAM_DATA = {
         'Tri thức kiến trúc: Sự giao thoa giữa kiến trúc di sản hơn trăm năm tuổi (UBND TP.HCM, Nhà hát TP, Bưu điện Trung tâm) và nhịp sống hiện đại bên bờ sông Sài Gòn.',
         'Thông điệp trẻ: Giữ gìn cảnh quan xanh – sạch – đẹp, ứng xử văn minh nơi công cộng.'
       ],
-      modelKey: 'nharong'
+      modelKey: 'ubnd'
     },
     {
       id: 'ben-thanh',
@@ -1134,9 +1117,9 @@ window.CHAM_DATA = {
       knowledge: [
         'Di sản lịch sử – văn hóa: Chợ Bến Thành và Dinh Độc Lập (số 135 Nam Kỳ Khởi Nghĩa) – chứng nhân qua bao thăng trầm của Sài Gòn – TP.HCM.',
         'Bước chuyển mình: Ga ngầm Metro Bến Thành mở ra kỷ nguyên giao thông xanh, văn minh cho đô thị hiện đại.',
-        'Mô hình học sinh: Tháp đồng hồ Chợ Bến Thành được tái hiện thành mô hình 3D tương tác ngay trên website CHẠM.'
+        'Mô hình học sinh: Cả tháp đồng hồ Chợ Bến Thành và Dinh Độc Lập đều được tái hiện thành mô hình 3D tương tác ngay trên website CHẠM.'
       ],
-      modelKey: 'benthanh'
+      modelKey: 'dinhdoclap'
     },
     {
       id: 'cu-chi',
@@ -1157,7 +1140,7 @@ window.CHAM_DATA = {
         'Đền Bến Dược: Công trình văn hóa tâm linh tri ân các anh hùng liệt sĩ và Chủ tịch Hồ Chí Minh tại Xã An Nhơn Tây.',
         'Giáo dục truyền thống: Hành trình về nguồn giúp học sinh THPT trân trọng giá trị hòa bình hôm nay.'
       ],
-      modelKey: 'langbac'
+      modelKey: 'denbenduoc'
     }
   ],
 
@@ -1221,7 +1204,7 @@ window.CHAM_DATA = {
     {
       author: 'Gia Bảo – 11A4, THPT Nguyễn Chí Thanh',
       date: '22/12/2026',
-      text: 'Kho học liệu số Ngữ văn 12 kết hợp tranh AI giúp mình nhớ rất lâu các chi tiết nghệ thuật trong “Mộ” và “Cảnh khuya”. Giao diện vàng đồng giấy gió nhìn vừa trang nhã vừa ấm áp.'
+      text: 'Kho học liệu số Ngữ văn 12 kết hợp tranh AI giúp mình nhớ rất lâu các chi tiết nghệ thuật trong “Mộ” và “Cảnh khuya”. Giao diện vàng đồng giấy dó nhìn vừa trang nhã vừa ấm áp.'
     },
     {
       author: 'Thảo Vy – CLB Văn học trẻ TP.HCM',

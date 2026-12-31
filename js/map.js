@@ -96,7 +96,7 @@ window.CHAM_MAP = (function () {
     },
     'sai-gon': {
       unit: 'Phường Sài Gòn',
-      landmark: 'Tượng đài Bác • UBND TP • Nhà hát TP • Bưu điện TT',
+      landmark: 'UBND TP • Nhà thờ Đức Bà • Tượng đài Bác • Nhà hát TP',
       highlight: 'Giao thoa kiến trúc di sản & nhịp sống xanh – văn minh'
     },
     'ben-thanh': {
