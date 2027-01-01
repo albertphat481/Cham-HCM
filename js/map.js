@@ -298,6 +298,7 @@ window.CHAM_MAP = (function () {
 
     let activeId = points[0].id;
     let activeMode = 'hcmc';
+    let activeTpTab = 'info'; // 'info' | 'model3d' | 'video'
     const reducedMotion = Boolean(
       window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
     );
@@ -310,8 +311,15 @@ window.CHAM_MAP = (function () {
       return VIEW_MODES.find((m) => m.id === activeMode) || VIEW_MODES[0];
     }
 
+    function safeExternalUrl(url) {
+      if (!url || typeof url !== 'string') return '';
+      const t = url.trim();
+      return /^https?:\/\//i.test(t) ? t : '';
+    }
+
     function selectTouchpoint(id, options) {
       if (!points.some((p) => p.id === id)) return;
+      if (id !== activeId) activeTpTab = 'info';
       activeId = id;
       if (activeMode === 'vietnam') activeMode = 'hcmc';
       render();
@@ -338,9 +346,32 @@ window.CHAM_MAP = (function () {
       render();
     }
 
+    function jumpTo3D(modelKey) {
+      const viewerEl = document.getElementById('map-3d-preview-wrap');
+      if (!viewerEl) return;
+      viewerEl.scrollIntoView({
+        behavior: reducedMotion ? 'auto' : 'smooth',
+        block: 'center'
+      });
+      if (window.__map3DController && typeof window.__map3DController.switchModel === 'function') {
+        window.__map3DController.switchModel(modelKey);
+        document.querySelectorAll('#map-3d-tabs .viewer-tab-btn').forEach((b) => {
+          const match = b.getAttribute('data-model') === modelKey;
+          b.classList.toggle('active', match);
+          b.setAttribute('aria-pressed', match ? 'true' : 'false');
+        });
+        const meta = window.CHAM_3D && window.CHAM_3D.MODEL_META && window.CHAM_3D.MODEL_META[modelKey];
+        const infoEl = document.getElementById('map-3d-info-text');
+        if (meta && infoEl) infoEl.textContent = `${meta.name} — ${meta.desc}`;
+      }
+    }
+
     function render() {
       const active = getActive();
       const modeSpec = getModeSpec();
+      const modelMeta = (window.CHAM_3D && window.CHAM_3D.MODEL_META && window.CHAM_3D.MODEL_META[active.modelKey]) || null;
+      const wardUrl = safeExternalUrl(active.wardSiteUrl);
+      const videoUrl = safeExternalUrl(active.videoUrl) || 'https://www.youtube.com/@chamtphcm';
       const svgHTML = geo
         ? `
           <svg class="vn-geo-svg mode-${escapeHtml(activeMode)}" data-mode="${escapeHtml(activeMode)}" viewBox="${escapeHtml(modeSpec.viewBox)}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${escapeHtml(modeSpec.aria)}">
@@ -349,6 +380,64 @@ window.CHAM_MAP = (function () {
           </svg>
         `
         : `<div style="padding:36px 20px;text-align:center;color:var(--ink-muted);">Chưa tải được dữ liệu bản đồ vector <code>vn-map-paths.js</code>.</div>`;
+
+      const layerContentHTML = activeTpTab === 'model3d'
+        ? `
+          <div class="tp-layer-panel">
+            ${active.imgSrc ? `
+              <div class="tp-photo-banner">
+                <img src="${escapeHtml(active.imgSrc)}" alt="Mô hình ${escapeHtml(getModelLabel(active.modelKey))}" loading="lazy" />
+              </div>
+            ` : ''}
+            <p class="tp-layer-kicker">Bản quét 3D từ mô hình thủ công của học sinh THPT Nguyễn Chí Thanh</p>
+            <h4 class="tp-layer-title">${escapeHtml(modelMeta ? modelMeta.name : getModelLabel(active.modelKey))}</h4>
+            <p style="margin-bottom:14px;color:var(--ink-secondary);line-height:1.65;">${escapeHtml(modelMeta ? modelMeta.desc : active.highlight)}</p>
+            <button type="button" class="btn btn-bronze" data-jump-3d="${escapeHtml(active.modelKey)}" style="min-height:44px;display:inline-flex;align-items:center;gap:8px;">
+              ${ICON_3D}
+              <span>Mở mô hình 3D tương tác</span>
+            </button>
+          </div>
+        `
+        : activeTpTab === 'video'
+          ? `
+            <div class="tp-layer-panel">
+              <p class="tp-layer-kicker">Hậu trường chế tác mô hình &amp; quét 3D</p>
+              <h4 class="tp-layer-title">Video hậu trường – ${escapeHtml(active.name)}</h4>
+              <p style="margin-bottom:16px;color:var(--ink-secondary);line-height:1.65;">${escapeHtml(active.videoNote || 'Hành trình học sinh Trường THPT Nguyễn Chí Thanh tạo dựng mô hình thủ công, ghi hình và số hóa 3D đưa lên không gian văn hóa CHẠM.')}</p>
+              <a href="${escapeHtml(videoUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-bronze" style="min-height:42px;display:inline-flex;align-items:center;gap:8px;">
+                <span>Xem video trên YouTube @chamtphcm</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          `
+          : `
+            <div class="tp-layer-panel">
+              ${active.mergerNote ? `
+                <div class="tp-merger-note">
+                  <strong>Địa giới mới (từ 01/07/2025):</strong> ${escapeHtml(active.mergerNote)}
+                </div>
+              ` : ''}
+              ${active.imgSrc ? `
+                <div class="tp-photo-banner">
+                  <img src="${escapeHtml(active.imgSrc)}" alt="${escapeHtml(active.name)}" loading="lazy" />
+                </div>
+              ` : ''}
+              <p style="margin-bottom:18px;color:var(--ink-secondary);line-height:1.65;">${escapeHtml(active.summary)}</p>
+              <div class="tp-knowledge-list quote-list" style="margin-bottom:18px;">
+                ${(active.knowledge || []).map((item) => `
+                  <div class="quote-item">
+                    <p style="font-size:0.9rem;color:var(--ink-primary);margin:0;">${escapeHtml(item)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+
+      const wardBtnHTML = active.hasWardSite
+        ? (wardUrl
+          ? `<a href="${escapeHtml(wardUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-bronze tp-ward-btn"><span>Trang web riêng phường ${escapeHtml(active.name)}</span><span aria-hidden="true">→</span></a>`
+          : `<button type="button" class="btn btn-outline-bronze tp-ward-btn" id="map-ward-site-btn" data-ward-name="${escapeHtml(active.name)}"><span>Trang web riêng phường ${escapeHtml(active.name)}</span></button>`)
+        : '';
 
       root.innerHTML = `
         ${renderMergerStripHTML()}
@@ -394,37 +483,30 @@ window.CHAM_MAP = (function () {
             <h3 style="font-family:var(--font-display);font-size:1.68rem;font-weight:500;color:var(--ink-primary);margin-bottom:4px;line-height:1.18;">
               ${escapeHtml(active.id === 'cu-chi' ? 'Vùng Củ Chi & An Nhơn Tây' : 'Phường ' + active.name)}
             </h3>
-            <p style="font-size:0.86rem;color:var(--ink-muted);margin-bottom:12px;">
+            <p style="font-size:0.86rem;color:var(--ink-muted);margin-bottom:14px;">
               ${escapeHtml(active.district)}
             </p>
-            ${active.mergerNote ? `
-              <div class="tp-merger-note">
-                <strong>Địa giới mới (từ 01/07/2025):</strong> ${escapeHtml(active.mergerNote)}
-              </div>
-            ` : ''}
-            ${active.imgSrc ? `
-              <div class="tp-photo-banner">
-                <img src="${escapeHtml(active.imgSrc)}" alt="${escapeHtml(active.name)}" loading="lazy" />
-              </div>
-            ` : ''}
-            <p style="margin-bottom:18px;color:var(--ink-secondary);line-height:1.65;">${escapeHtml(active.summary)}</p>
 
-            <div class="tp-knowledge-list quote-list" style="margin-bottom:22px;">
-              ${(active.knowledge || []).map((item) => `
-                <div class="quote-item">
-                  <p style="font-size:0.9rem;color:var(--ink-primary);margin:0;">${escapeHtml(item)}</p>
-                </div>
-              `).join('')}
+            <div class="tp-layer-tabs" role="tablist" aria-label="Chọn lớp thông tin điểm chạm">
+              <button type="button" class="tp-layer-tab ${activeTpTab === 'info' ? 'active' : ''}" data-tp-tab="info" role="tab" aria-selected="${activeTpTab === 'info' ? 'true' : 'false'}">Hình ảnh &amp; Tư liệu</button>
+              <button type="button" class="tp-layer-tab ${activeTpTab === 'model3d' ? 'active' : ''}" data-tp-tab="model3d" role="tab" aria-selected="${activeTpTab === 'model3d' ? 'true' : 'false'}">Xoay 3D</button>
+              <button type="button" class="tp-layer-tab ${activeTpTab === 'video' ? 'active' : ''}" data-tp-tab="video" role="tab" aria-selected="${activeTpTab === 'video' ? 'true' : 'false'}">Video hậu trường</button>
             </div>
 
-            <button type="button"
-                    class="btn btn-bronze"
-                    id="map-open-3d-btn"
-                    data-model="${escapeHtml(active.modelKey)}"
-                    style="min-height:44px;display:inline-flex;align-items:center;gap:8px;">
-              ${ICON_3D}
-              <span>Xem mô hình 3D gắn với ${escapeHtml(active.name)}</span>
-            </button>
+            ${layerContentHTML}
+
+            <div class="tp-actions-row">
+              <button type="button"
+                      class="btn btn-bronze"
+                      id="map-open-3d-btn"
+                      data-model="${escapeHtml(active.modelKey)}"
+                      style="min-height:44px;display:inline-flex;align-items:center;gap:8px;">
+                ${ICON_3D}
+                <span>Xem mô hình 3D gắn với ${escapeHtml(active.name)}</span>
+              </button>
+              ${wardBtnHTML}
+            </div>
+            <p id="map-ward-notice" class="tp-ward-notice" role="status" aria-live="polite" hidden></p>
           </div>
         </div>
 
@@ -483,6 +565,17 @@ window.CHAM_MAP = (function () {
         btn.addEventListener('click', () => setMode(btn.getAttribute('data-map-mode')));
       });
 
+      // Bind 3-layer touchpoint tabs
+      root.querySelectorAll('[data-tp-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextTab = btn.getAttribute('data-tp-tab');
+          if (nextTab && nextTab !== activeTpTab) {
+            activeTpTab = nextTab;
+            render();
+          }
+        });
+      });
+
       // Bind click-to-zoom on Vietnam overview TP.HCM highlight
       root.querySelectorAll('[data-zoom-hcmc]').forEach((el) => {
         el.addEventListener('click', () => setMode('hcmc'));
@@ -531,28 +624,22 @@ window.CHAM_MAP = (function () {
         });
       });
 
-      // Bind 3D jump button
+      // Bind 3D jump buttons
       const btn3d = root.querySelector('#map-open-3d-btn');
-      if (btn3d) {
-        btn3d.addEventListener('click', () => {
-          const model = btn3d.getAttribute('data-model');
-          const viewerEl = document.getElementById('map-3d-preview-wrap');
-          if (viewerEl) {
-            viewerEl.scrollIntoView({
-              behavior: reducedMotion ? 'auto' : 'smooth',
-              block: 'center'
-            });
-            if (window.__map3DController && typeof window.__map3DController.switchModel === 'function') {
-              window.__map3DController.switchModel(model);
-              document.querySelectorAll('#map-3d-tabs .viewer-tab-btn').forEach((b) => {
-                const match = b.getAttribute('data-model') === model;
-                b.classList.toggle('active', match);
-                b.setAttribute('aria-pressed', match ? 'true' : 'false');
-              });
-              const meta = window.CHAM_3D && window.CHAM_3D.MODEL_META && window.CHAM_3D.MODEL_META[model];
-              const infoEl = document.getElementById('map-3d-info-text');
-              if (meta && infoEl) infoEl.textContent = `${meta.name} — ${meta.desc}`;
-            }
+      if (btn3d) btn3d.addEventListener('click', () => jumpTo3D(btn3d.getAttribute('data-model')));
+      root.querySelectorAll('[data-jump-3d]').forEach((el) => {
+        el.addEventListener('click', () => jumpTo3D(el.getAttribute('data-jump-3d')));
+      });
+
+      // Bind placeholder ward site button notice (until Zalo links arrive)
+      const wardBtn = root.querySelector('#map-ward-site-btn');
+      if (wardBtn) {
+        wardBtn.addEventListener('click', () => {
+          const wardName = wardBtn.getAttribute('data-ward-name') || active.name;
+          const notice = root.querySelector('#map-ward-notice');
+          if (notice) {
+            notice.textContent = `Trang web riêng phường ${wardName} đang chờ cập nhật đường dẫn chính thức từ nhóm học sinh.`;
+            notice.hidden = false;
           }
         });
       }
