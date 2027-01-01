@@ -41,7 +41,7 @@ window.CHAM_DATA = {
       id: 'youtube',
       name: 'YouTube',
       handle: '@chamtphcm',
-      desc: 'MV múa, ca khúc về Bác Hồ & video Không gian văn hóa tại các phường',
+      desc: 'MV múa, ca khúc về Bác Hồ & video không gian văn hóa tại các phường',
       url: 'https://www.youtube.com/@chamtphcm',
       color: '#c4302b'
     },
@@ -189,51 +189,170 @@ window.CHAM_DATA = {
     heroBg: 'assets/images/banner-loi-bac.jpg',
     subtitle: 'Học tập và làm theo tư tưởng, đạo đức, phong cách Hồ Chí Minh trong học đường THPT',
     bands: [
-      {        id: 'lb-d1',
+      {
+        id: 'lb-d1',
         title: 'Lời giới thiệu phân khu',
-        subtitle: 'Ánh sáng tư tưởng Hồ Chí Minh soi đường thế hệ trẻ',
+        subtitle: 'Soi mình vào di sản tư tưởng, đạo đức và phong cách Hồ Chí Minh.',
         type: 'intro',
         content: {
-          lead: 'Phân khu “Lời Bác sáng đời ta” lưu giữ những lời căn dặn ân cần của Chủ tịch Hồ Chí Minh dành cho học sinh, sinh viên Việt Nam; đồng thời tái hiện hành trình tìm đường cứu nước vĩ đại qua góc nhìn sáng tạo của tuổi trẻ Trường THPT Nguyễn Chí Thanh.',
+          lead: 'Có những ánh sáng không tỏa ra từ sự chói lòa, mà đi qua năm tháng bằng vẻ điềm tĩnh, bền bỉ và ấm áp của một nhân cách lớn. Lời Bác sáng đời ta được mở ra trong tinh thần ấy — không phải để đặt tư tưởng Hồ Chí Minh lên một bệ cao xa xăm, mà để đưa Người trở về thật gần với đời sống học đường của thầy trò Trường THPT Nguyễn Chí Thanh. Ở nơi giao nhau giữa ký ức dân tộc và nhịp thở tuổi trẻ, từng lời căn dặn giản dị, từng dấu chân trên hành trình tìm đường cứu nước, từng mô hình di sản, nét vẽ, điệu dân ca hay trang viết suy tư đều không dừng ở việc lưu giữ quá khứ. Chúng đánh thức một cuộc đối thoại âm thầm mà sâu sắc: để người trẻ biết tự hỏi mình đang sống vì điều gì, học tập vì ai, và làm thế nào để giữ trọn một tấm lòng sáng giữa thế giới nhiều đổi thay. Khi lịch sử được chạm bằng sự thấu cảm và sáng tạo chân thành, lời Bác sẽ không còn nằm yên trên trang giấy, mà trở thành ngọn đèn nội tâm soi rõ từng bước đi của thế hệ hôm nay.',
           points: [
             'Hệ thống hóa lời dạy của Bác gắn với rèn luyện đạo đức, trí tuệ và khát vọng cống hiến.',
             'Kết hợp tư liệu lịch sử, tranh vẽ học đường, mô hình 3D di tích và các tác phẩm nghệ thuật tự sáng tác.'
           ]
         }
       },
-      {        id: 'lb-d2',
+      {
+        id: 'lb-d2',
         title: 'Học liệu: Lời dạy của Bác & Sách về Bác',
-        subtitle: 'Những lời dạy đối với học sinh và tủ sách giới thiệu',
+        subtitle: 'Lời Bác dạy thanh niên – học sinh theo chủ đề và tủ sách tư liệu về Bác',
         type: 'study-quotes',
-        quotes: [
+        quoteGroups: [
           {
-            text: '“Non sông Việt Nam có trở nên tươi đẹp hay không, dân tộc Việt Nam có bước tới đài vinh quang để sánh vai với các cường quốc năm châu được hay không, chính là nhờ một phần lớn ở công học tập của các em.”',
-            source: 'Thư gửi các học sinh nhân ngày khai trường đầu tiên của nước Việt Nam Dân chủ Cộng hòa (9/1945)'
+            id: 'hoc-sinh',
+            label: 'Lời Bác dạy học sinh',
+            quotes: [
+              {
+                text: '“Non sông Việt Nam có trở nên tươi đẹp hay không, dân tộc Việt Nam có bước tới đài vinh quang để sánh vai với các cường quốc năm châu được hay không, chính là nhờ một phần lớn ở công học tập của các em.”',
+                source: 'Thư gửi các học sinh nhân ngày khai trường đầu tiên của nước Việt Nam Dân chủ Cộng hòa (9/1945)'
+              },
+              {
+                text: '“Yêu Tổ quốc, yêu đồng bào • Học tập tốt, lao động tốt • Đoàn kết tốt, kỷ luật tốt • Giữ gìn vệ sinh thật tốt • Khiêm tốn, thật thà, dũng cảm.”',
+                source: '5 điều Bác Hồ dạy thiếu niên, nhi đồng'
+              }
+            ]
           },
           {
-            text: '“Yêu Tổ quốc, yêu đồng bào • Học tập tốt, lao động tốt • Đoàn kết tốt, kỷ luật tốt • Giữ gìn vệ sinh thật tốt • Khiêm tốn, thật thà, dũng cảm.”',
-            source: '5 điều Bác Hồ dạy thiếu niên, nhi đồng'
+            id: 'ly-tuong',
+            label: '1. Về lý tưởng, niềm tin và khát vọng cống hiến',
+            quotes: [
+              {
+                text: '“Không có việc gì khó, chỉ sợ lòng không bền, đào núi và lấp biển, quyết chí ắt làm nên.”',
+                source: 'Bài nói chuyện tại lớp chỉnh Đảng Trung ương (1959)'
+              },
+              {
+                text: '“Thanh niên là người chủ tương lai của nước nhà. Nước nhà thịnh hay suy, yếu hay mạnh một phần lớn là do các thanh niên.”',
+                source: 'Diễn văn tại Đại hội Đoàn toàn quốc lần thứ II (1956)'
+              },
+              {
+                text: '“Đâu cần thanh niên có, đâu khó có thanh niên.”',
+                source: 'Lời dạy thanh niên xung phong / phong trào thanh niên'
+              }
+            ]
           },
           {
-            text: '“Đâu cần thanh niên có, việc gì khó có thanh niên.”',
-            source: 'Lời căn dặn của Bác Hồ đối với thế hệ trẻ'
+            id: 'tu-hoc',
+            label: '2. Về tinh thần tự học, rèn luyện và sáng tạo',
+            quotes: [
+              {
+                text: '“Học ở trường, học ở sách vở, học lẫn nhau và học ở nhân dân.”',
+                source: 'Tư tưởng tự học suốt đời của Chủ tịch Hồ Chí Minh'
+              },
+              {
+                text: '“Học để làm việc, làm người, làm cán bộ. Học để phụng sự Đoàn thể, phụng sự giai cấp và nhân dân, phụng sự Tổ quốc và nhân loại.”',
+                source: 'Bài nói tại lễ bế giảng Trường Đại học Nhân dân Việt Nam (1955)'
+              },
+              {
+                text: '“Cần phải có tinh thần tự lực cánh sinh, dám nghĩ, dám làm, dám chịu trách nhiệm.”',
+                source: 'Định hướng rèn bản lĩnh cho thế hệ trẻ'
+              }
+            ]
+          },
+          {
+            id: 'dao-duc',
+            label: '3. Về đạo đức, khiêm tốn và lối sống đẹp',
+            quotes: [
+              {
+                text: '“Có tài mà không có đức là người vô dụng. Có đức mà không có tài thì làm việc gì cũng khó.”',
+                source: 'Bài nói chuyện tại Hội nghị cán bộ (1947)'
+              },
+              {
+                text: '“Cần, kiệm, liêm, chính, chí công vô tư.”',
+                source: 'Chuẩn mực rèn nhân cách gắn với đời sống học đường'
+              },
+              {
+                text: '“Phải có chí khí cao thượng, phải biết khiêm tốn, chớ tự kiêu, tự đại.”',
+                source: 'Lời căn dặn về thái độ sống và học tập'
+              }
+            ]
           }
         ],
         books: [
           {
+            id: 'duong-kach-menh',
             tag: 'Sách của Bác',
-            title: 'Đường Kách Mệnh (1927)',
-            desc: 'Tác phẩm đặt nền móng tư tưởng cách mạng, khẳng định vai trò của đạo đức cách mạng và lý tưởng phụng sự nhân dân.'
+            title: 'Đường Kách mệnh (1927)',
+            authorYear: 'Nguyễn Ái Quốc • Xuất bản lần đầu năm 1927',
+            imgSrc: 'assets/images/book-duong-kach-menh.jpg',
+            sourceCredit: 'Bản gốc Bảo vật Quốc gia • Nguồn: Báo Sài Gòn Giải Phóng',
+            desc: 'Tác phẩm đặt nền móng tư tưởng cách mạng, khẳng định vai trò đạo đức cách mạng và lý tưởng phụng sự nhân dân.',
+            intro: [
+              'Đường Kách mệnh tập hợp những bài giảng của Nguyễn Ái Quốc tại các lớp huấn luyện cán bộ cách mạng ở Quảng Châu (Trung Quốc) giai đoạn 1925–1927, được xuất bản đầu tiên năm 1927 và nay là Bảo vật Quốc gia Việt Nam.',
+              'Với lối viết giản dị, súc tích, dễ hiểu như lời trò chuyện trực tiếp, tác phẩm xác lập con đường giải phóng dân tộc gắn liền với khát vọng độc lập, tự do và hạnh phúc của nhân dân, mở đầu bằng chuẩn mực “Tư cách một người cách mệnh”.'
+            ],
+            highlights: [
+              'Đặt đạo đức cách mạng làm nền tảng hàng đầu cho người trẻ dấn thân vì cộng đồng.',
+              'Ngôn ngữ trong sáng, lập luận mạch lạc, giàu giá trị học tập đối với môn Ngữ văn và Lịch sử THPT.',
+              'Khẳng định vai trò của lý luận soi đường và tinh thần đoàn kết quốc tế.'
+            ],
+            excerpt: '“Không có lý luận cách mệnh, thì không có cách mệnh vận động… Chỉ có theo lý luận cách mệnh tiền phong, đảng cách mệnh mới làm nổi trách nhiệm cách mệnh tiền phong.”'
           },
           {
+            id: 'nhat-ky-trong-tu',
+            tag: 'Sách của Bác',
+            title: 'Nhật ký trong tù – Hồ Chí Minh',
+            authorYear: 'Hồ Chí Minh • Sáng tác 1942–1943 (Bản phỏng dịch Quách Tấn)',
+            imgSrc: 'assets/images/book-nhat-ky-trong-tu.jpg',
+            sourceCredit: 'NXB Chính trị quốc gia Sự thật • Nguồn: Báo Quân đội nhân dân',
+            desc: 'Tập thơ chữ Hán kết tinh ý chí kiên cường, tinh thần lạc quan và lòng yêu nước sâu sắc trong nghịch cảnh.',
+            intro: [
+              'Nhật ký trong tù (Ngục trung nhật ký) gồm hơn 130 bài thơ chữ Hán do Chủ tịch Hồ Chí Minh sáng tác trong khoảng thời gian bị giam giữ tại Quảng Tây (Trung Quốc) từ tháng 8/1942 đến tháng 9/1943.',
+              'Mỗi bài thơ ngắn gọn mà giàu chiều sâu nhân văn, cho thấy phong thái ung dung tự tại, tình yêu thiên nhiên tha thiết và niềm tin bền bỉ vào ngày mai tự do ngay giữa cảnh tù đày gian khổ.'
+            ],
+            highlights: [
+              'Kết nối trực tiếp với các văn bản Ngữ văn 12 như Mộ (Chiều tối) và Ngắm trăng (Vọng nguyệt).',
+              'Thể hiện tinh thần “chất thép” kết hợp hài hòa với “tâm hồn thi sĩ” đầy nhân ái.',
+              'Bản phỏng dịch của nhà thơ Quách Tấn do NXB Chính trị quốc gia Sự thật ấn hành.'
+            ],
+            excerpt: '“Thân thể ở trong lao / Tinh thần ở ngoài lao / Muốn nên sự nghiệp lớn / Tinh thần càng phải cao.”'
+          },
+          {
+            id: 'bup-sen-xanh',
             tag: 'Sách về Bác',
-            title: 'Búp Sen Xanh – Sơn Tùng',
-            desc: 'Tiểu thuyết lịch sử khắc họa tuổi thơ và những năm tháng tuổi trẻ đầy hoài bão của Nguyễn Tất Thành trước khi ra đi tìm đường cứu nước.'
+            title: 'Búp sen xanh – Sơn Tùng',
+            authorYear: 'Nhà văn Sơn Tùng • NXB Kim Đồng',
+            imgSrc: 'assets/images/book-bup-sen-xanh.jpg',
+            sourceCredit: 'Nguồn: NXB Kim Đồng',
+            desc: 'Tiểu thuyết lịch sử khắc họa tuổi thơ và những năm tháng tuổi trẻ đầy hoài bão của Nguyễn Tất Thành trước khi ra đi tìm đường cứu nước.',
+            intro: [
+              'Ra mắt lần đầu năm 1982, Búp sen xanh là tác phẩm tâm huyết suốt nhiều thập kỷ của nhà văn Sơn Tùng, được xây dựng công phu từ hàng loạt tư liệu lịch sử và lời kể của những người thân quen với gia đình Chủ tịch Hồ Chí Minh.',
+              'Cuốn sách chia làm ba chặng: Thời thơ ấu, Thời niên thiếu và Tuổi hai mươi — đưa bạn đọc THPT đi cùng cậu bé Côn từ làng Sen quê ngoại, qua Huế mộng mơ, Bình Định – Phan Thiết đến bến cảng Nhà Rồng lịch sử ngày 5/6/1911.'
+            ],
+            highlights: [
+              'Gần gũi, giàu cảm xúc, đặc biệt phù hợp với học sinh muốn hiểu sâu nhân cách Bác từ thuở thiếu thời.',
+              'Khắc họa sống động tình gia đình, tình thầy trò và nỗi trăn trở trước vận mệnh đất nước.',
+              'Lý giải sâu sắc vì sao người thanh niên Nguyễn Tất Thành quyết định sang phương Tây tìm đường cứu nước.'
+            ],
+            excerpt: 'Từ búp sen xanh nơi Làng Sen xứ Nghệ, một nhân cách lớn và khát vọng lớn của dân tộc đã âm thầm bén rễ và vươn lên.'
           },
           {
+            id: 'di-chuc-bac-ho',
             tag: 'Bài viết chuyên đề',
             title: 'Di chúc của Chủ tịch Hồ Chí Minh (1969)',
-            desc: 'Văn kiện lịch sử kết tinh tư tưởng nhân văn, tình yêu thương đồng bào và niềm tin son sắt vào thế hệ trẻ.'
+            authorYear: 'Chủ tịch Hồ Chí Minh • 1965–1969',
+            imgSrc: 'assets/images/book-di-chuc-bac-ho.jpg',
+            sourceCredit: 'Nguồn: Nhà xuất bản Tổng hợp TP.HCM',
+            desc: 'Văn kiện lịch sử kết tinh tư tưởng nhân văn, tình yêu thương đồng bào và niềm tin son sắt vào thế hệ trẻ.',
+            intro: [
+              'Bản Di chúc thiêng liêng được Chủ tịch Hồ Chí Minh khởi thảo từ tháng 5/1965 và liên tục chỉnh sửa, bổ sung cho tới tháng 5/1969. Dù chỉ hơn một nghìn từ, văn kiện chứa đựng tầm vóc tư tưởng và tình cảm bao la của Người dành cho Đảng, nhân dân và đất nước.',
+              'Trong Di chúc, Bác dành sự quan tâm đặc biệt đến việc bồi dưỡng thế hệ cách mạng cho đời sau — khuyến khích thanh thiếu niên rèn luyện đức, tài để trở thành những công dân vừa hồng vừa chuyên.'
+            ],
+            highlights: [
+              'Là Bảo vật Quốc gia và điểm tựa tinh thần trong học tập, rèn luyện nhân cách học đường.',
+              'Đề cao tình thương yêu con người, đức tính khiêm tốn, giản dị và tinh thần đoàn kết.',
+              'Gửi gắm niềm tin vào tuổi trẻ xây dựng một nước Việt Nam hòa bình, thống nhất, độc lập và giàu mạnh.'
+            ],
+            excerpt: '“Bồi dưỡng thế hệ cách mạng cho đời sau là một việc rất quan trọng và rất cần thiết.”'
           }
         ]
       },
@@ -410,7 +529,7 @@ window.CHAM_DATA = {
         title: 'Giới thiệu phân khu & Ebook Ngữ văn 12',
         subtitle: 'Phong cách nghệ thuật Hồ Chí Minh và bảng tổng hợp 5 tác phẩm trọng tâm',
         type: 'ebook-intro',
-        lead: 'Kho học liệu số Ngữ văn 12 hệ thống hóa 5 tác phẩm trọng tâm của Chủ tịch Hồ Chí Minh trong chương trình THPT, giúp học sinh nắm chắc hoàn cảnh sáng tác, đặc điểm thể loại, giá trị nghệ thuật và vẻ đẹp tư tưởng của Người.',
+        lead: 'Có những trang viết vượt qua giới hạn của văn bản học thuật để trở thành nơi lưu giữ trọn vẹn một nhân cách: vừa sắc sảo như lưỡi gươm lý trí, vừa trong trẻo như ánh trăng rọi qua song sắt. Học thơ văn Bác Hồ — kho học liệu số Ngữ văn 12 do học sinh Trường THPT Nguyễn Chí Thanh kiến tạo — mở ra không gian đọc, nghe và đối thoại cùng di sản ngôn ngữ ấy qua lăng kính trẻ trung mà vẫn đầy kính trọng. Từ bản lĩnh lập quốc và tiếng nói nhân quyền trong Tuyên ngôn Độc lập, sự châm biếm thâm thúy của Những trò lố hay Varen và Phan Bội Châu, đến những khoảng lặng giàu chất họa, chất nhạc trong Mộ, Cảnh khuya và Ngắm trăng, mỗi dải tư liệu, trang ebook, nét vẽ minh họa AI hay phần sưu tầm đều là một nhịp cầu đưa người học đi sâu vào tầng nghĩa. Khi học trò tự tay dựng nên kho học liệu này, văn chương của Bác không còn là bài học để ghi nhớ thụ động, mà trở thành cuộc gặp gỡ giữa hai thế hệ — nơi vẻ đẹp tiếng Việt, lòng yêu nước và sự tự do của tâm hồn tiếp tục được soi sáng.',
         ebookTitle: 'Ebook: Thơ văn Hồ Chí Minh – Chạm vào chiều sâu văn hóa',
         ebookChapters: [
           { title: 'Chương 1: Quan điểm sáng tác Hồ Chí Minh', body: 'Bác coi văn nghệ là vũ khí chiến đấu lợi hại; luôn chú trọng tính chân thực, tính dân tộc và đối tượng tiếp nhận (“Viết cho ai? Viết để làm gì?”).' },
@@ -571,7 +690,7 @@ window.CHAM_DATA = {
         subtitle: 'Thành phố Hồ Chí Minh – Văn minh, hiện đại, nghĩa tình',
         type: 'intro',
         content: {
-          lead: 'Thành phố Hồ Chí Minh vinh dự mang tên Chủ tịch Hồ Chí Minh – nơi Người ra đi tìm đường cứu nước năm 1911. Phân khu này lan tỏa tinh thần Không gian văn hóa Hồ Chí Minh tại các trường THPT và địa bàn phường, xã trên toàn Thành phố.',
+          lead: 'Cái tên của một thành phố không tự nhiên mà sáng mãi; nó chỉ giữ được sức nặng khi mỗi thế hệ dám thử thách lại chính mình trước những đổi thay không ngừng. Tự hào Thành phố mang tên Bác không tìm sự an ủi trong những trang sử đã khép, mà đặt Sài Gòn – TP.HCM vào một phép thử lặng lẽ: giữa nhịp chạy đua, giữa những lớp bê tông mới và những khoảng trống cũ, ta còn giữ được bao nhiêu độ rộng lượng, bao nhiêu liêm chính, bao nhiêu can đảm để không trở thành người xa lạ trên chính quê hương mình. Niềm tự hào ở đây không nằm ở lời ngợi ca, mà ở sự tỉnh táo khi bước tiếp.',
           points: [
             'Kết nối di sản lịch sử với giải pháp trẻ cho đô thị hiện đại (công dân số văn minh, giải quyết điểm nghẽn đô thị).',
             'Trưng bày tranh AI, poster, infographic, mô hình 3D do học sinh tự thiết kế.'
@@ -867,49 +986,40 @@ window.CHAM_DATA = {
          & CÂU LẠC BỘ VĂN NGHỆ XUNG KÍCH
      ======================================================================== */
   khongGianTruongEm: {
-    title: 'Không Gian Văn Hóa Trường Em – THPT Nguyễn Chí Thanh',
-    heroBg: 'assets/images/banner-truong-em.jpg',
-    subtitle: 'Không gian văn hóa Hồ Chí Minh học đường & Câu lạc bộ Văn nghệ Xung kích (Số 1A Nguyễn Hiến Lê, Phường Tân Bình, TP.HCM)',
+    title: 'KHÔNG GIAN VĂN HÓA HỒ CHÍ MINH',
+    heroBg: 'assets/images/nct-campus-banner.jpg',
+    bannerPhoto: true,
+    bannerCrest: {
+      logoSrc: 'assets/images/cham-logo.png',
+      label: 'THPT Nguyễn Chí Thanh'
+    },
+    bannerPoem: {
+      lines: [
+        'Thành phố Bác mến thương góp sức trẻ dựng xây Đất Nước',
+        'Tuổi trẻ Nguyễn Chí Thanh dưới nắng vàng ngọn cờ bay cao',
+        'Bao hân hoan niềm tin phía trước',
+        'Bao yêu thương – hành trang tháng ngày',
+        'Nguyễn Chí Thanh rạng rỡ những ước mơ',
+        'Nguyễn Chí Thanh vang khúc tự hào'
+      ],
+      author: 'Cô Xuân Phương'
+    },
+    subtitle: 'Tại trường THPT Nguyễn Chí Thanh',
     bands: [
-      {        id: 'te-d1',
+      {
+        id: 'te-d1',
         title: 'Lời giới thiệu Không gian văn hóa trường em',
         subtitle: 'Nơi khởi nguồn dự án CHẠM tại Trường THPT Nguyễn Chí Thanh',
         type: 'intro',
         content: {
-          lead: 'Tọa lạc tại số 1A Nguyễn Hiến Lê, Phường Tân Bình, TP. Hồ Chí Minh (trước 7/2025 thuộc Q. Tân Bình cũ), Trường THPT Nguyễn Chí Thanh tự hào xây dựng Không gian văn hóa Hồ Chí Minh học đường kết hợp giữa trưng bày truyền thống (sách quý, bảng tin, tư liệu lịch sử) và chuyển đổi số (mã QR, kho học liệu số). Cùng với đó, Câu lạc bộ Văn nghệ Xung kích và hệ thống các CLB học sinh là nhịp cầu đưa tư tưởng, đạo đức và phong cách của Bác lan tỏa đầy sức trẻ qua âm nhạc, sân khấu và nghệ thuật.',
+          lead: 'Phân khu Không gian văn hóa Trường Em tại Trường THPT Nguyễn Chí Thanh được mở ra như một kho lưu trữ sống do chính cô và trò sáng tạo, kết hợp giữa tư liệu đối chiếu và thực hành đa phương tiện trên không gian số. Từ tranh vẽ, poster, infographic, mô hình 3D đến MV múa, podcast, thơ – đồ họa AI và các bài viết chuyên đề, mỗi dải trưng bày là một lát cắt cho thấy cách tuổi trẻ nhà trường chuyển hóa tư tưởng, lịch sử và nhịp sống Thành phố thành sản phẩm có thể xem, nghe và tương tác trực tiếp.',
+          imgSrc: 'assets/images/nct-khong-gian-intro.jpg',
+          imgCaption: 'Không gian văn hóa Hồ Chí Minh tại Trường THPT Nguyễn Chí Thanh – TP.HCM',
           points: [
-            'Địa chỉ: Số 1A Nguyễn Hiến Lê, Phường Tân Bình, TP.HCM (trước 7/2025: P.13, P.14 và một phần P.15, Q. Tân Bình cũ) • Cổng thông tin: thptnguyenchithanh.hcm.edu.vn',
-            'Lồng ghép học tập và làm theo lời Bác vào giờ sinh hoạt dưới cờ, Hội trại truyền thống, Lễ tri ân – trưởng thành và hoạt động CLB.'
+            'Địa chỉ: Số 1A Nguyễn Hiến Lê, phường Tân Bình, TP.HCM (trước 7/2025: P.13, P.14 và một phần P.15, Q. Tân Bình cũ) • Cổng thông tin: thptnguyenchithanh.hcm.edu.vn',
+            'Lồng ghép học tập và làm theo lời Bác vào giờ sinh hoạt dưới cờ, Hội trại truyền thống, Lễ tri ân – trưởng thành và hoạt động học đường.'
           ]
         }
-      },
-      {        id: 'te-d2',
-        title: 'CLB Văn nghệ Xung kích & Các CLB đồng hành',
-        subtitle: 'Hệ sinh thái phong trào Đoàn trường – Sáng tạo nghệ thuật và truyền thông số',
-        type: 'study-quotes',
-        quotes: [
-          {
-            text: '“Văn hóa nghệ thuật cũng là một mặt trận. Anh chị em là chiến sĩ trên mặt trận ấy.”',
-            source: 'Chủ tịch Hồ Chí Minh – Thư gửi các họa sĩ nhân dịp triển lãm hội họa (1951)'
-          }
-        ],
-        books: [
-          {
-            tag: 'Nòng cốt nghệ thuật',
-            title: 'CLB Văn nghệ Xung kích THPT Nguyễn Chí Thanh',
-            desc: 'Tập hợp các giọng hát, nhóm múa, nhạc cụ học đường; dàn dựng các tiết mục ca ngợi Đảng, Bác Hồ, quê hương đất nước trong các ngày lễ lớn và hội diễn cấp Thành phố.'
-          },
-          {
-            tag: 'Đồng hành truyền thông',
-            title: 'CLB Truyền thông NCC & CLB Nhiếp ảnh',
-            desc: 'Ghi hình hậu trường, thiết kế ấn phẩm tuyên truyền Không gian văn hóa Hồ Chí Minh và vận hành các kênh số của dự án CHẠM.'
-          },
-          {
-            tag: 'Học thuật & Sáng tạo',
-            title: 'CLB Văn học – Nghệ thuật LAC & CLB STEM',
-            desc: 'Biên soạn chuyên đề văn học Ngữ văn 12, tổ chức tọa đàm sách về Bác và ứng dụng công nghệ 3D, mã QR vào không gian truyền thống.'
-          }
-        ]
       },
       {        id: 'te-d3',
         title: 'Hình ảnh Không gian văn hóa & Hoạt động học đường',
@@ -1009,12 +1119,12 @@ window.CHAM_DATA = {
      ======================================================================== */
   mapIntro: {
     badge: 'Giới thiệu phân khu',
-    title: 'Điểm chạm Thành phố Bác',
-    subtitle: 'Bản đồ vector thực tế Việt Nam & TP. Hồ Chí Minh mở rộng sau ngày 01/07/2025',
-    lead: 'Từ Phường Xóm Chiếu bên bến cảng nơi khởi đầu hành trình năm 1911 đến vùng đất thép Củ Chi – An Nhơn Tây, mỗi điểm chạm mở ra một lát cắt ký ức, kiến trúc và sinh hoạt Không gian văn hóa Hồ Chí Minh trên bản đồ Thành phố Hồ Chí Minh mở rộng (mô hình chính quyền địa phương 2 cấp: cấp tỉnh và cấp xã, không còn cấp huyện/quận).',
+    title: '3D Địa Danh HCM',
+    subtitle: 'Đôi tay học trò – quét 3D – bản đồ điểm chạm Thành phố Bác (từ 01/07/2025)',
+    lead: 'Có những di sản vốn được chạm khắc bằng đá, gạch và thời gian; nhưng ở đây, chúng được dựng lại bằng sự kiên nhẫn của tuổi trẻ và ánh sáng của công nghệ. 3D Địa Danh HCM là nơi hội tụ 5 mô hình thủ công do học sinh Trường THPT Nguyễn Chí Thanh tự tay kiến tạo, ghi hình và quét 3D — đưa Đền Bến Dược, Dinh Độc Lập, Trụ sở UBND TP.HCM, Bến Nhà Rồng và Nhà thờ Đức Bà bước ra khỏi khung ảnh tĩnh để có thể xoay, ngắm và đối thoại ở mọi góc nhìn. Khi từng mái ngói, hàng cột hay bến cảng lịch sử đi qua bàn tay gấp, cắt, dán rồi hóa thành dữ liệu số, di sản không còn là những tọa độ xa xôi trên bản đồ, mà trở thành một phần ký ức sống động mà người trẻ thực sự chạm vào và gìn giữ.',
     points: [
-      'Chuyển đổi giữa 3 góc nhìn bản đồ thực tế: TP.HCM mở rộng, cận cảnh 5 điểm chạm và Việt Nam 34 tỉnh, thành.',
-      'Chọn từng ghim trên bản đồ hoặc đọc bảng đối chiếu địa giới mới để nắm rõ di tích tiêu biểu và mô hình 3D gắn kết.'
+      'Với mỗi điểm chạm trong 5 địa bàn, khám phá 3 lớp rõ ràng ngay trên cùng một thẻ: Hình ảnh & Tư liệu · Xoay 3D · Video hậu trường.',
+      'Chuyển đổi mượt mà giữa 3 góc nhìn bản đồ thực tế: TP.HCM mở rộng, cận cảnh 5 điểm chạm và Việt Nam (34 tỉnh, thành).'
     ],
     mapMergerFacts: [
       {
@@ -1059,7 +1169,11 @@ window.CHAM_DATA = {
         'Tri thức văn hóa: Nơi hội tụ đời sống lao động cần cù, nghĩa tình của cư dân ven sông Sài Gòn – Kênh Tẻ.',
         'Không gian văn hóa HCM tại phường: Tổ chức sinh hoạt chuyên đề, triển lãm ảnh “Theo dấu chân Người” cho học sinh.'
       ],
-      modelKey: 'nharong'
+      modelKey: 'nharong',
+      hasWardSite: true,
+      wardSiteUrl: '', // Dán URL trang web riêng phường Xóm Chiếu khi cô gửi qua Zalo
+      videoNote: 'Ghi hình hậu trường học sinh lắp dựng mô hình Bến Nhà Rồng, tái hiện mái ngói cong và cặp rồng vàng chầu nguyệt trước khi quét 3D đưa lên nền tảng số.',
+      videoUrl: ''
     },
     {
       id: 'tan-binh',
@@ -1079,7 +1193,11 @@ window.CHAM_DATA = {
         'Tri thức địa phương: Cửa ngõ hàng không Tân Sơn Nhất năng động, gắn với truyền thống đấu tranh kiên cường của quân dân Tân Bình.',
         'Hoạt động nổi bật: Sáng tác thơ văn, làm mô hình 3D di tích và lan tỏa văn hóa đọc.'
       ],
-      modelKey: 'nhathoducba'
+      modelKey: 'nhathoducba',
+      hasWardSite: true,
+      wardSiteUrl: '', // Dán URL trang web riêng phường Tân Bình khi cô gửi qua Zalo
+      videoNote: 'Hậu trường học sinh Trường THPT Nguyễn Chí Thanh thực hiện mô hình Nhà thờ Đức Bà, đo tỉ lệ tháp chuông, xử lý màu gạch ngói và số hóa 3D.',
+      videoUrl: ''
     },
     {
       id: 'sai-gon',
@@ -1099,7 +1217,11 @@ window.CHAM_DATA = {
         'Tri thức kiến trúc: Sự giao thoa giữa kiến trúc di sản hơn trăm năm tuổi (UBND TP.HCM, Nhà hát TP, Bưu điện Trung tâm) và nhịp sống hiện đại bên bờ sông Sài Gòn.',
         'Thông điệp trẻ: Giữ gìn cảnh quan xanh – sạch – đẹp, ứng xử văn minh nơi công cộng.'
       ],
-      modelKey: 'ubnd'
+      modelKey: 'ubnd',
+      hasWardSite: true,
+      wardSiteUrl: '', // Dán URL trang web riêng phường Sài Gòn khi cô gửi qua Zalo
+      videoNote: 'Video hậu trường quá trình tạo hình mặt tiền kiến trúc Pháp cổ của Trụ sở UBND TP.HCM, cân chỉnh ánh sáng chụp quét 3D và kiểm tra chi tiết từng mái vòm.',
+      videoUrl: ''
     },
     {
       id: 'ben-thanh',
@@ -1119,7 +1241,11 @@ window.CHAM_DATA = {
         'Bước chuyển mình: Ga ngầm Metro Bến Thành mở ra kỷ nguyên giao thông xanh, văn minh cho đô thị hiện đại.',
         'Mô hình học sinh: Cả tháp đồng hồ Chợ Bến Thành và Dinh Độc Lập đều được tái hiện thành mô hình 3D tương tác ngay trên website CHẠM.'
       ],
-      modelKey: 'dinhdoclap'
+      modelKey: 'dinhdoclap',
+      hasWardSite: true,
+      wardSiteUrl: '', // Dán URL trang web riêng phường Bến Thành khi cô gửi qua Zalo
+      videoNote: 'Tư liệu quá trình học sinh ghép bức rèm hoa đá mặt tiền Dinh Độc Lập, hoàn thiện thảm cỏ sân trước và xuất bản mô hình 3D tương tác.',
+      videoUrl: ''
     },
     {
       id: 'cu-chi',
@@ -1140,7 +1266,11 @@ window.CHAM_DATA = {
         'Đền Bến Dược: Công trình văn hóa tâm linh tri ân các anh hùng liệt sĩ và Chủ tịch Hồ Chí Minh tại Xã An Nhơn Tây.',
         'Giáo dục truyền thống: Hành trình về nguồn giúp học sinh THPT trân trọng giá trị hòa bình hôm nay.'
       ],
-      modelKey: 'denbenduoc'
+      modelKey: 'denbenduoc',
+      hasWardSite: false,
+      wardSiteUrl: '',
+      videoNote: 'Hậu trường học sinh dựng cụm đền tưởng niệm, tháp chín tầng và không gian xanh của Đền Bến Dược (xã An Nhơn Tây) cùng quá trình quét 3D.',
+      videoUrl: ''
     }
   ],
 
@@ -1149,49 +1279,169 @@ window.CHAM_DATA = {
      ======================================================================== */
   quizQuestions: [
     {
+      topic: 'TP.HCM',
       q: 'Ngày 5/6/1911, người thanh niên Nguyễn Tất Thành đã rời Bến Nhà Rồng ra đi tìm đường cứu nước trên con tàu nào?',
-      options: [
-        'Amiral Latouche-Tréville',
-        'Bình Định Maru',
-        'La Marseillaise',
-        'Cité de Saigon'
-      ],
+      options: ['Amiral Latouche-Tréville', 'Bình Định Maru', 'La Marseillaise', 'Cité de Saigon'],
       answer: 0,
-      explain: 'Ngày 5/6/1911, với tên gọi Văn Ba, Bác Hồ đã lên tàu Amiral Latouche-Tréville rời cảng Sài Gòn (Bến Nhà Rồng).'
+      imgSrc: 'assets/images/ben-nha-rong.jpg',
+      hint: 'Tên con tàu buôn của Pháp neo đậu tại cảng Sài Gòn năm 1911, nơi Văn Ba xin làm phụ bếp.',
+      hintHash: '#loi-bac',
+      hintLabel: 'Xem Hành trình 30 năm ở Lời Bác sáng đời ta',
+      explain: 'Ngày 5/6/1911, với tên gọi Văn Ba, Bác Hồ đã lên tàu Amiral Latouche-Tréville rời cảng Sài Gòn (Bến Nhà Rồng – nay là Bảo tàng Hồ Chí Minh, chi nhánh TP.HCM).'
     },
     {
+      topic: 'Thơ văn 12',
       q: 'Câu thơ “Trăng lồng cổ thụ bóng lồng hoa” trích trong bài thơ nào của Chủ tịch Hồ Chí Minh?',
       options: ['Ngắm trăng', 'Cảnh khuya', 'Mộ (Chiều tối)', 'Rằm tháng giêng'],
       answer: 1,
+      imgSrc: 'assets/images/ai-tho-canh-khuya.jpg',
+      hint: 'Bài thơ thất ngôn tứ tuyệt sáng tác năm 1947 tại chiến khu Việt Bắc, mở đầu bằng tiếng suối trong trẻo.',
+      hintHash: '#hoc-tho-van',
+      hintLabel: 'Mở học liệu Cảnh khuya ở Học Thơ Văn Bác',
       explain: 'Đây là câu thơ thứ hai trong bài “Cảnh khuya” được Bác sáng tác năm 1947 tại chiến khu Việt Bắc.'
     },
     {
-      q: 'Chủ tịch Hồ Chí Minh đọc bản “Tuyên ngôn độc lập” vào thời gian và địa điểm nào?',
-      options: [
-        '19/8/1945 tại Nhà hát Lớn Hà Nội',
-        '2/9/1945 tại Quảng trường Ba Đình, Hà Nội',
-        '30/4/1975 tại Dinh Độc Lập',
-        '5/6/1911 tại Bến Nhà Rồng'
-      ],
+      topic: 'Lời Bác',
+      q: 'Chủ tịch Hồ Chí Minh đọc bản “Tuyên ngôn Độc lập” vào thời gian và địa điểm nào?',
+      options: ['19/8/1945 tại Nhà hát Lớn Hà Nội', '2/9/1945 tại Quảng trường Ba Đình, Hà Nội', '30/4/1975 tại Dinh Độc Lập', '5/6/1911 tại Bến Nhà Rồng'],
       answer: 1,
-      explain: 'Ngày 2/9/1945, tại Quảng trường Ba Đình (Hà Nội), Chủ tịch Hồ Chí Minh đã đọc Tuyên ngôn Độc lập.'
+      imgSrc: 'assets/images/tuyen-ngon-1945.jpg',
+      hint: 'Ngày Quốc khánh của nước Việt Nam Dân chủ Cộng hòa (nay là CHXHCN Việt Nam).',
+      hintHash: '#hoc-tho-van',
+      hintLabel: 'Xem chuyên đề Tuyên ngôn Độc lập',
+      explain: 'Ngày 2/9/1945, tại Quảng trường Ba Đình (Hà Nội), Chủ tịch Hồ Chí Minh đã đọc Tuyên ngôn Độc lập khai sinh nước Việt Nam mới.'
     },
     {
+      topic: 'TP.HCM',
       q: 'Trong 5 điểm chạm của bản đồ CHẠM, địa bàn nào gắn với “Đất thép thành đồng” và Đền Bến Dược?',
       options: ['Xóm Chiếu', 'Tân Bình', 'Bến Thành', 'Củ Chi'],
       answer: 3,
-      explain: 'Củ Chi là vùng “Đất thép thành đồng” với Địa đạo Củ Chi và Đền Tưởng niệm Liệt sĩ Bến Dược.'
+      imgSrc: 'assets/images/den-ben-duoc.jpg',
+      hint: 'Vùng đất phía Tây Bắc TP.HCM nổi tiếng với hệ thống địa đạo lịch sử (nay thuộc xã An Nhơn Tây).',
+      hintHash: '#ban-do-diem-cham',
+      hintLabel: 'Mở bản đồ 3D Địa Danh HCM',
+      explain: 'Củ Chi là vùng “Đất thép thành đồng” với Địa đạo Củ Chi và Đền Tưởng niệm Liệt sĩ Bến Dược (xã An Nhơn Tây, TP.HCM).'
     },
     {
+      topic: 'TP.HCM',
       q: 'Dự án website CHẠM được khởi xướng từ ngôi trường THPT nào tại Thành phố Hồ Chí Minh?',
-      options: [
-        'Trường THPT Nguyễn Chí Thanh',
-        'Trường THPT Lê Hồng Phong',
-        'Trường THPT Gia Định',
-        'Trường THPT Trưng Vương'
-      ],
+      options: ['Trường THPT Nguyễn Chí Thanh', 'Trường THPT Lê Hồng Phong', 'Trường THPT Gia Định', 'Trường THPT Trưng Vương'],
       answer: 0,
-      explain: 'Dự án CHẠM được khởi xướng từ Trường THPT Nguyễn Chí Thanh, kết nối học sinh THPT toàn Thành phố.'
+      imgSrc: 'assets/images/nct-campus-banner.jpg',
+      hint: 'Ngôi trường mang tên vị Đại tướng đầu tiên của Quân đội nhân dân Việt Nam tại phường Tân Bình.',
+      hintHash: '#khong-gian-truong-em',
+      hintLabel: 'Ghé thăm Không Gian Văn Hóa Trường Em',
+      explain: 'Dự án CHẠM được khởi xướng từ thầy và trò Trường THPT Nguyễn Chí Thanh (số 1A Nguyễn Hiến Lê, phường Tân Bình, TP.HCM).'
+    },
+    {
+      topic: 'Lời Bác',
+      q: 'Tác phẩm “Đường Kách mệnh” tập hợp các bài giảng của Nguyễn Ái Quốc tại Quảng Châu được xuất bản lần đầu năm nào?',
+      options: ['1920', '1925', '1927', '1930'],
+      answer: 2,
+      imgSrc: 'assets/images/book-duong-kach-menh.jpg',
+      hint: 'Hai năm sau khi Hội Việt Nam Cách mạng Thanh niên được thành lập (1925).',
+      hintHash: '#loi-bac',
+      hintLabel: 'Xem tủ sách ở Lời Bác sáng đời ta',
+      explain: 'Đường Kách mệnh xuất bản lần đầu năm 1927 tại Quảng Châu, nay là Bảo vật Quốc gia Việt Nam.'
+    },
+    {
+      topic: 'Thơ văn 12',
+      q: 'Bài thơ “Mộ” (Chiều tối) và “Ngắm trăng” (Vọng nguyệt) được rút từ tập thơ nào của Bác Hồ?',
+      options: ['Thơ Hồ Chí Minh 1945–1969', 'Nhật ký trong tù', 'Đường Kách mệnh', 'Việt Bắc'],
+      answer: 1,
+      imgSrc: 'assets/images/ai-tho-mo.jpg',
+      hint: 'Tập thơ chữ Hán Bác viết trong thời gian bị giam giữ tại Quảng Tây (1942–1943).',
+      hintHash: '#hoc-tho-van',
+      hintLabel: 'Đọc học liệu Mộ & Ngắm trăng',
+      explain: 'Cả hai bài đều nằm trong “Nhật ký trong tù” (Ngục trung nhật ký), sáng tác từ tháng 8/1942 đến tháng 9/1943.'
+    },
+    {
+      topic: 'Thơ văn 12',
+      q: 'Trong bài thơ “Ngắm trăng”, câu “Người ngắm trăng soi ngoài cửa sổ / Trăng nhòm khe cửa ngắm nhà thơ” sử dụng biện pháp tu từ nào nổi bật?',
+      options: ['Hoán dụ', 'Nhân hóa và đối lập', 'So sánh', 'Nói quá'],
+      answer: 1,
+      imgSrc: 'assets/images/ai-tho-ngam-trang.jpg',
+      hint: 'Vầng trăng dường như có hành động và tình cảm như một người bạn tri kỷ của thi sĩ.',
+      hintHash: '#hoc-tho-van',
+      hintLabel: 'Xem phân tích Ngắm trăng',
+      explain: 'Nhân hóa biến ánh trăng thành người bạn tri âm vượt qua song sắt, kết hợp đối xứng “người ngắm trăng” – “trăng nhòm khe cửa ngắm nhà thơ”.'
+    },
+    {
+      topic: 'Lời Bác',
+      q: '“Non sông Việt Nam có trở nên tươi đẹp hay không... chính là nhờ một phần lớn ở công học tập của các em” trích trong bức thư nào?',
+      options: ['Thư gửi Đại hội Đoàn toàn quốc', 'Thư gửi các học sinh nhân ngày khai trường đầu tiên (9/1945)', 'Di chúc năm 1969', 'Thư gửi các họa sĩ (1951)'],
+      answer: 1,
+      imgSrc: 'assets/images/book-di-chuc-bac-ho.jpg',
+      hint: 'Bức thư Bác viết ngay trong tháng đầu tiên sau ngày Độc lập 2/9/1945.',
+      hintHash: '#loi-bac',
+      hintLabel: 'Đọc lại mục Lời Bác dạy học sinh',
+      explain: 'Lời căn dặn bất hủ này nằm trong Thư gửi các học sinh nhân ngày khai trường đầu tiên của nước Việt Nam Dân chủ Cộng hòa (tháng 9/1945).'
+    },
+    {
+      topic: 'Lời Bác',
+      q: '“Không có việc gì khó, chỉ sợ lòng không bền, đào núi và lấp biển, quyết chí ắt làm nên” được Bác nói vào năm nào?',
+      options: ['1947', '1950', '1955', '1959'],
+      answer: 3,
+      imgSrc: 'assets/images/lang-bac.jpg',
+      hint: 'Lời dạy xuất hiện trong bài nói chuyện tại lớp chỉnh Đảng Trung ương cuối thập niên 1950.',
+      hintHash: '#loi-bac',
+      hintLabel: 'Lọc chủ đề Lý tưởng ở Lời Bác sáng đời ta',
+      explain: 'Câu thơ rèn ý chí được Chủ tịch Hồ Chí Minh nhắc lại trong bài nói chuyện tại lớp chỉnh Đảng Trung ương năm 1959.'
+    },
+    {
+      topic: 'Lời Bác',
+      q: 'Cuốn tiểu thuyết lịch sử nổi tiếng của nhà văn Sơn Tùng kể về tuổi thơ và tuổi trẻ của Nguyễn Tất Thành là gì?',
+      options: ['Búp sen xanh', 'Tuổi thơ dữ dội', 'Đất rừng phương Nam', 'Hòn Đất'],
+      answer: 0,
+      imgSrc: 'assets/images/book-bup-sen-xanh.jpg',
+      hint: 'Tên sách gợi nhớ hình ảnh đóa sen thanh khiết nơi Làng Sen quê ngoại của Bác.',
+      hintHash: '#loi-bac',
+      hintLabel: 'Mở tủ sách về Bác',
+      explain: 'Búp sen xanh (Sơn Tùng, NXB Kim Đồng) khắc họa hành trình từ thuở ấu thơ đến lúc Nguyễn Tất Thành rời Bến Nhà Rồng năm 1911.'
+    },
+    {
+      topic: 'TP.HCM',
+      q: 'Theo nghị quyết sắp xếp đơn vị hành chính hiệu lực từ 01/07/2025, TP.HCM mới được hợp nhất từ 3 địa phương nào?',
+      options: ['TP.HCM, Tây Ninh, Long An', 'TP.HCM, Bình Dương, Bà Rịa – Vũng Tàu', 'TP.HCM, Đồng Nai, Bình Dương', 'TP.HCM, Tiền Giang, Bến Tre'],
+      answer: 1,
+      imgSrc: 'assets/images/tuong-dai-bac-hcm.jpg',
+      hint: 'Gồm trung tâm đô thị lớn cùng hai tỉnh công nghiệp – biển liền kề phía Bắc và Đông Nam.',
+      hintHash: '#ban-do-diem-cham',
+      hintLabel: 'Xem bảng thông tin sáp nhập 2025',
+      explain: 'Theo NQ 202/2025/QH15, từ 01/07/2025 TP.HCM hợp nhất cùng Bình Dương và Bà Rịa – Vũng Tàu thành siêu đô thị hơn 14 triệu dân.'
+    },
+    {
+      topic: 'TP.HCM',
+      q: 'Công trình di tích quốc gia đặc biệt gắn với dấu ấn lịch sử ngày 30/4/1975 trên bản đồ phường Bến Thành là gì?',
+      options: ['Bưu điện Trung tâm', 'Dinh Độc Lập', 'Nhà hát Thành phố', 'Bảo tàng Mỹ thuật'],
+      answer: 1,
+      imgSrc: 'assets/images/dinh-doc-lap.jpg',
+      hint: 'Tọa lạc tại số 135 Nam Kỳ Khởi Nghĩa, nổi bật với rèm hoa đá trắng cách điệu đốt trúc.',
+      hintHash: '#ban-do-diem-cham',
+      hintLabel: 'Xem điểm chạm phường Bến Thành',
+      explain: 'Dinh Độc Lập (số 135 Nam Kỳ Khởi Nghĩa, phường Bến Thành) là chứng nhân lịch sử ngày thống nhất đất nước 30/4/1975.'
+    },
+    {
+      topic: 'TP.HCM',
+      q: 'Bến Nhà Rồng – nơi khởi nguồn hành trình cứu nước năm 1911 – hiện thuộc đơn vị hành chính nào sau 01/07/2025?',
+      options: ['Phường Xóm Chiếu', 'Phường Sài Gòn', 'Phường Tân Bình', 'Phường Bến Thành'],
+      answer: 0,
+      imgSrc: 'assets/images/ben-thanh.jpg',
+      hint: 'Phường ven sông Sài Gòn – Kênh Tẻ hợp nhất từ các phường thuộc Quận 4 cũ.',
+      hintHash: '#ban-do-diem-cham',
+      hintLabel: 'Xem điểm chạm phường Xóm Chiếu',
+      explain: 'Bến Nhà Rồng (số 1 Nguyễn Tất Thành) nay thuộc phường Xóm Chiếu, TP.HCM.'
+    },
+    {
+      topic: 'Lời Bác',
+      q: 'Trong Di chúc (1969), Chủ tịch Hồ Chí Minh khẳng định việc nào là “rất quan trọng và rất cần thiết”?',
+      options: ['Bồi dưỡng thế hệ cách mạng cho đời sau', 'Xây dựng thật nhiều tượng đài lớn', 'Mở rộng giao thương biển', 'Tổ chức thật nhiều lễ hội'],
+      answer: 0,
+      imgSrc: 'assets/images/dia-dao-cu-chi.jpg',
+      hint: 'Điều Bác luôn trăn trở và gửi gắm niềm tin trọn vẹn vào thế hệ thanh thiếu niên.',
+      hintHash: '#loi-bac',
+      hintLabel: 'Xem giới thiệu Di chúc của Bác',
+      explain: 'Trong Di chúc (1969), Bác căn dặn: “Bồi dưỡng thế hệ cách mạng cho đời sau là một việc rất quan trọng và rất cần thiết.”'
     }
   ],
 

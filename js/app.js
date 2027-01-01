@@ -24,8 +24,37 @@
   let cleanupWelcomeScroll = null;
   const typewriterTimers = new Set();
   let activeSpeakBtn = null;
+  let activeSpeakingItem = null;
+  let autoReadState = null;
+  let cachedViVoice = null;
   let logoVoiceAudio = null;
   let lastFocusedEl = null;
+
+  function pickVietnameseVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return cachedViVoice;
+    const viVoices = voices.filter((v) => /vi(-|_|$)/i.test(v.lang || '') || /vietnam|tiếng việt/i.test(v.name || ''));
+    if (!viVoices.length) return null;
+    // Prefer natural Southern / Vietnamese voices when available on the OS/browser
+    const preferredOrder = [/hoaimy/i, /namminh/i, /linh/i, /google tiếng việt/i, /southern|miền nam|saigon/i, /\ban\b/i];
+    for (const rx of preferredOrder) {
+      const match = viVoices.find((v) => rx.test(v.name || ''));
+      if (match) {
+        cachedViVoice = match;
+        return match;
+      }
+    }
+    cachedViVoice = viVoices[0];
+    return cachedViVoice;
+  }
+
+  if ('speechSynthesis' in window && typeof window.speechSynthesis.addEventListener === 'function') {
+    window.speechSynthesis.addEventListener('voiceschanged', () => {
+      cachedViVoice = null;
+      pickVietnameseVoice();
+    });
+  }
 
   function stopLogoVoice() {
     if (!logoVoiceAudio) return;
@@ -210,6 +239,7 @@
   function closeModal() {
     if (!modalBackdrop || !modalBackdrop.classList.contains('open')) return;
     stopLogoVoice();
+    stopSpeech();
     modalBackdrop.classList.remove('open');
     modalBackdrop.setAttribute('aria-hidden', 'true');
     activeLightboxNav = null;
@@ -485,7 +515,7 @@
                 </div>
               </div>
               <p class="channel-desc">${escapeHtml(ch.desc)}</p>
-              <span class="channel-link-cta">Truy cập kênh</span>
+              <span class="channel-link-cta"><span>Truy cập kênh</span><span class="channel-cta-arrow" aria-hidden="true">→</span></span>
             </a>
           `;
         }).join('')}
@@ -1291,13 +1321,24 @@
       let bodyHTML = '';
 
       if (band.type === 'intro') {
+        const introImgHTML = band.content.imgSrc
+          ? `
+            <figure class="intro-feature-photo" data-intro-photo-band="${escapeHtml(band.id)}" role="button" tabindex="0" aria-label="Phóng to ảnh ${escapeHtml(band.content.imgCaption || band.title)}">
+              <img src="${escapeHtml(band.content.imgSrc)}" alt="${escapeHtml(band.content.imgCaption || band.title)}" loading="lazy" />
+              ${band.content.imgCaption ? `<figcaption>${escapeHtml(band.content.imgCaption)}</figcaption>` : ''}
+            </figure>
+          `
+          : '';
         bodyHTML = `
           <div class="editorial-split">
             <p style="font-size:1.04rem;line-height:1.75;color:var(--ink-secondary);max-width:58ch;">${escapeHtml(band.content.lead)}</p>
-            <div class="editorial-notes-list">
-              ${(band.content.points || []).map((pt) => `
-                <div class="editorial-note"><p>${escapeHtml(pt)}</p></div>
-              `).join('')}
+            <div class="intro-aside-stack">
+              ${introImgHTML}
+              <div class="editorial-notes-list">
+                ${(band.content.points || []).map((pt) => `
+                  <div class="editorial-note"><p>${escapeHtml(pt)}</p></div>
+                `).join('')}
+              </div>
             </div>
           </div>
         `;
@@ -1335,24 +1376,91 @@
             `)
           : '';
 
+        let quotesBlockHTML = '';
+        if (band.quoteGroups && band.quoteGroups.length) {
+          const totalQuotes = band.quoteGroups.reduce((sum, g) => sum + ((g.quotes || []).length), 0);
+          quotesBlockHTML = `
+            <div class="quote-toolbar" data-quote-toolbar="${escapeHtml(band.id)}">
+              <div class="quote-filter-tabs" role="tablist" aria-label="Lọc lời dạy của Bác theo chủ đề">
+                <button type="button" class="quote-filter-tab active" data-quote-filter="all" aria-pressed="true">Tất cả (${totalQuotes})</button>
+                ${band.quoteGroups.map((g) => `
+                  <button type="button" class="quote-filter-tab" data-quote-filter="${escapeHtml(g.id)}" aria-pressed="false">${escapeHtml(g.label)}</button>
+                `).join('')}
+              </div>
+              <button type="button" class="btn-auto-read-quotes" data-auto-read-band="${escapeHtml(band.id)}" aria-pressed="false">
+                ${icon('volume', 15)}<span>Đọc tự động các lời dạy</span>
+              </button>
+            </div>
+            <div class="quote-groups-wrap" data-quote-groups-for="${escapeHtml(band.id)}">
+              ${band.quoteGroups.map((g) => `
+                <div class="quote-group-block" data-quote-group="${escapeHtml(g.id)}">
+                  <h3 class="quote-group-heading">${escapeHtml(g.label)}</h3>
+                  <div class="quote-list">
+                    ${(g.quotes || []).map((q) => `
+                      <div class="quote-item">
+                        <blockquote>${escapeHtml(q.text)}</blockquote>
+                        <cite>— ${escapeHtml(q.source)}</cite>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        } else {
+          quotesBlockHTML = `
+            <div class="quote-list" style="margin-bottom:32px;max-width:72ch;">
+              ${(band.quotes || []).map((q) => `
+                <div class="quote-item">
+                  <blockquote>${escapeHtml(q.text)}</blockquote>
+                  <cite>— ${escapeHtml(q.source)}</cite>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+
+        const hasBookCovers = (band.books || []).some((b) => Boolean(b.imgSrc));
+        const booksHTML = hasBookCovers
+          ? `
+            <div class="books-showcase-section">
+              <div class="books-showcase-header">
+                <h3>Tủ sách &amp; Chuyên đề về Bác</h3>
+                <p>Nhấn vào từng cuốn sách để xem giới thiệu chi tiết, điểm nổi bật, trích đoạn và nghe đọc.</p>
+              </div>
+              <div class="books-showcase-grid">
+                ${(band.books || []).map((b, bIdx) => `
+                  <button type="button" class="book-showcase-card" data-book-band="${escapeHtml(band.id)}" data-book-idx="${bIdx}" aria-label="Xem giới thiệu ${escapeHtml(b.title)}">
+                    <div class="book-cover-stage">
+                      <img src="${escapeHtml(b.imgSrc || '')}" alt="Bìa sách ${escapeHtml(b.title)}" loading="lazy" />
+                    </div>
+                    <div class="book-card-body">
+                      <span class="card-tag">${escapeHtml(b.tag)}</span>
+                      <h4>${escapeHtml(b.title)}</h4>
+                      <p>${escapeHtml(b.desc)}</p>
+                      ${b.sourceCredit ? `<span class="book-source-credit">${escapeHtml(b.sourceCredit)}</span>` : ''}
+                      <span class="link-editorial book-card-cta">Xem giới thiệu sách</span>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `
+          : `
+            <div class="editorial-columns-3">
+              ${(band.books || []).map((b) => `
+                <div class="editorial-entry">
+                  <span class="card-tag" style="font-style:italic;color:var(--bronze);">${escapeHtml(b.tag)}</span>
+                  <h3>${escapeHtml(b.title)}</h3>
+                  <p>${escapeHtml(b.desc)}</p>
+                </div>
+              `).join('')}
+            </div>
+          `;
+
         bodyHTML = `
-          <div class="quote-list" style="margin-bottom:32px;max-width:72ch;">
-            ${(band.quotes || []).map((q) => `
-              <div class="quote-item">
-                <blockquote>${escapeHtml(q.text)}</blockquote>
-                <cite>— ${escapeHtml(q.source)}</cite>
-              </div>
-            `).join('')}
-          </div>
-          <div class="editorial-columns-3">
-            ${(band.books || []).map((b) => `
-              <div class="editorial-entry">
-                <span class="card-tag" style="font-style:italic;color:var(--bronze);">${escapeHtml(b.tag)}</span>
-                <h3>${escapeHtml(b.title)}</h3>
-                <p>${escapeHtml(b.desc)}</p>
-              </div>
-            `).join('')}
-          </div>
+          ${quotesBlockHTML}
+          ${booksHTML}
           ${sourcesTableHTML}
         `;
       } else if (band.type === 'literature-card') {
@@ -1620,7 +1728,6 @@
       'th-d6': 'Sáng tác',
       'th-d7': 'Sưu tầm',
       'te-d1': 'Giới thiệu',
-      'te-d2': 'CLB đồng hành',
       'te-d3': 'Hình ảnh',
       'te-d4': 'Mô hình 3D',
       'te-d5': 'Văn nghệ & Podcast',
@@ -1628,18 +1735,32 @@
       'te-d7': 'Sưu tầm & CLB'
     };
 
+    const bannerCrestHTML = data.bannerCrest
+      ? `<div class="masthead-crest-badge"><img src="${escapeHtml(data.bannerCrest.logoSrc)}" alt="" width="28" height="27" /><span>${escapeHtml(data.bannerCrest.label)}</span></div>`
+      : '';
+    const bannerPoemHTML = data.bannerPoem && (data.bannerPoem.lines || []).length
+      ? `
+        <blockquote class="masthead-poem-quote">
+          <div class="masthead-poem-lines">${data.bannerPoem.lines.map((ln) => `<span>${escapeHtml(ln)}</span>`).join('')}</div>
+          ${data.bannerPoem.author ? `<cite>— ${escapeHtml(data.bannerPoem.author)}</cite>` : ''}
+        </blockquote>
+      `
+      : '';
+
     appMain.innerHTML = `
       <section class="page-masthead masthead-panoramic">
         <div class="container">
           <div class="breadcrumb"><a href="#home">Trang chủ</a><span>/</span><span>${escapeHtml(data.title)}</span></div>
           ${data.heroBg ? `
-            <figure class="masthead-banner-frame">
+            <figure class="masthead-banner-frame ${data.bannerPhoto ? 'is-campus-photo' : ''}">
               <img src="${escapeHtml(data.heroBg)}" alt="${escapeHtml(data.title)}" />
+              ${bannerCrestHTML}
             </figure>
           ` : ''}
           <div class="masthead-copy">
             <h1>${escapeHtml(data.title)}</h1>
-            <p>${escapeHtml(data.subtitle)}</p>
+            <p class="${data.bannerPoem ? 'masthead-sub-small' : ''}">${escapeHtml(data.subtitle)}</p>
+            ${bannerPoemHTML}
           </div>
         </div>
       </section>
@@ -1680,6 +1801,74 @@
     // Wire Ebook launcher button
     const ebookBtn = document.getElementById('open-ebook-btn');
     if (ebookBtn) ebookBtn.addEventListener('click', openEbookModal);
+
+    // Wire intro feature photo lightbox
+    appMain.querySelectorAll('[data-intro-photo-band]').forEach((fig) => {
+      const bandId = fig.getAttribute('data-intro-photo-band');
+      const band = data.bands.find((b) => b.id === bandId);
+      if (!band || !band.content || !band.content.imgSrc) return;
+      const openIntro = () => openPhotoLightbox([{
+        tag: band.title,
+        title: band.content.imgCaption || band.title,
+        desc: band.subtitle || '',
+        imgSrc: band.content.imgSrc
+      }], 0);
+      fig.addEventListener('click', openIntro);
+      fig.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openIntro();
+        }
+      });
+    });
+
+    // Wire Grouped Quote Thematic Filters & Sequential Auto-Read
+    appMain.querySelectorAll('[data-quote-toolbar]').forEach((bar) => {
+      const bandId = bar.getAttribute('data-quote-toolbar');
+      const wrap = appMain.querySelector(`[data-quote-groups-for="${bandId}"]`);
+      if (!wrap) return;
+      const filterBtns = bar.querySelectorAll('.quote-filter-tab');
+      const blocks = wrap.querySelectorAll('.quote-group-block');
+      const autoBtn = bar.querySelector('[data-auto-read-band]');
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          stopSpeech();
+          const picked = btn.getAttribute('data-quote-filter');
+          filterBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+          blocks.forEach((block) => {
+            const show = picked === 'all' || block.getAttribute('data-quote-group') === picked;
+            block.hidden = !show;
+          });
+        });
+      });
+
+      if (autoBtn) {
+        autoBtn.addEventListener('click', () => {
+          if (autoReadState && autoReadState.btn === autoBtn) {
+            stopSpeech();
+            return;
+          }
+          const visibleQuotes = Array.from(wrap.querySelectorAll('.quote-group-block:not([hidden]) .quote-item'));
+          startAutoReadQuotes(visibleQuotes, autoBtn);
+        });
+      }
+    });
+
+    // Wire Book Showcase Cards -> Detail Modal
+    appMain.querySelectorAll('.book-showcase-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const bandId = card.getAttribute('data-book-band');
+        const idx = Number(card.getAttribute('data-book-idx'));
+        const band = data.bands.find((b) => b.id === bandId);
+        const book = band && band.books && band.books[idx];
+        if (book) openBookDetailModal(book);
+      });
+    });
 
     // Wire Art / Photo Lightbox cards
     appMain.querySelectorAll('[data-lightbox-group]').forEach((card) => {
@@ -1778,7 +1967,7 @@
           </figure>
           <div class="masthead-copy">
             <h1>3D Địa Danh HCM – Bản đồ Điểm chạm Thành phố Bác</h1>
-            <p>Khám phá tri thức lịch sử, văn hóa và Không gian văn hóa Hồ Chí Minh tại 5 điểm chạm tiêu biểu trên bản đồ TP.HCM mở rộng (từ 01/07/2025): Phường Xóm Chiếu, Phường Tân Bình, Phường Sài Gòn, Phường Bến Thành và Xã Củ Chi – An Nhơn Tây.</p>
+            <p>Khám phá 5 công trình biểu tượng — Đền Bến Dược, Dinh Độc Lập, UBND TP.HCM, Bến Nhà Rồng và Nhà thờ Đức Bà — qua hình ảnh, video và bản quét 3D từ những mô hình thủ công do học sinh Trường THPT Nguyễn Chí Thanh thực hiện.</p>
           </div>
         </div>
       </section>
@@ -1834,11 +2023,12 @@
   }
 
   /* ========================================================================
-     8. CONNECT PAGE (5 Sections + Quiz with Progress Bar + Direct DOM Submit)
+     8. CONNECT PAGE (5 Sections + 2-Layer Reflections + 2×2 Quiz + Archival Form)
      ======================================================================== */
   function renderConnectPage() {
     const storedReflections = storageGet('cham_reflections', null) || window.CHAM_DATA.initialReflections || [];
     const storedSubmissions = storageGet('cham_submissions', []);
+    const scrollBehavior = prefersReducedMotion() ? 'auto' : 'smooth';
 
     appMain.innerHTML = `
       <section class="page-masthead masthead-panoramic">
@@ -1849,7 +2039,12 @@
           </figure>
           <div class="masthead-copy">
             <h1>Kết nối &amp; Gửi bài</h1>
-            <p>Nơi giao lưu cảm nhận, thử sức trò chơi trí tuệ và gửi tác phẩm sáng tạo của học sinh THPT Thành phố Hồ Chí Minh.</p>
+            <p>Nơi tuổi trẻ Thành phố Bác sẻ chia góc nhìn, thử sức trí tuệ và gửi gắm những sáng tạo mang dấu ấn riêng.</p>
+            <div class="masthead-quick-actions">
+              <button type="button" class="btn btn-bronze" data-connect-jump="kn-gui-bai">Gửi bài</button>
+              <button type="button" class="btn btn-outline-bronze" data-connect-jump="kn-cam-nhan">Đọc cảm nhận</button>
+              <button type="button" class="btn btn-outline-bronze" data-connect-jump="kn-quiz">Trò chơi trí tuệ</button>
+            </div>
           </div>
         </div>
       </section>
@@ -1861,45 +2056,76 @@
             <div class="band-title-wrap">
               <div>
                 <h2 class="band-title">Giới thiệu chuyên mục Kết nối</h2>
-                <p class="band-subtitle">Cộng đồng học sinh THPT cùng chung tay xây dựng Không gian văn hóa số</p>
+                <p class="band-subtitle">Cộng đồng học sinh THPT cùng chung tay xây dựng không gian văn hóa số</p>
               </div>
             </div>
           </div>
-          <p style="font-size:1.02rem;line-height:1.75;color:var(--ink-secondary);max-width:66ch;margin-bottom:28px;">Mỗi bài viết, bức tranh, bản thu âm hay mô hình 3D bạn gửi về đều góp phần làm phong phú thêm Không gian văn hóa Hồ Chí Minh của tuổi trẻ Thành phố Bác. Hãy chia sẻ cảm nghĩ, tham gia thử thách trí tuệ và để lại dấu ấn sáng tạo của riêng bạn.</p>
+          <p style="font-size:1.02rem;line-height:1.75;color:var(--ink-secondary);max-width:66ch;margin-bottom:28px;">Mỗi trang viết, nét vẽ, bản thu âm hay mô hình 3D bạn gửi về đều là một mảnh ghép làm dày thêm Không gian văn hóa Hồ Chí Minh của tuổi trẻ Thành phố Bác. Hãy sẻ chia cảm nghĩ, thử sức cùng các trò chơi trí tuệ và để lại dấu ấn sáng tạo của riêng mình.</p>
           ${renderChannelsGridHTML()}
         </div>
       </section>
 
-      <!-- Phần 2: Thư / Cảm nhận / Chia sẻ -->
-      <section class="band-section band-alt">
+      <!-- Phần 2: Thư / Cảm nhận / Chia sẻ (2 lớp) -->
+      <section class="band-section band-alt" id="kn-cam-nhan">
         <div class="container">
           <div class="band-header">
             <div class="band-title-wrap">
               <div>
                 <h2 class="band-title">Thư / Cảm nhận / Chia sẻ</h2>
-                <p class="band-subtitle">Những dòng tâm tình từ học sinh và thầy cô tham gia dự án CHẠM</p>
+                <p class="band-subtitle">Có những lời chưa cần thành một tác phẩm trọn vẹn — chỉ là một dòng dừng lại sau giờ đọc thơ Bác, một cảm nghĩ ngang qua góc phố Sài Gòn, hay một lời nhắn gửi lại cho người đi sau.</p>
               </div>
             </div>
           </div>
-          <div class="editorial-columns-3" id="reflections-grid">
+          <div class="editorial-columns-3" id="reflections-grid" style="margin-bottom:32px;">
             ${storedReflections.map((r) => `
               <div class="editorial-entry">
+                ${r.pending ? '<span class="status-pill-pending">Chờ biên tập rà soát</span>' : ''}
                 <p style="font-family:var(--font-display);font-style:italic;font-size:1.08rem;line-height:1.62;color:var(--ink-primary);margin-bottom:10px;">“${escapeHtml(r.text)}”</p>
                 <div style="font-size:0.84rem;color:var(--ink-muted);"><strong style="color:var(--vermilion);font-weight:600;">${escapeHtml(r.author)}</strong> · ${escapeHtml(r.date)}</div>
               </div>
             `).join('')}
           </div>
+
+          <form class="form-panel reflection-composer" id="reflection-form" novalidate>
+            <div class="reflection-composer-head">
+              <h3>Gửi một dòng cảm nhận</h3>
+              <p>Chia sẻ ngắn gọn, chân thành — mỗi dòng cảm nhận sẽ được Ban biên tập CHẠM rà soát trước khi hiển thị công khai.</p>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="ref-name">Họ tên hoặc bút danh của bạn</label>
+                <input class="form-control" id="ref-name" placeholder="Ví dụ: Minh Anh hoặc Bút danh của bạn" />
+              </div>
+              <div class="form-group">
+                <label for="ref-school">Trường THPT / Lớp</label>
+                <input class="form-control" id="ref-school" placeholder="Ví dụ: THPT Nguyễn Chí Thanh – 12A1" />
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:14px;">
+              <div class="form-label-row">
+                <label for="ref-content">Dòng cảm nhận của bạn</label>
+                <span class="char-counter" id="ref-char-count">0 / 500</span>
+              </div>
+              <textarea class="form-control" id="ref-content" rows="3" maxlength="500" placeholder="Chia sẻ suy nghĩ của bạn (khuyến khích tối đa 500 chữ)..."></textarea>
+              <span class="form-helper-note">Nội dung sẽ được Ban biên tập CHẠM rà soát trước khi hiển thị công khai.</span>
+            </div>
+            <input type="text" id="ref-hp" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="reflection-composer-actions">
+              <button type="submit" class="btn btn-bronze">Gửi lời nhắn</button>
+              <div id="ref-feedback" role="status" aria-live="polite" class="form-feedback-msg"></div>
+            </div>
+          </form>
         </div>
       </section>
 
       <!-- Phần 3: Trò chơi trí tuệ -->
-      <section class="band-section">
+      <section class="band-section" id="kn-quiz">
         <div class="container">
           <div class="band-header">
             <div class="band-title-wrap">
               <div>
                 <h2 class="band-title">Trò chơi trí tuệ: Hành trình theo chân Bác</h2>
-                <p class="band-subtitle">Trả lời 5 câu hỏi trắc nghiệm để thử sức hiểu biết lịch sử và văn hóa TP.HCM</p>
+                <p class="band-subtitle">Mỗi lượt rút ngẫu nhiên 5 câu hỏi từ ngân hàng 15 câu về Lời Bác, Thơ văn 12 và TP.HCM</p>
               </div>
             </div>
           </div>
@@ -1908,68 +2134,119 @@
       </section>
 
       <!-- Phần 4: Gửi bài -->
-      <section class="band-section band-alt">
+      <section class="band-section band-alt" id="kn-gui-bai">
         <div class="container">
           <div class="band-header">
             <div class="band-title-wrap">
               <div>
                 <h2 class="band-title">Gửi bài sáng tác &amp; Chia sẻ cảm nhận</h2>
-                <p class="band-subtitle">Đóng góp thơ, văn, tranh vẽ, podcast hoặc cảm nhận cho Không gian CHẠM</p>
+                <p class="band-subtitle">Nơi những trang viết, nét vẽ, bản thu âm hay dòng cảm nhận đầu tay của học sinh được đặt trang trọng bên cạnh dòng chảy di sản — sau khi qua lớp rà soát của Ban biên tập CHẠM.</p>
               </div>
             </div>
           </div>
 
           <div class="editorial-split">
-            <form class="form-panel form-grid" id="submit-work-form">
-              <div class="form-group">
-                <label for="sub-name">Họ và tên • Trường / Lớp</label>
-                <input class="form-control" id="sub-name" required placeholder="VD: Nguyễn Minh Khang – 12A2, THPT Nguyễn Chí Thanh" />
+            <form class="form-panel form-grid" id="submit-work-form" novalidate>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="sub-name">Họ tên / Bút danh <span class="req-mark">*</span></label>
+                  <input class="form-control" id="sub-name" required placeholder="VD: Nguyễn Minh Khang" />
+                </div>
+                <div class="form-group">
+                  <label for="sub-school">Trường THPT / Lớp <span class="req-mark">*</span></label>
+                  <input class="form-control" id="sub-school" required placeholder="VD: THPT Nguyễn Chí Thanh – 12A2" />
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="sub-email">Email liên hệ (không công khai) <span class="req-mark">*</span></label>
+                  <input class="form-control" id="sub-email" type="email" required placeholder="email@truong.edu.vn" />
+                </div>
+                <div class="form-group">
+                  <label for="sub-section">Phân khu dự kiến</label>
+                  <select class="form-control" id="sub-section">
+                    <option value="Lời Bác sáng đời ta">Lời Bác sáng đời ta</option>
+                    <option value="Học thơ văn Bác Hồ">Học thơ văn Bác Hồ</option>
+                    <option value="Tự hào Thành phố mang tên Bác">Tự hào Thành phố mang tên Bác</option>
+                    <option value="Không gian văn hóa trường em">Không gian văn hóa trường em</option>
+                    <option value="3D Địa danh HCM">3D Địa danh HCM</option>
+                    <option value="Hậu trường">Hậu trường</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label for="sub-type">Thể loại đóng góp</label>
+                  <select class="form-control" id="sub-type">
+                    <option value="Thơ / văn nghị luận">Thơ / văn nghị luận</option>
+                    <option value="Dân ca / nhạc / podcast">Dân ca / nhạc / podcast</option>
+                    <option value="Tranh vẽ / poster / đồ họa AI">Tranh vẽ / poster / đồ họa AI</option>
+                    <option value="Mô hình 3D / video">Mô hình 3D / video</option>
+                    <option value="Thư – cảm nhận">Thư – cảm nhận</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="sub-title">Tiêu đề tác phẩm <span class="req-mark">*</span></label>
+                  <input class="form-control" id="sub-title" required placeholder="Nhập tiêu đề bài viết hoặc tác phẩm..." />
+                </div>
               </div>
               <div class="form-group">
-                <label for="sub-type">Thể loại đóng góp</label>
-                <select class="form-control" id="sub-type">
-                  <option value="Cảm nhận / Chia sẻ">Thư / Cảm nhận / Chia sẻ</option>
-                  <option value="Thơ / Văn sáng tác">Thơ / Văn sáng tác</option>
-                  <option value="Tranh vẽ / Poster / AI Art">Tranh vẽ / Poster / AI Art</option>
-                  <option value="Video / Podcast / Mô hình 3D">Video / Podcast / Mô hình 3D</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="sub-title">Tiêu đề tác phẩm</label>
-                <input class="form-control" id="sub-title" required placeholder="Nhập tiêu đề bài viết hoặc tác phẩm..." />
-              </div>
-              <div class="form-group">
-                <label for="sub-content">Nội dung hoặc liên kết Google Drive / YouTube</label>
+                <label for="sub-content">Nội dung hoặc liên kết Google Drive / YouTube <span class="req-mark">*</span></label>
                 <textarea class="form-control" id="sub-content" rows="4" required placeholder="Viết nội dung tác phẩm hoặc dán link chia sẻ..."></textarea>
               </div>
-              <button type="submit" class="btn btn-bronze">Gửi bài về Không gian CHẠM</button>
-              <p style="font-size:0.8rem;color:var(--ink-muted);margin:0;">Lưu ý: Chế độ trưng bày lưu bài gửi cục bộ trên trình duyệt này (localStorage).</p>
-              <div id="sub-feedback" role="status" aria-live="polite" style="font-size:0.88rem;color:var(--bronze-dark);line-height:1.5;"></div>
+              <div class="form-group">
+                <label for="sub-source">Nguồn trích dẫn / Ghi chú AI <span id="sub-source-req" class="form-opt-label">(Khuyến khích; bắt buộc với tranh AI &amp; tư liệu sưu tầm)</span></label>
+                <input class="form-control" id="sub-source" placeholder="Ghi rõ nguồn tư liệu, sách tham khảo hoặc công cụ AI đã sử dụng..." />
+              </div>
+              <div class="form-group">
+                <label for="sub-file">Tệp đính kèm <span class="form-opt-label">(Tùy chọn • JPG, PNG, PDF, MP3, MP4 tối đa 20MB)</span></label>
+                <input class="form-control form-file-input" id="sub-file" type="file" accept=".jpg,.jpeg,.png,.pdf,.mp3,.mp4" />
+                <span class="form-helper-note">Chế độ trưng bày cục bộ chỉ ghi nhận tên và dung lượng tệp trên trình duyệt này.</span>
+              </div>
+              <label class="form-check-row" for="sub-consent">
+                <input type="checkbox" id="sub-consent" required />
+                <span>Tôi xác nhận tác phẩm là sản phẩm tự thực hiện hoặc đã ghi rõ nguồn trích dẫn, đồng thời tuân thủ quy tắc cộng đồng CHẠM.</span>
+              </label>
+              <input type="text" id="sub-hp" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+              <button type="submit" class="btn btn-bronze">Gửi tác phẩm về Ban biên tập CHẠM</button>
+              <p class="form-helper-note" style="margin:0;">Lưu ý vận hành: Dữ liệu hiện được lưu cục bộ (localStorage); khi triển khai máy chủ/Vercel sẽ nối thẳng Google Apps Script, Formspree hoặc Supabase để lưu mã tham chiếu.</p>
+              <div id="sub-feedback" role="status" aria-live="polite" class="form-feedback-msg"></div>
             </form>
 
             <div>
               <h3 style="font-family:var(--font-display);font-size:1.38rem;font-weight:500;color:var(--ink-primary);margin-bottom:14px;">Tác phẩm vừa tiếp nhận</h3>
               <div id="submitted-list">
                 ${storedSubmissions.length === 0
-                  ? '<p id="submitted-empty" style="color:var(--ink-muted);font-size:0.92rem;border-top:1px solid var(--line-strong);padding-top:14px;">Chưa có bài mới trong phiên này. Hãy là người đầu tiên gửi bài!</p>'
+                  ? '<p id="submitted-empty" style="color:var(--ink-muted);font-size:0.92rem;border-top:1px solid var(--line-strong);padding-top:14px;">Chưa có bài mới trong phiên này — những trang viết đầu tiên đang chờ được mở ra.</p>'
                   : storedSubmissions.map((s) => `
                     <div class="submitted-list-entry">
-                      <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                      <div class="submitted-entry-head">
                         <strong style="font-family:var(--font-display);font-size:1.12rem;color:var(--ink-primary);">${escapeHtml(s.title)}</strong>
-                        <span style="font-size:0.78rem;color:var(--bronze-dark);">${escapeHtml(s.type)}</span>
+                        <span class="status-pill-pending">Chờ biên tập rà soát</span>
                       </div>
-                      <p style="font-size:0.9rem;color:var(--ink-secondary);margin:0 0 4px;">${escapeHtml(s.content)}</p>
-                      <cite style="font-style:normal;font-size:0.82rem;color:var(--ink-muted);">— ${escapeHtml(s.name)}</cite>
+                      <div class="submitted-entry-meta">
+                        <span>${escapeHtml(s.type)}</span>
+                        ${s.section ? `<span>· ${escapeHtml(s.section)}</span>` : ''}
+                        ${s.refCode ? `<span>· Mã: <strong>${escapeHtml(s.refCode)}</strong></span>` : ''}
+                      </div>
+                      <p style="font-size:0.9rem;color:var(--ink-secondary);margin:6px 0 4px;">${escapeHtml(s.content)}</p>
+                      <cite style="font-style:normal;font-size:0.82rem;color:var(--ink-muted);">— ${escapeHtml(s.school ? `${s.name} (${s.school})` : s.name)}</cite>
                     </div>
                   `).join('')}
               </div>
             </div>
           </div>
+
+          <div class="connect-cross-links">
+            <span>Tiếp nối hành trình:</span>
+            <button type="button" class="link-editorial" data-connect-jump="kn-quiz">Thử sức Trò chơi trí tuệ</button>
+            <button type="button" class="link-editorial" data-connect-jump="kn-hau-truong">Xem Hậu trường thực hiện dự án</button>
+          </div>
         </div>
       </section>
 
       <!-- Phần 5: Hậu trường -->
-      <section class="band-section">
+      <section class="band-section" id="kn-hau-truong">
         <div class="container">
           <div class="band-header">
             <div class="band-title-wrap">
@@ -1997,24 +2274,139 @@
       </section>
     `;
 
+    // Wire smooth jump buttons inside Connect page
+    appMain.querySelectorAll('[data-connect-jump]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = document.getElementById(btn.getAttribute('data-connect-jump'));
+        if (target) target.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+      });
+    });
+
+    // Wire compact Reflection form (Layer 2)
+    const refForm = document.getElementById('reflection-form');
+    const refContent = document.getElementById('ref-content');
+    const refCounter = document.getElementById('ref-char-count');
+    if (refContent && refCounter) {
+      refContent.addEventListener('input', () => {
+        refCounter.textContent = `${refContent.value.length} / 500`;
+      });
+    }
+    if (refForm) {
+      refForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const hp = document.getElementById('ref-hp');
+        if (hp && hp.value.trim()) return;
+        const name = (document.getElementById('ref-name').value || '').trim() || 'Bạn đọc ẩn danh';
+        const school = (document.getElementById('ref-school').value || '').trim();
+        const text = (document.getElementById('ref-content').value || '').trim();
+        const feedback = document.getElementById('ref-feedback');
+        if (!text) {
+          if (feedback) {
+            feedback.className = 'form-feedback-msg is-error';
+            feedback.textContent = 'Vui lòng nhập dòng cảm nhận của bạn trước khi gửi.';
+          }
+          if (refContent) refContent.focus();
+          return;
+        }
+        const author = school ? `${name}, ${school}` : name;
+        const refObj = { author, date: 'Vừa gửi', text, pending: true };
+        const refs = storageGet('cham_reflections', null) || [...(window.CHAM_DATA.initialReflections || [])];
+        refs.unshift(refObj);
+        storageSet('cham_reflections', refs);
+
+        const reflectionsGrid = document.getElementById('reflections-grid');
+        if (reflectionsGrid) {
+          const refCard = document.createElement('div');
+          refCard.className = 'editorial-entry';
+          refCard.innerHTML = `
+            <span class="status-pill-pending">Chờ biên tập rà soát</span>
+            <p style="font-family:var(--font-display);font-style:italic;font-size:1.08rem;line-height:1.62;color:var(--ink-primary);margin-bottom:10px;">“${escapeHtml(refObj.text)}”</p>
+            <div style="font-size:0.84rem;color:var(--ink-muted);"><strong style="color:var(--vermilion);font-weight:600;">${escapeHtml(refObj.author)}</strong> · ${escapeHtml(refObj.date)}</div>
+          `;
+          reflectionsGrid.prepend(refCard);
+        }
+
+        if (feedback) {
+          feedback.className = 'form-feedback-msg is-success';
+          feedback.innerHTML = `${icon('check', 15)}<span>Cảm ơn bạn đã để lại tiếng nói riêng. Dòng cảm nhận của bạn đã được chuyển tới Ban biên tập CHẠM và sẽ sớm xuất hiện trên trang sau khi rà soát.</span>`;
+        }
+        showToast('Đã tiếp nhận cảm nhận (chờ rà soát)');
+        refForm.reset();
+        if (refCounter) refCounter.textContent = '0 / 500';
+      });
+    }
+
     mountQuiz();
+
+    // Dynamic source requirement when AI Art / Poster selected
+    const subTypeEl = document.getElementById('sub-type');
+    const subSourceReq = document.getElementById('sub-source-req');
+    if (subTypeEl && subSourceReq) {
+      subTypeEl.addEventListener('change', () => {
+        const isArt = subTypeEl.value.includes('AI');
+        subSourceReq.textContent = isArt
+          ? '(Bắt buộc đối với tranh vẽ / đồ họa AI)'
+          : '(Khuyến khích; bắt buộc với tranh AI & tư liệu sưu tầm)';
+      });
+    }
 
     const form = document.getElementById('submit-work-form');
     if (form) {
       form.addEventListener('submit', (e) => {
         e.preventDefault();
+        const hp = document.getElementById('sub-hp');
+        if (hp && hp.value.trim()) return;
+        const feedback = document.getElementById('sub-feedback');
         const name = document.getElementById('sub-name').value.trim();
+        const school = document.getElementById('sub-school').value.trim();
+        const email = document.getElementById('sub-email').value.trim();
+        const section = document.getElementById('sub-section').value;
         const type = document.getElementById('sub-type').value;
         const title = document.getElementById('sub-title').value.trim();
         const content = document.getElementById('sub-content').value.trim();
-        if (!name || !title || !content) return;
+        const source = document.getElementById('sub-source').value.trim();
+        const fileInput = document.getElementById('sub-file');
+        const consent = document.getElementById('sub-consent').checked;
 
-        const item = { name, type, title, content };
+        const showErr = (msg) => {
+          if (feedback) {
+            feedback.className = 'form-feedback-msg is-error';
+            feedback.textContent = msg;
+          }
+        };
+
+        if (!name || !school || !email || !title || !content) {
+          showErr('Vui lòng điền đầy đủ các trường bắt buộc (có dấu *).');
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          showErr('Vui lòng nhập địa chỉ email liên hệ hợp lệ.');
+          return;
+        }
+        if (type.includes('AI') && !source) {
+          showErr('Vui lòng ghi rõ nguồn trích dẫn hoặc công cụ AI đã sử dụng.');
+          return;
+        }
+        let fileMeta = '';
+        if (fileInput && fileInput.files && fileInput.files[0]) {
+          const f = fileInput.files[0];
+          if (f.size > 20 * 1024 * 1024) {
+            showErr('Tệp đính kèm vượt quá giới hạn 20MB. Vui lòng gửi qua liên kết Google Drive / YouTube.');
+            return;
+          }
+          fileMeta = `${f.name} (${(f.size / (1024 * 1024)).toFixed(2)} MB)`;
+        }
+        if (!consent) {
+          showErr('Vui lòng xác nhận bản quyền và quy tắc cộng đồng CHẠM trước khi gửi.');
+          return;
+        }
+
+        const refCode = `CHAM-2027-${String(Math.floor(1000 + Math.random() * 9000))}`;
+        const item = { name, school, section, type, title, content, source, fileMeta, refCode };
         const list = storageGet('cham_submissions', []);
         list.unshift(item);
         storageSet('cham_submissions', list);
 
-        // Update #submitted-list directly without reloading the route
         const submittedList = document.getElementById('submitted-list');
         if (submittedList) {
           const emptyMsg = document.getElementById('submitted-empty');
@@ -2022,41 +2414,28 @@
           const newItem = document.createElement('div');
           newItem.className = 'submitted-list-entry';
           newItem.innerHTML = `
-            <div style="display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px;">
+            <div class="submitted-entry-head">
               <strong style="font-family:var(--font-display);font-size:1.12rem;color:var(--ink-primary);">${escapeHtml(title)}</strong>
-              <span style="font-size:0.78rem;color:var(--bronze-dark);">${escapeHtml(type)}</span>
+              <span class="status-pill-pending">Chờ biên tập rà soát</span>
             </div>
-            <p style="font-size:0.9rem;color:var(--ink-secondary);margin:0 0 4px;">${escapeHtml(content)}</p>
-            <cite style="font-style:normal;font-size:0.82rem;color:var(--ink-muted);">— ${escapeHtml(name)}</cite>
+            <div class="submitted-entry-meta">
+              <span>${escapeHtml(type)}</span>
+              <span>· ${escapeHtml(section)}</span>
+              <span>· Mã: <strong>${escapeHtml(refCode)}</strong></span>
+            </div>
+            <p style="font-size:0.9rem;color:var(--ink-secondary);margin:6px 0 4px;">${escapeHtml(content)}</p>
+            <cite style="font-style:normal;font-size:0.82rem;color:var(--ink-muted);">— ${escapeHtml(name)} (${escapeHtml(school)})</cite>
           `;
           submittedList.prepend(newItem);
         }
 
-        // If reflection, persist and prepend directly to #reflections-grid
-        if (type === 'Cảm nhận / Chia sẻ') {
-          const refObj = { author: name, date: 'Vừa xong', text: `${title}: ${content}` };
-          const refs = storageGet('cham_reflections', null) || [...(window.CHAM_DATA.initialReflections || [])];
-          refs.unshift(refObj);
-          storageSet('cham_reflections', refs);
-
-          const reflectionsGrid = document.getElementById('reflections-grid');
-          if (reflectionsGrid) {
-            const refCard = document.createElement('div');
-            refCard.className = 'editorial-entry';
-            refCard.innerHTML = `
-              <p style="font-family:var(--font-display);font-style:italic;font-size:1.08rem;line-height:1.62;color:var(--ink-primary);margin-bottom:10px;">“${escapeHtml(refObj.text)}”</p>
-              <div style="font-size:0.84rem;color:var(--ink-muted);"><strong style="color:var(--vermilion);font-weight:600;">${escapeHtml(refObj.author)}</strong> · ${escapeHtml(refObj.date)}</div>
-            `;
-            reflectionsGrid.prepend(refCard);
-          }
-        }
-
-        const feedback = document.getElementById('sub-feedback');
         if (feedback) {
-          feedback.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--bronze-deep);">${icon('check', 15)}<span>Đã tiếp nhận bài gửi của bạn.</span></span><br /><span style="color:var(--ink-muted);font-size:0.82rem;">Dữ liệu được lưu tạm trên trình duyệt này (chế độ trưng bày cục bộ).</span>`;
+          feedback.className = 'form-feedback-msg is-success';
+          feedback.innerHTML = `${icon('check', 15)}<span>Tác phẩm đã được chuyển về Ban biên tập CHẠM để rà soát trước khi lên kệ. Mã tham chiếu: <strong>${escapeHtml(refCode)}</strong>${fileMeta ? ` • Tệp: ${escapeHtml(fileMeta)}` : ''}.</span>`;
         }
-        showToast('Đã tiếp nhận bài gửi cục bộ');
+        showToast(`Đã tiếp nhận • Mã ${refCode}`);
         form.reset();
+        if (subSourceReq) subSourceReq.textContent = '(Khuyến khích; bắt buộc với tranh AI & tư liệu sưu tầm)';
       });
     }
   }
@@ -2064,104 +2443,178 @@
   function mountQuiz() {
     const mount = document.getElementById('quiz-mount');
     if (!mount) return;
-    const qs = (window.CHAM_DATA && window.CHAM_DATA.quizQuestions) || [];
-    if (!qs.length) return;
+    const pool = (window.CHAM_DATA && window.CHAM_DATA.quizQuestions) || [];
+    if (!pool.length) return;
+
+    function pickRound(src, count) {
+      const copy = [...src];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy.slice(0, Math.min(count, copy.length));
+    }
+
+    let qs = pickRound(pool, 5);
     let idx = 0;
     let score = 0;
+    let selected = -1;
     let answered = false;
+    let hintOpen = false;
 
-    function renderProgress(pct) {
+    function renderSegments(doneCount) {
       return `
-        <div class="quiz-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(pct)}">
-          <div style="width:${Math.min(100, Math.max(0, pct))}%;"></div>
+        <div class="quiz-segments" role="progressbar" aria-valuemin="0" aria-valuemax="${qs.length}" aria-valuenow="${doneCount}">
+          ${qs.map((_, sIdx) => `<span class="${sIdx < doneCount ? 'is-done' : (sIdx === doneCount ? 'is-current' : '')}"></span>`).join('')}
         </div>
       `;
     }
 
+    function getTierMessage(s, total) {
+      const ratio = s / Math.max(1, total);
+      if (ratio === 1) return { title: 'Xuất sắc – Bạn rất am hiểu di sản!', desc: 'Mỗi câu trả lời chính xác là một lần bạn chạm thật sâu vào lịch sử, văn chương và Thành phố mang tên Bác.' };
+      if (ratio >= 0.8) return { title: 'Rất đáng tự hào!', desc: 'Nền tảng hiểu biết của bạn rất vững chắc — thử thêm một bộ câu hỏi mới để khám phá trọn ngân hàng 15 câu.' };
+      if (ratio >= 0.6) return { title: 'Hành trình đang mở ra đầy hứa hẹn', desc: 'Bạn đã nắm được nhiều mốc chính; ghé lại Lời Bác sáng đời ta và 3D Địa Danh HCM để khám phá thêm chi tiết thú vị.' };
+      return { title: 'Một lời mời gọi khám phá', desc: 'Hãy dạo một vòng qua các chuyên mục của CHẠM rồi quay lại thử sức với bộ câu hỏi mới nhé!' };
+    }
+
     function renderQ() {
       if (idx >= qs.length) {
+        const tier = getTierMessage(score, qs.length);
         mount.innerHTML = `
-          ${renderProgress(100)}
+          ${renderSegments(qs.length)}
           <div style="text-align:center;padding:18px 0;">
             <span class="card-tag">Kết quả thử thách</span>
-            <h3 style="font-family:var(--font-display);font-size:1.7rem;color:var(--crimson);margin:8px 0;">
-              Hoàn thành thử thách trí tuệ
-            </h3>
-            <p style="font-size:1.05rem;margin-bottom:20px;color:var(--ink-secondary);">
-              Bạn trả lời đúng <strong style="color:var(--ink-primary);">${score} / ${qs.length}</strong> câu hỏi về Chủ tịch Hồ Chí Minh và Văn hóa TP.HCM.
-            </p>
-            <button type="button" class="btn btn-bronze" id="quiz-restart">${icon('reset', 15)}<span>Chơi lại từ đầu</span></button>
+            <h3 style="font-family:var(--font-display);font-size:1.72rem;color:var(--crimson);margin:8px 0;">${escapeHtml(tier.title)}</h3>
+            <p style="font-size:1.1rem;font-weight:600;color:var(--ink-primary);margin-bottom:8px;font-variant-numeric:tabular-nums;">${score} / ${qs.length} câu trả lời đúng</p>
+            <p style="font-size:0.98rem;max-width:52ch;margin:0 auto 22px;color:var(--ink-secondary);line-height:1.65;">${escapeHtml(tier.desc)}</p>
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-bronze" id="quiz-restart">${icon('reset', 15)}<span>Chơi lại bộ câu hỏi mới</span></button>
+              <button type="button" class="btn btn-outline-bronze" id="quiz-to-connect">Gửi cảm nhận / Góp bài</button>
+            </div>
           </div>
         `;
         const restartBtn = document.getElementById('quiz-restart');
         if (restartBtn) {
           restartBtn.addEventListener('click', () => {
+            qs = pickRound(pool, 5);
             idx = 0;
             score = 0;
+            selected = -1;
             answered = false;
+            hintOpen = false;
             renderQ();
+          });
+        }
+        const toConnectBtn = document.getElementById('quiz-to-connect');
+        if (toConnectBtn) {
+          toConnectBtn.addEventListener('click', () => {
+            const target = document.getElementById('kn-cam-nhan');
+            if (target) target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
           });
         }
         return;
       }
 
       const q = qs[idx];
-      const progressPct = (idx / qs.length) * 100;
       mount.innerHTML = `
-        ${renderProgress(progressPct)}
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px;flex-wrap:wrap;">
-          <span class="card-tag" style="margin:0;">Câu hỏi ${idx + 1} / ${qs.length}</span>
-          <span id="quiz-score-label" style="font-size:0.86rem;font-weight:600;color:var(--bronze-dark);font-variant-numeric:tabular-nums;">Điểm: ${score}</span>
+        ${renderSegments(answered ? idx + 1 : idx)}
+        <div class="quiz-meta-row">
+          <span class="card-tag" style="margin:0;">Câu ${idx + 1} / ${qs.length}${q.topic ? ` • ${escapeHtml(q.topic)}` : ''}</span>
+          <span id="quiz-score-label" class="quiz-score-label">Điểm: ${score}</span>
         </div>
-        <h3 style="font-family:var(--font-display);font-size:1.32rem;color:var(--ink-primary);line-height:1.4;">${escapeHtml(q.q)}</h3>
+        <div class="quiz-head-layout">
+          <h3 class="quiz-question-title">${escapeHtml(q.q)}</h3>
+          ${q.imgSrc ? `
+            <div class="quiz-thumb-frame">
+              <img src="${escapeHtml(q.imgSrc)}" alt="Hình minh họa câu hỏi" loading="lazy" />
+            </div>
+          ` : ''}
+        </div>
         <div class="quiz-options">
           ${q.options.map((opt, i) => `
-            <button type="button" class="quiz-opt-btn" data-opt="${i}">${String.fromCharCode(65 + i)}. ${escapeHtml(opt)}</button>
+            <button type="button" class="quiz-opt-btn" data-opt="${i}" aria-pressed="false">
+              <span class="quiz-opt-badge">${String.fromCharCode(65 + i)}</span>
+              <span>${escapeHtml(opt)}</span>
+            </button>
           `).join('')}
         </div>
-        <div id="quiz-explain" role="status" aria-live="polite" style="display:none;padding:12px 16px;border-radius:var(--radius-sm);background:var(--paper-alt);border-left:2px solid var(--bronze-light);margin-bottom:16px;font-size:0.9rem;color:var(--ink-secondary);"></div>
-        <button type="button" class="btn btn-bronze" id="quiz-next" style="display:none;"><span>${idx === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo'}</span>${icon('chevronRight', 15)}</button>
+        <div id="quiz-hint-box" class="quiz-hint-box" hidden>
+          <p style="margin:0 0 6px;">${escapeHtml(q.hint || '')}</p>
+          ${q.hintHash ? `<a href="${escapeHtml(q.hintHash)}" class="link-editorial">${escapeHtml(q.hintLabel || 'Xem tư liệu liên quan')}</a>` : ''}
+        </div>
+        <div id="quiz-explain" role="status" aria-live="polite" class="quiz-explain-box" hidden></div>
+        <div class="quiz-controls-row">
+          <button type="button" class="btn btn-outline-bronze" id="quiz-hint-btn" aria-expanded="false">Gợi ý (Xem tư liệu)</button>
+          <button type="button" class="btn btn-bronze" id="quiz-submit-btn" disabled>Nộp câu trả lời</button>
+          <button type="button" class="btn btn-bronze" id="quiz-next" hidden><span>${idx === qs.length - 1 ? 'Xem kết quả' : 'Câu tiếp theo'}</span>${icon('chevronRight', 15)}</button>
+        </div>
       `;
 
       const optBtns = mount.querySelectorAll('.quiz-opt-btn');
+      const hintBtn = document.getElementById('quiz-hint-btn');
+      const hintBox = document.getElementById('quiz-hint-box');
+      const submitBtn = document.getElementById('quiz-submit-btn');
       const explainEl = document.getElementById('quiz-explain');
       const nextBtn = document.getElementById('quiz-next');
 
       optBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           if (answered) return;
+          selected = Number(btn.getAttribute('data-opt'));
+          optBtns.forEach((b, i) => {
+            const isPicked = i === selected;
+            b.classList.toggle('is-selected', isPicked);
+            b.setAttribute('aria-pressed', isPicked ? 'true' : 'false');
+          });
+          if (submitBtn) submitBtn.disabled = false;
+        });
+      });
+
+      if (hintBtn && hintBox) {
+        hintBtn.addEventListener('click', () => {
+          hintOpen = !hintOpen;
+          hintBox.hidden = !hintOpen;
+          hintBtn.setAttribute('aria-expanded', hintOpen ? 'true' : 'false');
+          hintBtn.textContent = hintOpen ? 'Ẩn gợi ý' : 'Gợi ý (Xem tư liệu)';
+        });
+      }
+
+      if (submitBtn) {
+        submitBtn.addEventListener('click', () => {
+          if (answered || selected < 0) return;
           answered = true;
-          const picked = Number(btn.getAttribute('data-opt'));
-          if (picked === q.answer) {
+          if (selected === q.answer) {
             score++;
-            btn.classList.add('correct');
+            optBtns[selected].classList.add('correct');
           } else {
-            btn.classList.add('wrong');
+            optBtns[selected].classList.add('wrong');
             if (optBtns[q.answer]) optBtns[q.answer].classList.add('correct');
           }
+          optBtns.forEach((b) => { b.disabled = true; });
           const scoreEl = document.getElementById('quiz-score-label');
           if (scoreEl) scoreEl.textContent = `Điểm: ${score}`;
-          const barWrap = mount.querySelector('.quiz-progress');
-          const barFill = barWrap ? barWrap.firstElementChild : null;
-          const nextPct = Math.round(((idx + 1) / qs.length) * 100);
-          if (barWrap) barWrap.setAttribute('aria-valuenow', String(nextPct));
-          if (barFill) barFill.style.width = `${nextPct}%`;
-          optBtns.forEach((b) => { b.disabled = true; });
+          const segs = mount.querySelectorAll('.quiz-segments > span');
+          if (segs[idx]) segs[idx].className = 'is-done';
           if (explainEl) {
-            explainEl.style.display = 'block';
-            explainEl.innerHTML = `<strong style="color:var(--ink-primary);">Giải thích:</strong> ${escapeHtml(q.explain)}`;
+            explainEl.hidden = false;
+            explainEl.innerHTML = `<strong style="color:var(--ink-primary);">Bối cảnh tư liệu:</strong> ${escapeHtml(q.explain)}`;
           }
+          submitBtn.hidden = true;
+          if (hintBtn) hintBtn.hidden = true;
           if (nextBtn) {
-            nextBtn.style.display = 'inline-flex';
+            nextBtn.hidden = false;
             nextBtn.focus({ preventScroll: true });
           }
         });
-      });
+      }
 
       if (nextBtn) {
         nextBtn.addEventListener('click', () => {
           idx++;
+          selected = -1;
           answered = false;
+          hintOpen = false;
           renderQ();
         });
       }
@@ -2319,7 +2772,75 @@
   /* ========================================================================
      10. SPEECH, BOOKMARKS & INLINE ACTIONS
      ======================================================================== */
+  function openBookDetailModal(book) {
+    if (!book) return;
+    stopLogoVoice();
+    stopSpeech();
+    const introHTML = (book.intro || []).map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+    const highlightsHTML = (book.highlights || []).length
+      ? `
+        <div class="book-modal-highlights">
+          <h3>Giá trị nổi bật</h3>
+          <ul>
+            ${book.highlights.map((h) => `<li>${escapeHtml(h)}</li>`).join('')}
+          </ul>
+        </div>
+      `
+      : '';
+    const excerptHTML = book.excerpt
+      ? `<blockquote class="book-modal-excerpt">${escapeHtml(book.excerpt)}</blockquote>`
+      : '';
+    const narrationText = `${book.title}. ${book.authorYear || ''}. ${(book.intro || []).join(' ')} ${book.excerpt || ''}`;
+
+    openModal(`
+      <div class="book-modal-layout">
+        <div class="book-modal-cover-col">
+          <div class="book-modal-cover">
+            <img src="${escapeHtml(book.imgSrc || '')}" alt="Bìa sách ${escapeHtml(book.title)}" />
+          </div>
+          ${book.sourceCredit ? `<p class="book-modal-credit">${escapeHtml(book.sourceCredit)}</p>` : ''}
+        </div>
+        <div class="book-modal-meta">
+          <span class="card-tag">${escapeHtml(book.tag || 'Tủ sách CHẠM')}</span>
+          <h2 class="book-modal-title">${escapeHtml(book.title)}</h2>
+          ${book.authorYear ? `<p class="book-modal-author">${escapeHtml(book.authorYear)}</p>` : ''}
+          <div class="book-modal-intro">${introHTML}</div>
+          ${highlightsHTML}
+          ${excerptHTML}
+          <div class="book-modal-actions">
+            <button type="button" class="btn btn-bronze" id="book-modal-speak-btn" aria-pressed="false">${icon('volume', 15)}<span>Nghe đọc</span></button>
+          </div>
+        </div>
+      </div>
+    `);
+
+    const speakBtn = document.getElementById('book-modal-speak-btn');
+    if (speakBtn) {
+      speakBtn.addEventListener('click', () => toggleSpeak(narrationText, speakBtn));
+    }
+  }
+
+  function stopAutoReadQuotes() {
+    if (!autoReadState) return;
+    const prevBtn = autoReadState.btn;
+    autoReadState = null;
+    if (prevBtn) {
+      prevBtn.classList.remove('active');
+      prevBtn.setAttribute('aria-pressed', 'false');
+      setButtonIconLabel(prevBtn, 'volume', 'Đọc tự động các lời dạy', 15);
+    }
+  }
+
+  function clearSpeakingHighlight() {
+    if (activeSpeakingItem) {
+      activeSpeakingItem.classList.remove('is-speaking');
+      activeSpeakingItem = null;
+    }
+  }
+
   function stopSpeech() {
+    stopAutoReadQuotes();
+    clearSpeakingHighlight();
     if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
@@ -2331,6 +2852,58 @@
     }
   }
 
+  function startAutoReadQuotes(items, btn) {
+    if (!('speechSynthesis' in window)) {
+      showToast('Trình duyệt chưa hỗ trợ đọc văn bản');
+      return;
+    }
+    if (!items || !items.length) {
+      showToast('Không có lời dạy nào để đọc');
+      return;
+    }
+    stopLogoVoice();
+    stopSpeech();
+    const state = { items, index: 0, btn, active: true };
+    autoReadState = state;
+    btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
+    setButtonIconLabel(btn, 'pause', 'Dừng đọc tự động', 15);
+
+    const speakNext = () => {
+      if (!state.active || autoReadState !== state) return;
+      if (state.index >= state.items.length) {
+        stopSpeech();
+        showToast('Đã đọc hết các lời dạy trong mục này');
+        return;
+      }
+      const item = state.items[state.index];
+      const bq = item.querySelector('blockquote');
+      const cite = item.querySelector('cite');
+      const text = `${bq ? bq.textContent.trim() : ''} ${cite ? cite.textContent.trim() : ''}`.trim();
+      clearSpeakingHighlight();
+      item.classList.add('is-speaking');
+      activeSpeakingItem = item;
+      item.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'vi-VN';
+      const voice = pickVietnameseVoice();
+      if (voice) utter.voice = voice;
+      utter.rate = 0.94;
+      utter.onend = () => {
+        if (autoReadState !== state) return;
+        state.index += 1;
+        setTimeout(speakNext, 260);
+      };
+      utter.onerror = () => {
+        if (autoReadState === state) stopSpeech();
+      };
+      window.speechSynthesis.speak(utter);
+    };
+
+    speakNext();
+  }
+
   function toggleSpeak(text, btn) {
     if (!('speechSynthesis' in window)) {
       showToast('Trình duyệt chưa hỗ trợ đọc văn bản');
@@ -2338,14 +2911,16 @@
     }
     if (activeSpeakBtn === btn) {
       stopLogoVoice();
-    stopSpeech();
+      stopSpeech();
       return;
     }
     stopLogoVoice();
     stopSpeech();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'vi-VN';
-    utter.rate = 0.96;
+    const voice = pickVietnameseVoice();
+    if (voice) utter.voice = voice;
+    utter.rate = 0.95;
     utter.onend = () => stopSpeech();
     utter.onerror = () => stopSpeech();
     activeSpeakBtn = btn;
@@ -2611,9 +3186,22 @@
             push({ hash, bandId: b.id, meta: `${label} • Trích dẫn`, title: q.source, snippet: q.text })
           );
         }
+        if (b.quoteGroups) {
+          b.quoteGroups.forEach((g) => {
+            (g.quotes || []).forEach((q) =>
+              push({ hash, bandId: b.id, meta: `${label} • ${g.label}`, title: q.source, snippet: q.text })
+            );
+          });
+        }
         if (b.books) {
           b.books.forEach((bk) =>
-            push({ hash, bandId: b.id, meta: `${label} • ${bk.tag}`, title: bk.title, snippet: bk.desc })
+            push({
+              hash,
+              bandId: b.id,
+              meta: `${label} • ${bk.tag}`,
+              title: bk.title,
+              snippet: `${bk.desc || ''} ${(bk.intro || []).join(' ')} ${bk.sourceCredit || ''}`
+            })
           );
         }
         if (b.summaryTable && b.summaryTable.rows) {
@@ -2967,7 +3555,7 @@
     // Large structural blocks
     tagReveal(
       appMain,
-      '.section-header, .chapter-banner-card, .manifesto-prose, .manifesto-art-card, .mosaic-tile, .viewer-3d-shell, .channel-card, .band-header, .art-plate, .media-card, .poem-box, .quiz-box, .form-panel, .map-board, .touchpoint-detail-card, .editorial-table-wrap, .journey-step, .urban-card, .citizen-pillar, .ebook-callout',
+      '.section-header, .chapter-banner-card, .manifesto-prose, .manifesto-art-card, .mosaic-tile, .viewer-3d-shell, .channel-card, .band-header, .art-plate, .media-card, .poem-box, .quiz-box, .form-panel, .map-board, .touchpoint-detail-card, .editorial-table-wrap, .journey-step, .urban-card, .citizen-pillar, .ebook-callout, .book-showcase-card',
       'up'
     );
     tagReveal(siteFooter, '.footer-grid > div', 'up');
