@@ -1,5 +1,11 @@
 import {esc,icon} from './fields.js';
 const endpoint='https://chamhcm.vercel.app/mcp';
+const examples=[
+  'Cho mình xem các chuyên mục đang có trên CHẠM.',
+  'Viết một bài ngắn về ngày hội đọc sách ở trường. Lưu nháp cho mình xem, chưa đăng nhé.',
+  'Tìm bài về ngày hội đọc sách và cho mình xem bản nháp.',
+  'Rút gọn đoạn đầu bài đó còn hai câu, giữ nguyên các đoạn khác. Chỉ lưu nháp.'
+];
 const when=time=>new Date(time).toLocaleString('vi-VN');
 export function connectionPanel({api,dialog,modal,tab}) {
   modal('Hệ thống',`<div class="integrations">
@@ -21,12 +27,18 @@ export function connectionPanel({api,dialog,modal,tab}) {
     pending=null;status.textContent='';
     panel.querySelectorAll('[data-service]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.service===tab)));
     body.innerHTML=tab==='supabase'?'<p>Đang đọc dữ liệu…</p>':`
-      <p>Thêm URL này vào ChatGPT, chọn OAuth rồi dán mã kết nối bên dưới.</p>
+      <div class="chat-guide" hidden>
+        <h3>Nhờ ChatGPT giúp bạn</h3>
+        <p>Chọn CHẠM trong ChatGPT rồi nhắn như đang nói chuyện. Bấm vào một câu để sao chép.</p>
+        <div class="chat-examples"></div>
+      </div>
+      <details class="new-link" open><summary>Kết nối với ChatGPT</summary>
+      <p>Thêm địa chỉ dưới đây vào ChatGPT, chọn OAuth rồi dán mã xác nhận.</p>
       <div class="system-url"><code>${endpoint}</code>${btn('copy','Chép URL')}</div>
       <form id="grant-form"><label for="request-code">Mã xác nhận từ ChatGPT</label>
       <div class="system-code"><input id="request-code" required autocomplete="off" placeholder="Dán mã kết nối" maxlength="40">
       <button type="submit" class="primary">Kiểm tra</button></div></form>
-      <div class="review-grant" role="status"></div>
+      <div class="review-grant" role="status"></div></details>
       <h3>Quyền đã cấp</h3><div class="system-grants"></div>`;
     const form=body.querySelector('form');
     if(form){
@@ -57,6 +69,11 @@ export function connectionPanel({api,dialog,modal,tab}) {
         else {
           const list=await api('admin/grants');
           if(!active(n))return;
+          const guide=body.querySelector('.chat-guide');
+          guide.hidden=!list.length;
+          const count=list.some(g=>g.mode==='manage')?examples.length:1;
+          guide.querySelector('.chat-examples').innerHTML=examples.slice(0,count).map((s,i)=>btn('example',esc(s),'outlined',String(i))).join('');
+          if(!form.querySelector('input').value&&!body.querySelector('.review-grant').textContent&&list.length)body.querySelector('.new-link').open=false;
           area.innerHTML=list.map(g=>`<div class="system-grant"><span>ChatGPT · ${esc(g.id.slice(-6))}<small>${g.mode==='published'?'Chỉ đọc':'Quản trị'} · Đến ${when(g.until)}</small></span>${btn('revoke','Thu hồi','remove',g.id)}</div>`).join('')||'<p>Chưa cấp quyền nào.</p>';
         }
       }
@@ -97,6 +114,7 @@ export function connectionPanel({api,dialog,modal,tab}) {
     b.disabled=true;
     try{
       if(action==='refresh')await refresh();
+      else if(action==='example'){await navigator.clipboard.writeText(examples[Number(b.dataset.id)]);status.textContent='Đã chép câu mẫu. Dán vào ChatGPT để dùng.';}
       else if(action==='copy'){await navigator.clipboard.writeText(endpoint);status.textContent='Đã chép địa chỉ MCP.';}
       else if(action!=='revoke'||confirm('Ngắt kết nối ChatGPT này?'))await approve(action,b.dataset.id);
     }catch(e){report(e);}finally{b.disabled=false;}

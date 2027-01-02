@@ -290,3 +290,10 @@ dialog{background:var(--paper)}
 .system-code button{flex:none}
 .review-grant:not(:empty){background:#f3ead9;padding:12px;margin:12px 0;border-radius:6px}
 .review-grant .connect-actions{justify-content:flex-end}
+
+.chat-guide p{margin:6px 0 12px}
+.chat-examples{display:grid;gap:8px;margin-bottom:14px}
+.chat-examples .outlined{white-space:normal;text-align:left;justify-content:flex-start;padding:10px 12px;height:auto;line-height:1.5}
+.chat-examples .outlined:hover{background:#f3ead9}
+.new-link[open] summary{margin-bottom:6px}
+.system-grant small{display:block}

@@ -59,6 +59,18 @@ try {
   await page.goto(origin+'/admin/#mcp');
   await page.getByText('Quyền đã cấp').waitFor();
   await checkEditor('mcp-mobile');
+  const connected='**/api/admin/connections',grants='**/api/admin/grants';
+  let role='published';
+  await page.route(connected,r=>r.fulfill({json:{storage:'supabase',stdio:true}}));
+  await page.route(grants,r=>r.fulfill({json:[{id:'a'.repeat(32),mode:role,until:Date.now()+60000}]}));
+  await page.locator('[data-system="refresh"]').click();
+  await page.locator('.chat-examples button').first().waitFor();
+  assert.equal(await page.locator('.chat-examples button').count(),1);
+  role='manage';
+  await page.locator('[data-system="refresh"]').click();
+  await page.locator('.chat-examples button').nth(3).waitFor();
+  await checkEditor('chat-examples-mobile');
+  await page.unroute(connected);await page.unroute(grants);
   assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth));
   await page.locator('[data-service="supabase"]').click();
   await page.getByText('SQLite · Đang kết nối').waitFor();
