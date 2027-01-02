@@ -57,7 +57,7 @@ export function connectionPanel({api,dialog,modal,tab}) {
         else {
           const list=await api('admin/grants');
           if(!active(n))return;
-          area.innerHTML=list.map(g=>`<div class="system-grant"><span>ChatGPT · ${esc(g.id.slice(-6))}<small>Đến ${when(g.until)}</small></span>${btn('revoke','Thu hồi','remove',g.id)}</div>`).join('')||'<p>Chưa cấp quyền nào.</p>';
+          area.innerHTML=list.map(g=>`<div class="system-grant"><span>ChatGPT · ${esc(g.id.slice(-6))}<small>${g.mode==='published'?'Chỉ đọc':'Quản trị'} · Đến ${when(g.until)}</small></span>${btn('revoke','Thu hồi','remove',g.id)}</div>`).join('')||'<p>Chưa cấp quyền nào.</p>';
         }
       }
       status.textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN');
@@ -75,12 +75,13 @@ export function connectionPanel({api,dialog,modal,tab}) {
     if(action!=='check'&&action!=='revoke'&&code!==pending)return;
     input.disabled=true;
     try{
+      if(action==='allow'&&!confirm('Cấp quyền xem hộp thư, sửa, đăng và xóa nội dung cho ChatGPT trong 30 ngày?'))return;
       const result=await api('admin/grants',{id:id||code,action});
       if(!input.isConnected)return;
       if(action==='check'){
         pending=code;
-        area.innerHTML=`<strong>ChatGPT · ${esc(code.slice(-6))}</strong><p>Cho phép xem hộp thư, sửa, đăng và xóa nội dung trong 30 ngày. Chỉ duyệt mã do bạn vừa yêu cầu.</p>
-        <div class="connect-actions">${btn('deny','Từ chối')}${btn('allow','Duyệt kết nối','primary')}</div>`;
+        area.innerHTML=`<strong>ChatGPT · ${esc(code.slice(-6))}</strong><p>Chỉ đọc bài đã đăng trong 30 ngày. Quyền quản trị còn cho phép xem hộp thư, sửa, đăng và xóa nội dung.</p>
+        <div class="connect-actions">${btn('deny','Từ chối')}${btn('allow','Cấp quyền quản trị')}${btn('read','Duyệt chỉ đọc','primary')}</div>`;
       }else{
         pending=null;input.value='';
         area.textContent=result.revoked?'Đã thu hồi quyền.':result.approved?'Đã duyệt. Quay lại cửa sổ ChatGPT để tiếp tục.':'Đã từ chối.';

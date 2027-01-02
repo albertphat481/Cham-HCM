@@ -3,17 +3,17 @@ import {randomBytes} from 'node:crypto';
 import {EncryptJWT,jwtDecrypt} from 'jose';
 import {mcpAuthRouter,createOAuthMetadata} from '@modelcontextprotocol/sdk/server/auth/router.js';
 import {InvalidClientMetadataError,InvalidGrantError,InvalidScopeError,InvalidTargetError} from '@modelcontextprotocol/sdk/server/auth/errors.js';
-import {grantStore} from './grants.mjs';
+import {grantStore,permission} from './grants.mjs';
 
 const randomID=()=>randomBytes(16).toString('hex');
 const redirect='https://chatgpt.com/connector_platform_oauth_redirect';
 const cookie='__Host-cham_oauth';
 const allowed=uri=>uri===redirect||/^https:\/\/chatgpt\.com\/connector\/oauth\/[a-zA-Z0-9_-]{1,160}$/.test(uri);
-const scope='cham:manage';
+const scope='cham:connect';
 function page(id,note=''){
   return '<!DOCTYPE html><html lang="vi"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Duyệt kết nối CHẠM</title>'+
     '<style>body{background:#f6f0e4;color:#38240f;font:17px/1.6 system-ui;margin:0}main{max-width:520px;margin:7vh auto;padding:28px;background:#fbf8f1;border-top:4px solid #8a5f1f}h1{font:600 30px Georgia;color:#9a2b22}code{display:block;background:#ede4d3;padding:14px;user-select:all;overflow-wrap:anywhere}button{padding:12px 18px;background:#9a2b22;color:white;border:0;font:inherit;border-radius:6px;margin:8px 8px 0 0;cursor:pointer}button+button{background:#684614}</style>'+
-    '<main><h1>Kết nối ChatGPT với CHẠM</h1><p>ChatGPT sẽ có quyền đọc hộp thư, chỉnh sửa, đăng bài và xóa nội dung trong 30 ngày. Chỉ duyệt khi bạn vừa yêu cầu kết nối.</p>'+
+    '<main><h1>Kết nối ChatGPT với CHẠM</h1><p>Quản trị viên chọn quyền chỉ đọc trang đã đăng hoặc quản lý nội dung và hộp thư trong 30 ngày. Chỉ duyệt yêu cầu do bạn khởi tạo.</p>'+
     '<p>Chép mã này vào <b>Hệ thống → MCP AI</b> trên trang quản trị CHẠM và duyệt yêu cầu trong 5 phút.</p><code>'+id+'</code>'+
     '<p role="status">'+note+'</p><form method="post" action="/confirm"><input type="hidden" name="id" value="'+id+'"><button name="action" value="continue">Đã duyệt, tiếp tục</button><button name="action" value="deny">Từ chối</button></form></main></html>';
 }
@@ -34,7 +34,7 @@ export function builtIn(env,db=grantStore({url:env.SUPABASE_URL,key:env.SUPABASE
   }
   async function active(id){
     const [decision,revoked]=await Promise.all([db.read('decision',id),db.read('revoked',id)]);
-    return !!decision?.approved&&decision.until>Date.now()&&!revoked;
+    return !revoked&&permission(decision);
   }
   async function consume(id) {
     try{await db.create('used',id,{at:Date.now()});}
@@ -123,7 +123,7 @@ export function builtIn(env,db=grantStore({url:env.SUPABASE_URL,key:env.SUPABASE
       back.searchParams.set('error','access_denied');
     } else {
       if(!decision)return res.type('html').send(page(p.id,'Đang chờ quản trị viên duyệt mã này.'));
-      if(!await active(p.id))return res.sendStatus(403);
+      if(!permission(decision)||await db.read('revoked',p.id))return res.sendStatus(403);
       await consume(p.id);
       back.searchParams.set('code',await seal('code',{id:p.id,client:p.client,redirect:p.redirect,challenge:p.challenge,once:randomID()},90));
     }

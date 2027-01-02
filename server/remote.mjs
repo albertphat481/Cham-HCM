@@ -29,11 +29,12 @@ export function remote(env) {
     async handle(req) {
       const source=req.headers.get('origin');
       if(!hostOK(req)||(source&&source!==origin))return reject(403);
-      if(!await access.authorized(req.headers.get('authorization')))return reject(401,{'www-authenticate':access.challenge});
+      const mode=await access.authorized(req.headers.get('authorization'));
+      if(!mode)return reject(401,{'www-authenticate':access.challenge});
       if(req.method!=='POST')return reject(405,{allow:'POST'});
       if(Number(req.headers.get('content-length'))>4400000)return reject(413);
       const store=await storage({storage:'supabase',url:env.SUPABASE_URL,key:env.SUPABASE_SECRET_KEY});
-      const server=createMcp(editorial(store));
+      const server=createMcp(editorial(store),{publishedOnly:mode==='published',uploadMB:3});
       try {
         const transport=new WebStandardStreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true});
         await server.connect(transport);

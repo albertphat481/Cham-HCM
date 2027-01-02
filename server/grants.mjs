@@ -1,6 +1,7 @@
 import {problem} from './storage.mjs';
 
 export const validID=id=>typeof id==='string'&&/^[a-f0-9]{32}$/.test(id);
+export const permission=d=>d?.until>Date.now()&&(d.publishedOnly===true?'published':d.approved===true?'manage':false);
 export const grantTTL=30*86400000;
 
 // Separate, private objects. Never included in the media library or the website.
@@ -31,13 +32,15 @@ export function grantStore({url,key}) {
     create:(type,id,data)=>call(path(type,id),data),
     async list() {
       const results=[];
-      for(let offset=0;offset<1000;offset+=100){
+      for(let offset=0;;offset+=100){
         const rows=await call('list/cham-private',{prefix:'oauth-v1/decision/',limit:100,offset,sortBy:{column:'created_at',order:'desc'}});
         for(const row of rows){
+          if(Date.parse(row.created_at)+grantTTL+60000<Date.now())return results;
           if(!/^[a-f0-9]{32}\.json$/.test(row.name))continue;
           const id=row.name.slice(0,-5);
           const d=await this.read('decision',id);
-          if(d?.approved&&d.until>Date.now()&&!await this.read('revoked',id))results.push({id,created:d.created,until:d.until});
+          const mode=permission(d);
+          if(mode&&!await this.read('revoked',id))results.push({id,mode,created:d.created,until:d.until});
         }
         if(rows.length<100)break;
       }
@@ -58,12 +61,12 @@ export function adminGrants(app,config) {
       await db.create('revoked',id,{at:Date.now()});
       return res.json({revoked:true});
     }
-    const request=await db.read('request',id);
+    const [request,decision,revoked]=await Promise.all(['request','decision','revoked'].map(type=>db.read(type,id)));
     if(!request||request.expires<Date.now())throw problem(410,'Mã đã hết hạn hoặc không đúng.');
-    if(await db.read('decision',id))throw problem(409,'Mã này đã được xử lý.');
+    if(decision||revoked)throw problem(409,'Mã này đã được xử lý.');
     if(action==='check')return res.json({id,expires:request.expires,redirect:request.redirect});
-    if(!['allow','deny'].includes(action))throw problem(400,'Thao tác không hợp lệ.');
-    await db.create('decision',id,{approved:action==='allow',created:Date.now(),until:Date.now()+grantTTL});
-    res.json({approved:action==='allow'});
+    if(!['read','allow','deny'].includes(action))throw problem(400,'Thao tác không hợp lệ.');
+    await db.create('decision',id,{...(action==='read'?{publishedOnly:true}:{approved:action==='allow'}),created:Date.now(),until:Date.now()+grantTTL});
+    res.json({approved:action!=='deny'});
   });
 }

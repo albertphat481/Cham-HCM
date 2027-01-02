@@ -90,6 +90,9 @@ test('Private draft, conflict, publication, restoration, uploads and inbox', asy
   assert.match(login.headers.get('set-cookie'),/SameSite=Strict/i);
   cookie=login.headers.get('set-cookie').split(';')[0];
   assert.equal((await read('/api/session')).setup,false);
+  const metrics=await read('/api/admin/metrics');
+  assert.equal(metrics.rev,1);
+  assert.equal(metrics.revisions,1);
   const state=await read('/api/admin/connections');
   assert.deepEqual(Object.keys(state).sort(),['http','oauth','rev','stdio','storage']);
   assert.equal(state.storage,'sqlite');

@@ -29,12 +29,12 @@ export async function build(config) {
   adminGrants(app,config);
   app.get('/api/admin/metrics',async(req,res)=>{
     const start=performance.now();
-    const [stats,head]=await Promise.all([store.stats(),store.latest(true)]);
-    res.json({...stats,rev:head.rev,storage:config.storage,elapsed:Math.round(performance.now()-start)});
+    const [stats,rev]=await Promise.all([store.stats(),store.publishedRev()]);
+    res.json({...stats,rev,storage:config.storage,elapsed:Math.round(performance.now()-start)});
   });
   app.get('/api/admin/connections',async(req,res)=>{
-    const latest=await store.latest(true);
-    res.json({storage:config.storage,rev:latest.rev,http:!!(config.token||config.oauth),oauth:!!config.oauth,
+    const rev=await store.publishedRev();
+    res.json({storage:config.storage,rev,http:!!(config.token||config.oauth),oauth:!!config.oauth,
       stdio:config.local?join(root,'server','stdio.mjs').replaceAll('\\','/'):undefined});
   });
   app.get('/api/admin/content',async(req,res)=>{

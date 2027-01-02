@@ -41,6 +41,7 @@ function local(dir) {
   return {
     close: () => db.close(),
     stats:()=>Object.fromEntries(['revisions','media','inbox'].map(t=>[t,db.prepare('SELECT count(*) n FROM '+t).get().n])),
+    publishedRev: () => one('SELECT rev FROM revisions WHERE published=1 ORDER BY rev DESC LIMIT 1').rev,
     latest: live => one('SELECT * FROM revisions ' + (live ? 'WHERE published=1 ' : '') + 'ORDER BY rev DESC LIMIT 1'),
     byRev: rev => one('SELECT * FROM revisions WHERE rev=?', rev),
     history: () => db.prepare('SELECT rev,published,label,actor,created FROM revisions ORDER BY rev DESC LIMIT 100').all().map(r => ({ ...r, published: !!r.published })),
@@ -101,6 +102,7 @@ function cloud({url, key}) {
       }));
       return Object.fromEntries(result);
     },
+    publishedRev: async () => (await first('revisions?select=rev&published=eq.true&order=rev.desc&limit=1')).rev,
     latest: live => first('revisions?order=rev.desc&limit=1' + (live ? '&published=eq.true' : '')),
     byRev: rev => first('revisions?rev=eq.' + rev),
     history: () => table('revisions?select=rev,published,label,actor,created&order=rev.desc&limit=100'),

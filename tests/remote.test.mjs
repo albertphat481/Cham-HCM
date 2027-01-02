@@ -39,6 +39,10 @@ test('Vercel MCP only accepts authorized OAuth requests and reads existing Supab
     .setProtectedHeader({alg:'ES256',kid:'local-test'}).sign(privateKey);
   const tools=await (await req(token,'tools/list',{})).json();
   assert.equal(tools.result.tools.length,14);
+  for(const tool of tools.result.tools.filter(t=>t.name.startsWith('cham_upload_'))){
+    assert.equal(tool.inputSchema.properties.base64.maxLength,4194304);
+    assert.match(tool.description,/3 MB/);
+  }
   const result=await (await req(token,'tools/call',{name:'cham_read',arguments:{path:'brand.name'}})).json();
   assert.equal(result.result.structuredContent.result.rev,10);
   assert.equal(result.result.structuredContent.result.data,seed.brand.name);

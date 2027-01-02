@@ -21,7 +21,7 @@ test('ChatGPT consent, client restrictions, PKCE, code replay, refresh rotation,
   assert.ok(client_id);
   const verifier=randomBytes(40).toString('base64url');
   const code_challenge=createHash('sha256').update(verifier).digest('base64url');
-  const params=new URLSearchParams({response_type:'code',client_id,redirect_uri,scope:'cham:manage',code_challenge_method:'S256',code_challenge,state:'example-state',resource});
+  const params=new URLSearchParams({response_type:'code',client_id,redirect_uri,scope:'cham:connect',code_challenge_method:'S256',code_challenge,state:'example-state',resource});
   const start=async()=>{
     const r=await fetch(base+'/authorize?'+params,{redirect:'manual'});
     assert.equal(r.status,200);

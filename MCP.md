@@ -33,8 +33,8 @@ Không gửi token trong nội dung chat, địa chỉ URL hay mã JavaScript c�
 
 1. Trong ChatGPT, tạo kết nối MCP tùy chỉnh, chọn OAuth và nhập https://chamhcm.vercel.app/mcp.
 2. Trên trang kết nối CHẠM, sao chép mã. Đăng nhập quản trị trên máy riêng, vào **Hệ thống → MCP AI**, dán mã và bấm **Kiểm tra**.
-3. Chỉ chọn **Duyệt kết nối** nếu bạn vừa yêu cầu truy cập. Quay lại trang kết nối, bấm **Đã duyệt, tiếp tục** trong vòng 5 phút. Dùng **Từ chối** để hủy yêu cầu.
-4. Quyền quản trị gồm đọc hộp thư, sửa, xóa và đăng bài trong tối đa 30 ngày. Để ngắt, vào **Hệ thống → MCP AI → Quyền đã cấp → Thu hồi**.
+3. Chỉ duyệt mã do bạn vừa yêu cầu. Chọn **Duyệt chỉ đọc** để ChatGPT đọc nội dung công khai. Chọn **Cấp quyền quản trị** nếu cần đủ 14 công cụ. Quay lại trang kết nối, bấm **Đã duyệt, tiếp tục** trong vòng 5 phút. Dùng **Từ chối** để hủy yêu cầu.
+4. OAuth dùng phạm vi cham:connect. Máy chủ kiểm tra quyền trên từng yêu cầu. Quyền quản trị gồm đọc hộp thư, sửa, xóa và đăng bài trong tối đa 30 ngày. Để ngắt, vào **Hệ thống → MCP AI → Quyền đã cấp → Thu hồi**.
 
 Trên Vercel Production, đặt STORAGE=supabase, PUBLIC_URL=https://chamhcm.vercel.app và SUPABASE_URL của dự án đã có dữ liệu. Đặt SUPABASE_SECRET_KEY và CHAM_OAUTH_KEY dạng Sensitive. Khóa OAuth là 32 byte ngẫu nhiên mã hóa base64url không có đệm. Thay khóa sẽ vô hiệu hóa các phiên cũ. Chỉ quản trị viên cục bộ kết nối cùng dự án Supabase mới duyệt được mã. Các yêu cầu và quyết định lưu trong thư mục oauth-v1 của bucket riêng cham-private.
 
@@ -53,8 +53,8 @@ OAuth dùng PKCE S256, mã ủy quyền dùng một lần trong 90 giây, access
 | `cham_discard` | Quay lại bản đang đăng, bắt buộc xác nhận |
 | `cham_images` | Danh sách ảnh và đường dẫn |
 | `cham_files` | Danh sách âm thanh hoặc GLB theo `kind` là `audio` hay `model` |
-| `cham_upload_file` | Tải tệp qua `kind`, `name` và `base64`, tối đa 4 MB. Gắn URL trả về vào `audioSrc` hoặc `modelSrc` rồi lưu nháp |
-| `cham_upload_image` | Tải JPG/PNG/WebP base64 tối đa 4 MB; dashboard hỗ trợ 10 MB |
+| `cham_upload_file` | Tải tệp qua `kind`, `name` và `base64`, tối đa 3 MB trên Vercel hoặc 4 MB khi chạy cục bộ. Gắn URL trả về vào `audioSrc` hoặc `modelSrc` rồi lưu nháp |
+| `cham_upload_image` | Tải JPG/PNG/WebP base64 tối đa 3 MB trên Vercel hoặc 4 MB khi chạy cục bộ. Dashboard hỗ trợ 10 MB |
 | `cham_inbox` | Đọc bài gửi riêng tư |
 | `cham_inbox_mark` | Đánh dấu chờ duyệt/đã xem/lưu trữ |
 | `cham_inbox_delete` | Xóa vĩnh viễn bài gửi, bắt buộc xác nhận |
