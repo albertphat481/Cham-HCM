@@ -297,3 +297,7 @@ dialog{background:var(--paper)}
 .chat-examples .outlined:hover{background:#f3ead9}
 .new-link[open] summary{margin-bottom:6px}
 .system-grant small{display:block}
+
+.system-grant{flex-wrap:wrap}
+.grant-controls{display:flex;flex-wrap:wrap;gap:6px}
+.grant-controls button{font-size:14px}

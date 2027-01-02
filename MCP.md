@@ -40,6 +40,8 @@ Trên Vercel Production, đặt STORAGE=supabase, PUBLIC_URL=https://chamhcm.ver
 
 OAuth dùng PKCE S256, mã ủy quyền dùng một lần trong 90 giây, access token 15 phút, refresh token đổi sau mỗi lần dùng. Chỉ chấp nhận callback ChatGPT theo [hướng dẫn OAuth](https://developers.openai.com/plugins/build/auth). Token MCP cục bộ không cấp quyền trên Vercel.
 
+Khi muốn đổi quyền, mở **Hệ thống → MCP AI → Quyền đã cấp**. Chọn **Cấp quyền quản trị** hoặc **Chuyển về chỉ đọc**, rồi xác nhận. Ngày hết hạn được giữ nguyên. Làm mới danh sách công cụ trong ChatGPT nếu vẫn thấy quyền cũ.
+
 ## Cách nhờ ChatGPT quản lý bài viết
 
 Chọn **CHẠM** trong ChatGPT rồi nói như khi nhờ đồng nghiệp.

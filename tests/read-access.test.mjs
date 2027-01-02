@@ -41,6 +41,10 @@ test('Local admin approves only the public view, read via MCP, revoke and verify
     assert.ok(url.startsWith(c.url+'/storage/v1/object/'));
     const path=new URL(url).pathname.split('/oauth-v1/')[1];
     assert.ok(path);
+    if(options.method==='PUT'){
+      assert.ok(path.startsWith('decision/')&&records.has(path));
+      records.set(path,JSON.parse(options.body));return Response.json({ok:true});
+    }
     if(options.method==='POST'){
       if(records.has(path))return new Response(null,{status:409});
       records.set(path,JSON.parse(options.body));return Response.json({ok:true});
@@ -66,6 +70,8 @@ test('Local admin approves only the public view, read via MCP, revoke and verify
   const grant=action=>post('/api/admin/grants',{id,action},session);
   assert.equal((await grant('check')).status,200);
   assert.equal((await grant('read')).status,200);
+  const change=(mode,confirm=true)=>post('/api/admin/grants',{id,action:'changeRole',mode,confirm},session);
+  assert.equal((await change('manage')).status,409);
   const result=await confirm();assert.equal(result.status,303);
   const code=new URL(result.headers.get('location')).searchParams.get('code');
   const exchange=await fetch(local+'/token',{method:'POST',body:new URLSearchParams({client_id,code,resource,redirect_uri,grant_type:'authorization_code',code_verifier:verifier})});
@@ -93,6 +99,16 @@ test('Local admin approves only the public view, read via MCP, revoke and verify
     assert.equal(rev,11);
     assert.equal(data.loiBac.bands.length,seed.loiBac.bands.length-1);
   }
+  const until=records.get('decision/'+id+'.json').until;
+  assert.equal((await change('manage',false)).status,400);
+  assert.equal((await change('invalid')).status,400);
+  assert.equal((await change('manage')).status,200);
+  const full=await (await request('tools/list')).json();
+  assert.ok(full.result.tools.some(t=>t.name==='cham_viet_nhap'));
+  assert.equal(records.get('decision/'+id+'.json').until,until);
+  assert.equal((await change('published')).status,200);
+  assert.equal((await (await request('tools/list')).json()).result.tools.length,1);
   assert.equal((await grant('revoke')).status,200);
+  assert.equal((await change('manage')).status,409);
   assert.equal((await request('tools/list')).status,401);
 });

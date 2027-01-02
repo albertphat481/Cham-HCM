@@ -55,6 +55,7 @@ try {
   await page.getByText('Quyền đã cấp').waitFor();
   await checkEditor('mcp');
   await page.keyboard.press('Escape');
+  await page.locator('#dialog .integrations').waitFor({state:'detached'});
   await page.setViewportSize({width:390,height:844});
   await page.goto(origin+'/admin/#mcp');
   await page.getByText('Quyền đã cấp').waitFor();
@@ -62,14 +63,26 @@ try {
   const connected='**/api/admin/connections',grants='**/api/admin/grants';
   let role='published';
   await page.route(connected,r=>r.fulfill({json:{storage:'supabase',stdio:true}}));
-  await page.route(grants,r=>r.fulfill({json:[{id:'a'.repeat(32),mode:role,until:Date.now()+60000}]}));
+  await page.route(grants,r=>{
+    if(r.request().method()==='POST'){
+      const req=r.request().postDataJSON();
+      assert.ok(req.confirm&&req.action==='changeRole'&&req.id==='a'.repeat(32));
+      role=req.mode;
+      return r.fulfill({json:{mode:role}});
+    }
+    return r.fulfill({json:[{id:'a'.repeat(32),mode:role,until:Date.now()+60000}]});
+  });
   await page.locator('[data-system="refresh"]').click();
   await page.locator('.chat-examples button').first().waitFor();
   assert.equal(await page.locator('.chat-examples button').count(),1);
-  role='manage';
-  await page.locator('[data-system="refresh"]').click();
+  page.once('dialog',d=>d.accept());
+  await page.locator('[data-system="upgrade"]').click();
   await page.locator('.chat-examples button').nth(3).waitFor();
   await checkEditor('chat-examples-mobile');
+  page.once('dialog',d=>d.accept());
+  await page.locator('[data-system="downgrade"]').click();
+  await page.locator('[data-system="upgrade"]').waitFor();
+  assert.equal(role,'published');
   await page.unroute(connected);await page.unroute(grants);
   assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth));
   await page.locator('[data-service="supabase"]').click();

@@ -74,7 +74,7 @@ export function connectionPanel({api,dialog,modal,tab}) {
           const count=list.some(g=>g.mode==='manage')?examples.length:1;
           guide.querySelector('.chat-examples').innerHTML=examples.slice(0,count).map((s,i)=>btn('example',esc(s),'outlined',String(i))).join('');
           if(!form.querySelector('input').value&&!body.querySelector('.review-grant').textContent&&list.length)body.querySelector('.new-link').open=false;
-          area.innerHTML=list.map(g=>`<div class="system-grant"><span>ChatGPT · ${esc(g.id.slice(-6))}<small>${g.mode==='published'?'Chỉ đọc':'Quản trị'} · Đến ${when(g.until)}</small></span>${btn('revoke','Thu hồi','remove',g.id)}</div>`).join('')||'<p>Chưa cấp quyền nào.</p>';
+          area.innerHTML=list.map(g=>`<div class="system-grant"><span>ChatGPT · ${esc(g.id.slice(-6))}<small>${g.mode==='published'?'Chỉ đọc':'Quản trị'} · Đến ${when(g.until)}</small></span><div class="grant-controls">${btn(g.mode==='manage'?'downgrade':'upgrade',g.mode==='manage'?'Chuyển về chỉ đọc':'Cấp quyền quản trị','outlined',g.id)}${btn('revoke','Thu hồi','remove',g.id)}</div></div>`).join('')||'<p>Chưa cấp quyền nào.</p>';
         }
       }
       status.textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN');
@@ -114,6 +114,14 @@ export function connectionPanel({api,dialog,modal,tab}) {
     b.disabled=true;
     try{
       if(action==='refresh')await refresh();
+      else if(action==='upgrade'||action==='downgrade'){
+        const up=action==='upgrade';
+        const question=up?'Cho phép ChatGPT xem hộp thư, sửa, đăng và xóa nội dung đến ngày hết hạn hiện tại?':'Chỉ cho ChatGPT đọc nội dung đã đăng?';
+        if(!confirm(question))return;
+        await api('admin/grants',{id:b.dataset.id,action:'changeRole',mode:up?'manage':'published',confirm:true});
+        await refresh();
+        status.textContent=up?'Đã cấp quyền quản trị. Hãy làm mới công cụ trong ChatGPT.':'ChatGPT chỉ đọc được nội dung công khai.';
+      }
       else if(action==='example'){await navigator.clipboard.writeText(examples[Number(b.dataset.id)]);status.textContent='Đã chép câu mẫu. Dán vào ChatGPT để dùng.';}
       else if(action==='copy'){await navigator.clipboard.writeText(endpoint);status.textContent='Đã chép địa chỉ MCP.';}
       else if(action!=='revoke'||confirm('Ngắt kết nối ChatGPT này?'))await approve(action,b.dataset.id);

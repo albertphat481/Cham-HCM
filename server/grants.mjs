@@ -8,10 +8,10 @@ export const grantTTL=30*86400000;
 export function grantStore({url,key}) {
   const base=url+'/storage/v1/object/';
   const prefix='cham-private/oauth-v1/';
-  async function call(path,body) {
+  async function call(path,body,method=body?'POST':'GET') {
     const res=await fetch(base+path,{
       headers:{apikey:key,'Content-Type':'application/json','Cache-Control':'no-store'},
-      method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,
+      method,body:body?JSON.stringify(body):undefined,
       redirect:'error',cache:'no-store',signal:AbortSignal.timeout(9000)
     });
     const result=await res.json().catch(()=>null);
@@ -30,6 +30,21 @@ export function grantStore({url,key}) {
   return {
     read:(type,id)=>call('authenticated/'+path(type,id)+'?v='+Date.now()),
     create:(type,id,data)=>call(path(type,id),data),
+    async changeRole(id,mode){
+      if(!['published','manage'].includes(mode))throw problem(400,'Quyền không hợp lệ.');
+      const [current,used,revoked]=await Promise.all(['decision','used','revoked'].map(k=>this.read(k,id)));
+      const before=permission(current);
+      if(!before||!used||revoked)throw problem(409,'Kết nối chưa hoàn tất, đã hết hạn hoặc đã thu hồi.');
+      if(before===mode)return {mode,until:current.until};
+      // The OAuth scope remains cham:connect. Never extend the original
+      // expiry or change a revocation, even if it arrives during the update.
+      const next={created:current.created,until:current.until,previousRole:before,changed:Date.now(),
+        ...(mode==='manage'?{approved:true}:{publishedOnly:true})};
+      await call(path('decision',id),next,'PUT');
+      const [saved,blocked]=await Promise.all([this.read('decision',id),this.read('revoked',id)]);
+      if(blocked||permission(saved)!==mode||saved.until!==current.until)throw problem(409,'Chưa xác nhận được thay đổi. Hãy làm mới.');
+      return {mode,until:saved.until};
+    },
     async list() {
       const results=[];
       for(let offset=0;;offset+=100){
@@ -56,6 +71,10 @@ export function adminGrants(app,config) {
   app.post('/api/admin/grants',async(req,res)=>{
     const {id,action}=req.body||{};
     if(!validID(id))throw problem(400,'Nhập đúng mã hiển thị ở trang kết nối ChatGPT.');
+    if(action==='changeRole'){
+      if(req.body.confirm!==true)throw problem(400,'Vui lòng xác nhận quyền mới.');
+      return res.json(await db.changeRole(id,req.body.mode));
+    }
     if(action==='revoke'){
       if(!await db.read('decision',id))throw problem(404,'Không có quyền kết nối này.');
       await db.create('revoked',id,{at:Date.now()});

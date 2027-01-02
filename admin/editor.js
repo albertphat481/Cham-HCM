@@ -57,7 +57,7 @@ function modal(title,html,wide=false) {
   // replacement so keyboard and screen-reader users do not land on a removed node.
   (dialog.querySelector('[autofocus]') || dialog.querySelector('button:not(:disabled), input:not([hidden]), select, textarea, a[href]'))?.focus();
 }
-dialog.addEventListener('close',()=>{dialog.innerHTML='';});
+dialog.addEventListener('close',()=>{if(!dialog.open)dialog.innerHTML='';});
 const footer=(name,label,art='check',attrs='',danger=false)=>`<div class="dialog-actions">${button('close','x','Hủy')+button(name,art,label,attrs,danger?'danger':'primary')}</div>`;
 function checkpoint(field) {
   const now=Date.now();
