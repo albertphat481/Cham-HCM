@@ -25,6 +25,7 @@ test('ChatGPT consent, client restrictions, PKCE, code replay, refresh rotation,
   const start=async()=>{
     const r=await fetch(base+'/authorize?'+params,{redirect:'manual'});
     assert.equal(r.status,200);
+    assert.equal(r.headers.get('referrer-policy'),'strict-origin');
     const cookie=r.headers.get('set-cookie').split(';')[0],id=(await r.text()).match(/<code>(\w+)<\/code>/)[1];
     return {id,confirm:(action='continue',source=origin)=>fetch(base+'/confirm',{method:'POST',headers:{origin:source,cookie},body:new URLSearchParams({id,action}),redirect:'manual'})};
   };
@@ -32,6 +33,7 @@ test('ChatGPT consent, client restrictions, PKCE, code replay, refresh rotation,
   assert.equal(new URL((await denied.confirm('deny')).headers.get('location')).searchParams.get('error'),'access_denied');
   const {id,confirm}=await start();
   assert.equal((await confirm('continue','https://invalid.example')).status,403);
+  assert.equal((await confirm('continue','null')).status,403);
   assert.equal((await confirm()).status,200);
   await storage.create('decision',id,{approved:true,until:Date.now()+60000});
   const callback=new URL((await confirm()).headers.get('location'));

@@ -98,7 +98,7 @@ export function builtIn(env,db=grantStore({url:env.SUPABASE_URL,key:env.SUPABASE
   app.disable('x-powered-by');
   app.set('trust proxy',1);
   app.use((req,res,next)=>{
-    res.set({'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self' https://chatgpt.com; base-uri 'none'"});
+    res.set({'Cache-Control':'private, no-store','Referrer-Policy':'strict-origin','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self' https://chatgpt.com; base-uri 'none'"});
     if(Number(req.get('content-length'))>16000)return res.sendStatus(413);
     const redirectResponse=res.redirect.bind(res);
     res.redirect=(status,location)=>{
