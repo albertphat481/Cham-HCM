@@ -69,6 +69,26 @@ test('MCP HTTP and stdio: authentication, private draft, validation, conflicts, 
   assert.equal(published.structuredContent.result.rev,5);
   assert.equal((await editor.publicView()).data.site.home.greeting,initial.data.site.home.greeting);
   assert.equal((await call('cham_history')).length,5);
+  const first={tenBai:'Giờ đọc sách ở sân trường',noiDung:'Một trang sách mở ra.',tacGia:'Lớp thử'};
+  const draftPost=await call('cham_viet_nhap',first);
+  assert.equal(draftPost.phienBan,6);
+  assert.match(draftPost.chuyenMuc,/Không gian trường em/);
+  assert.equal((await call('cham_viet_nhap',first)).phienBan,6);
+  const found=await call('cham_tim_bai',{tuKhoa:'gio doc sach o san truong'});
+  assert.equal(found.tong,1);
+  assert.equal(found.noiDung,first.noiDung);
+  assert.equal((await call('cham_tim_bai',{tuKhoa:first.tenBai,dangTrenWeb:true})).tong,0);
+  const change={phienBan:6,maBai:draftPost.maBai,noiDung:'Sau giờ ra chơi.'};
+  await call('cham_sua_nhap',change);
+  const stale=await client.callTool({name:'cham_sua_nhap',arguments:change});
+  assert.equal(stale.isError,true);
+  assert.equal((await store.latest(false)).published,false);
+  assert.equal((await call('cham_tim_bai',{tuKhoa:first.tenBai})).noiDung,change.noiDung);
+  assert.equal((await editor.publicView()).rev,5);
+  for(const khu of ['Lời Bác sáng đời ta','Không gian trường em','Tự hào Thành phố Bác']){
+    for(const muc of ['Sáng tác','Sưu tầm'])await call('cham_viet_nhap',{...first,tenBai:'Kiểm thử chuyên mục',khu,muc});
+  }
+  assert.equal((await editor.publicView()).rev,5);
 });
 
 test('MCP OAuth discovery and JWT issuer, audience, subject, scope and expiry checks',async t=>{

@@ -632,6 +632,18 @@ function shortcut(){
   if(['#supabase','#mcp'].includes(location.hash)){
     render(true);connections(location.hash.slice(1));return true;
   }
+  if(location.hash.startsWith('#bai/')){
+    const id=location.hash.slice(5);
+    for(const dest of destinations(doc)){
+      const i=get(doc,dest.path).findIndex(item=>item.id===id);
+      if(i<0)continue;
+      if(dialog.open)dialog.close();
+      move(dest.key,dest.idx,dest.path+'.'+i);
+      return true;
+    }
+    note('Chưa tìm thấy bài. Hãy lưu nội dung đang sửa rồi tải lại trang.');
+    return false;
+  }
   if(location.hash==='#studio')move('studio');
   else if(location.hash==='#logo')move('home',1);
   else if(location.hash==='#trich-dan')move('loiBac',groups(doc,'loiBac').findIndex(g=>g.anchor==='lb-d2'));

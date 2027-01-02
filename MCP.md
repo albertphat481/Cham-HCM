@@ -33,17 +33,30 @@ Không gửi token trong nội dung chat, địa chỉ URL hay mã JavaScript c�
 
 1. Trong ChatGPT, tạo kết nối MCP tùy chỉnh, chọn OAuth và nhập https://chamhcm.vercel.app/mcp.
 2. Trên trang kết nối CHẠM, sao chép mã. Đăng nhập quản trị trên máy riêng, vào **Hệ thống → MCP AI**, dán mã và bấm **Kiểm tra**.
-3. Chỉ duyệt mã do bạn vừa yêu cầu. Chọn **Duyệt chỉ đọc** để ChatGPT đọc nội dung công khai. Chọn **Cấp quyền quản trị** nếu cần đủ 14 công cụ. Quay lại trang kết nối, bấm **Đã duyệt, tiếp tục** trong vòng 5 phút. Dùng **Từ chối** để hủy yêu cầu.
+3. Chỉ duyệt mã do bạn vừa yêu cầu. Chọn **Duyệt chỉ đọc** để ChatGPT đọc nội dung công khai. Chọn **Cấp quyền quản trị** nếu cần quản lý bài viết, đăng bài và xem hộp thư. Quay lại trang kết nối, bấm **Đã duyệt, tiếp tục** trong vòng 5 phút. Dùng **Từ chối** để hủy yêu cầu.
 4. OAuth dùng phạm vi cham:connect. Máy chủ kiểm tra quyền trên từng yêu cầu. Quyền quản trị gồm đọc hộp thư, sửa, xóa và đăng bài trong tối đa 30 ngày. Để ngắt, vào **Hệ thống → MCP AI → Quyền đã cấp → Thu hồi**.
 
 Trên Vercel Production, đặt STORAGE=supabase, PUBLIC_URL=https://chamhcm.vercel.app và SUPABASE_URL của dự án đã có dữ liệu. Đặt SUPABASE_SECRET_KEY và CHAM_OAUTH_KEY dạng Sensitive. Khóa OAuth là 32 byte ngẫu nhiên mã hóa base64url không có đệm. Thay khóa sẽ vô hiệu hóa các phiên cũ. Chỉ quản trị viên cục bộ kết nối cùng dự án Supabase mới duyệt được mã. Các yêu cầu và quyết định lưu trong thư mục oauth-v1 của bucket riêng cham-private.
 
 OAuth dùng PKCE S256, mã ủy quyền dùng một lần trong 90 giây, access token 15 phút, refresh token đổi sau mỗi lần dùng. Chỉ chấp nhận callback ChatGPT theo [hướng dẫn OAuth](https://developers.openai.com/plugins/build/auth). Token MCP cục bộ không cấp quyền trên Vercel.
 
+## Cách nhờ ChatGPT quản lý bài viết
+
+Chọn **CHẠM** trong ChatGPT rồi nói như khi nhờ đồng nghiệp.
+
+- “Viết giúp mình một bài ngắn về giờ đọc sách ở trường. Lưu nháp cho mình xem trước.”
+- “Tìm bài về giờ đọc sách của trường, cho mình xem nội dung.”
+- “Rút ngắn đoạn mở đầu của bài đó và lưu nháp thôi.”
+
+Vào **Quản trị → Tìm nội dung** và gõ tên bài để xem. Nếu đang mở trang quản trị từ trước, hãy lưu phần đang sửa rồi tải lại. Bài mới được lưu trong bản nháp chung. Nút **Đăng lên web** sẽ công khai toàn bộ thay đổi của bản nháp.
+
 ## Công cụ và cách dùng
 
 | Công cụ | Tác dụng |
 | --- | --- |
+| `cham_viet_nhap` | Tạo bài nháp từ tên và nội dung, mặc định ở Không gian trường em → Sáng tác |
+| `cham_tim_bai` | Tìm theo từ khóa, tên bài hoặc tác giả |
+| `cham_sua_nhap` | Sửa đúng bài đã chọn và lưu nháp |
 | `cham_read` | Đọc nội dung theo đường dẫn, phiên bản hoặc bản đang đăng; trả về `rev` |
 | `cham_history` | Xem lịch sử |
 | `cham_update` | Sửa các đường dẫn hiện có và lưu nháp |

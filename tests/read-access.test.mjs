@@ -76,7 +76,7 @@ test('Local admin approves only the public view, read via MCP, revoke and verify
   const tools=await (await request('tools/list')).json();
   assert.deepEqual(tools.result.tools.map(t=>t.name),['cham_read']);
   const call=async(name,args={})=>(await request('tools/call',{name,arguments:args})).json();
-  for(const name of ['cham_update','cham_publish','cham_inbox','cham_history']){
+  for(const name of ['cham_viet_nhap','cham_sua_nhap','cham_tim_bai','cham_update','cham_publish','cham_inbox','cham_history']){
     const response=await call(name);
     assert.ok(response.error||response.result?.isError);
   }
