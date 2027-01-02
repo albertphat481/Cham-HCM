@@ -1,0 +1,105 @@
+import {esc,icon} from './fields.js';
+const endpoint='https://chamhcm.vercel.app/mcp';
+const when=time=>new Date(time).toLocaleString('vi-VN');
+export function connectionPanel({api,dialog,modal,tab}) {
+  modal('Hệ thống',`<div class="integrations">
+    <div class="connect-tabs" role="group" aria-label="Dịch vụ">
+      <button type="button" data-service="supabase">${icon('cloud-check')}Dữ liệu</button>
+      <button type="button" data-service="mcp">${icon('link-2')}MCP AI</button>
+    </div>
+    <div class="connect-body"></div>
+    <div class="connect-actions"><span class="connect-result" role="status"></span>
+    <button type="button" class="outlined" data-system="refresh">${icon('refresh-cw')}Làm mới</button></div>
+  </div>`);
+  const panel=dialog.querySelector('.integrations'),body=panel.querySelector('.connect-body');
+  const status=panel.querySelector('.connect-result');
+  let version=0,timer,pending;
+  const active=n=>n===version&&panel.isConnected&&dialog.open;
+  const btn=(action,label,cls='outlined',id='')=>`<button type="button" class="${cls}" data-system="${action}" data-id="${esc(id)}">${label}</button>`;
+  function show(){
+    clearTimeout(timer);
+    pending=null;status.textContent='';
+    panel.querySelectorAll('[data-service]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.service===tab)));
+    body.innerHTML=tab==='supabase'?'<p>Đang đọc dữ liệu…</p>':`
+      <p>Thêm URL này vào ChatGPT, chọn OAuth rồi dán mã kết nối bên dưới.</p>
+      <div class="system-url"><code>${endpoint}</code>${btn('copy','Chép URL')}</div>
+      <form id="grant-form"><label for="request-code">Mã xác nhận từ ChatGPT</label>
+      <div class="system-code"><input id="request-code" required autocomplete="off" placeholder="Dán mã kết nối" maxlength="40">
+      <button type="submit" class="primary">Kiểm tra</button></div></form>
+      <div class="review-grant" role="status"></div>
+      <h3>Quyền đã cấp</h3><div class="system-grants"></div>`;
+    const form=body.querySelector('form');
+    if(form){
+      form.onsubmit=e=>{e.preventDefault();approve('check').catch(report);};
+      form.oninput=()=>{pending=null;body.querySelector('.review-grant').replaceChildren();};
+    }
+    refresh();
+  }
+  const report=e=>{status.textContent=e.message;};
+  async function refresh(){
+    clearTimeout(timer);
+    const n=++version;
+    try {
+      if(tab==='supabase'){
+        const s=await api('admin/metrics');
+        if(!active(n))return;
+        const name=s.storage==='supabase'?'Supabase':'SQLite';
+        body.innerHTML=`<div class="connection-state">${icon('circle-check')}<div><strong>${name} · Đang kết nối</strong>
+          <p>Đọc dữ liệu trong ${s.elapsed} ms · Cập nhật mỗi 10 giây</p></div></div>
+          <dl class="system-metrics">${[['Phiên bản đang đăng',s.rev],['Tổng số phiên bản',s.revisions],['Tệp tải lên',s.media],['Bài gửi đến',s.inbox]].map(([label,v])=>'<div><dt>'+label+'</dt><dd>'+v+'</dd></div>').join('')}</dl>`;
+      }else{
+        const c=await api('admin/connections');
+        if(!active(n))return;
+        const form=body.querySelector('form');
+        const area=body.querySelector('.system-grants');
+        form.hidden=c.storage!=='supabase'||!c.stdio;
+        if(form.hidden)area.textContent='Duyệt kết nối trên máy quản trị dùng Supabase.';
+        else {
+          const list=await api('admin/grants');
+          if(!active(n))return;
+          area.innerHTML=list.map(g=>`<div class="system-grant"><span>ChatGPT · ${esc(g.id.slice(-6))}<small>Đến ${when(g.until)}</small></span>${btn('revoke','Thu hồi','remove',g.id)}</div>`).join('')||'<p>Chưa cấp quyền nào.</p>';
+        }
+      }
+      status.textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN');
+    }catch(e){
+      if(!active(n))return;
+      if(tab==='supabase')body.innerHTML='<p class="invalid">Không đọc được dữ liệu.</p>';
+      report(e);
+    }finally{
+      if(active(n)&&tab==='supabase')timer=setTimeout(()=>{if(active(n))refresh();},10000);
+    }
+  }
+  async function approve(action,id){
+    const input=body.querySelector('#request-code'),area=body.querySelector('.review-grant');
+    const code=input.value.trim().toLowerCase();
+    if(action!=='check'&&action!=='revoke'&&code!==pending)return;
+    input.disabled=true;
+    try{
+      const result=await api('admin/grants',{id:id||code,action});
+      if(!input.isConnected)return;
+      if(action==='check'){
+        pending=code;
+        area.innerHTML=`<strong>ChatGPT · ${esc(code.slice(-6))}</strong><p>Cho phép xem hộp thư, sửa, đăng và xóa nội dung trong 30 ngày. Chỉ duyệt mã do bạn vừa yêu cầu.</p>
+        <div class="connect-actions">${btn('deny','Từ chối')}${btn('allow','Duyệt kết nối','primary')}</div>`;
+      }else{
+        pending=null;input.value='';
+        area.textContent=result.revoked?'Đã thu hồi quyền.':result.approved?'Đã duyệt. Quay lại cửa sổ ChatGPT để tiếp tục.':'Đã từ chối.';
+        refresh();
+      }
+    }finally{input.disabled=false;}
+  }
+  panel.onclick=async e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.service){tab=b.dataset.service;show();return;}
+    const action=b.dataset.system;
+    if(!action)return;
+    b.disabled=true;
+    try{
+      if(action==='refresh')await refresh();
+      else if(action==='copy'){await navigator.clipboard.writeText(endpoint);status.textContent='Đã chép địa chỉ MCP.';}
+      else if(action!=='revoke'||confirm('Ngắt kết nối ChatGPT này?'))await approve(action,b.dataset.id);
+    }catch(e){report(e);}finally{b.disabled=false;}
+  };
+  dialog.addEventListener('close',()=>{clearTimeout(timer);version++;},{once:true});
+  show();
+}
